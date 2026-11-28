@@ -5,6 +5,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 
 ## [Unreleased]
 
+## [2.1.0] – 2026-11-28
+
 ### Hinzugefügt
 - **Nachfrage beim Export ohne Cover:** Ist kein Cover gewählt, fragt WikiNachEpub vor dem Export nach („Cover wählen“ / „Ohne Cover erstellen“). Mit „Nicht mehr nachfragen“ lässt sich die Frage abschalten, im Cover-Bereich wieder einschalten.
 - **HTML-Datei als Release-Asset:** Jedes GitHub-Release enthält jetzt neben den Installern auch `WikiNachEpub.html` der jeweiligen Version.
@@ -231,5 +233,7 @@ Erste vollständige Version (Release Candidate).
 
 Versionen bis 1.7.1 erschienen unter dem Namen **wiki2epub**; ihre Einträge oben sind unverändert übernommen.
 
-[Unreleased]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/cgdd-code/WikiNachEpub/releases/tag/v2.1.0
+[2.0.1]: https://github.com/cgdd-code/WikiNachEpub/releases/tag/v2.0.1
 [2.0.0]: https://github.com/cgdd-code/WikiNachEpub/releases/tag/v2.0.0

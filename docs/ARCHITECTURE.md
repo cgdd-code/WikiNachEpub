@@ -246,7 +246,7 @@ desktop/dist/index.html         Kopie von WikiNachEpub.html (generiert, nicht im
 | Plattform | Wo | Befehl / Auslöser | Ergebnis |
 |---|---|---|---|
 | macOS (Universal: Apple Silicon + Intel) | lokal | `python3 tools/build_desktop.py` (`--native` für schnelle Entwicklungs-Builds) | `build/desktop/WikiNachEpub.app`, `…_universal.dmg` |
-| Windows (x64) | GitHub Actions (`.github/workflows/desktop-windows.yml`) | Release-Tag `v*` oder „Run workflow“ | `.msi` und NSIS-`.exe` als Artefakt (7 Tage) und am Release |
+| Windows (x64) | GitHub Actions (`.github/workflows/desktop-windows.yml`) | Release-Tag `v*` oder „Run workflow“ | `.msi` und NSIS-`.exe` als Artefakt (7 Tage) und am Release, dazu `WikiNachEpub.html` der Version |
 
 **Release-Ablauf:**
 1. Version in `APP.version` und `CHANGELOG.md` eintragen und Tests ausführen.
@@ -254,7 +254,7 @@ desktop/dist/index.html         Kopie von WikiNachEpub.html (generiert, nicht im
    ```sh
    W2E_SMOKE_TEST=1 build/desktop/WikiNachEpub.app/Contents/MacOS/wikinachepub
    ```
-3. Merge nach `main`, Tag `vX.Y.Z` pushen. Die CI baut Windows und hängt die Installer an das Release.
+3. Merge nach `main`, Tag `vX.Y.Z` pushen. Die CI baut Windows und hängt die Installer sowie `WikiNachEpub.html` an das Release.
 4. Lokal das GitHub-Release anlegen bzw. ergänzen:
    ```sh
    gh release upload vX.Y.Z build/desktop/*.dmg

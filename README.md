@@ -28,6 +28,10 @@ Zum Ausprobieren muss nichts installiert werden: Die komplette Anwendung steckt 
 
 ### 1. Datei aus GitHub laden
 
+Am einfachsten: Unter <https://github.com/cgdd-code/WikiNachEpub/releases/latest> bei **Assets** auf **WikiNachEpub.html** klicken. Jedes Release enthält die HTML-Datei der jeweiligen Version.
+
+Oder direkt aus dem Repository (aktueller Stand von `main`):
+
 1. Öffne <https://github.com/cgdd-code/WikiNachEpub> im Browser.
 2. Klicke in der Dateiliste auf **WikiNachEpub.html**.
 3. Klicke auf der Datei-Seite rechts oben auf das **Download-Symbol** („Download raw file“, neben dem Button **Raw**) – der Browser speichert die Datei, z. B. in „Downloads“.
@@ -47,7 +51,7 @@ Die Datei einfach ablegen (z. B. in „Dokumente“) – installiert wird nichts
 
 Die App läuft danach komplett lokal im Browser. Nur das Herunterladen der Wikipedia-Artikel braucht eine Internetverbindung; EPUB-Erstellung und Projektverwaltung funktionieren auch offline. Unterstützte Versionen: Chrome/Edge ≥ 103, Firefox ≥ 113, Safari ≥ 16.4.
 
-*English: no installation needed – download the single file `WikiNachEpub.html` from GitHub and open it in Chrome or Firefox (double-click, or `Ctrl`/`⌘ + O`).*
+*English: no installation needed – download the single file `WikiNachEpub.html` from the latest GitHub release (Assets) or the repository and open it in Chrome or Firefox (double-click, or `Ctrl`/`⌘ + O`).*
 
 ## Funktionen
 

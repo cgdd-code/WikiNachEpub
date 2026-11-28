@@ -629,7 +629,7 @@ dialog.help-dialog[open] { display: flex; flex-direction: column; }
 
     </div>
 
-    <div class="card">
+    <div class="card" id="coverCard">
       <div class="card-head"><h2 data-i18n="cover.title">Cover</h2><button type="button" class="help-btn" data-help="sec-6" data-i18n-aria="help.context" aria-label="Hilfe zu diesem Bereich">?</button></div>
       <div class="cover-wrap">
         <div class="cover-preview" id="coverPreview">Kein Cover</div>
@@ -659,6 +659,7 @@ dialog.help-dialog[open] { display: flex; flex-direction: column; }
           </div>
           <label class="check"><input type="checkbox" id="coverTitle" checked> <span data-i18n="cover.overlay">Buchtitel auf dem Cover einblenden</span></label>
           <div><button type="button" class="btn small" id="btnCoverRemove" disabled><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg> <span data-i18n="cover.remove">Cover entfernen</span></button></div>
+          <label class="check"><input type="checkbox" id="coverAskMissing" checked> <span data-i18n="cover.askMissing">Vor dem Export nachfragen, wenn kein Cover gewählt ist</span></label>
         </div>
       </div>
     </div>
@@ -745,6 +746,7 @@ dialog.help-dialog[open] { display: flex; flex-direction: column; }
     <div class="dialog-body">
       <h2 id="dialogTitle"></h2>
       <p id="dialogMessage"></p>
+      <label class="check" id="dialogCheckWrap" hidden><input type="checkbox" id="dialogCheck"> <span id="dialogCheckLabel"></span></label>
     </div>
     <div class="dialog-actions">
       <button type="submit" class="btn" value="cancel" id="dialogCancel">Abbrechen</button>
@@ -1389,7 +1391,7 @@ Apache License
 <table><thead><tr><th>Einstellung</th><th>Wirkung</th></tr></thead><tbody><tr><td><strong>Wie Preset</strong> (Standard)</td><td>Das Preset entscheidet: Tolino/PocketBook wandelt breite Tabellen in Datensätze um, Apple und Desktop behalten sie wie im Original, die übrigen zeigen kompakte Tabellen.</td></tr><tr><td><strong>Original</strong></td><td>Tabellen bleiben weitgehend wie in Wikipedia.</td></tr><tr><td><strong>Lesefreundlich</strong></td><td>Tabellen ab 5 Spalten werden zu Datensätzen untereinander. Die erste Spalte wird zum fett gedruckten Titel, die übrigen Spalten erscheinen als „Spalte: Wert“, Bilder ohne Beschriftung. Mehrzeilige Kopfzeilen werden zusammengefasst (z. B. „COS – Ref.“), über mehrere Zeilen verbundene Zellen werden in jedem Datensatz wiederholt. <strong>Empfohlen für E-Reader.</strong></td></tr><tr><td><strong>Entfernen</strong></td><td>Datentabellen werden durch einen kurzen Hinweis „[Tabelle ausgelassen]“ ersetzt.</td></tr></tbody></table>
 <p>Infoboxen sind von dieser Einstellung nie betroffen. Schmale Tabellen mit weniger als 5 Spalten bleiben auch bei „Lesefreundlich“ Tabellen.</p>
 <h2 id="help-sec-6">6. Cover</h2>
-<ol><li>Wähle unter <strong>Cover</strong> einen Artikel aus deinem Buch. Seine Bilder erscheinen als Raster.</li><li>Klicke ein Bild an. Es wird zum Hauptbild. Die Vorschau zeigt das fertige Cover im Format 2:3, auf Wunsch mit eingeblendetem <strong>Buchtitel</strong>.</li><li>Gestalte das Cover im <strong>Cover-Editor</strong>:<ul><li><strong>Layout:</strong><ul><li><strong>Vollbild</strong>, <strong>Titelleiste</strong>, <strong>Gerahmt</strong>: mit einem Bild</li><li><strong>Collage 2 × 2</strong>, <strong>Mosaik 1 + 2</strong>, <strong>Streifen</strong>: mit drei bis vier Bildern des Artikels</li></ul></li><li><strong>Schrift:</strong> Playfair (Antiqua), Oswald (schmal, Versalien), Lobster (Schreibschrift), Special Elite (Schreibmaschine) oder System (Grotesk). Die Schriften sind eingebettet und sehen auf jedem Gerät gleich aus.</li><li><strong>Farben:</strong> Nacht, Papier, Ozean, Wald, Bordeaux oder Schwarzweiß.</li></ul></li><li><strong>Text auf dem Cover:</strong><ul><li><strong>Untertitel</strong>: leer bedeutet den Herausgeber, also „Wikipedia“.</li><li><strong>Titelgröße</strong>: 60–140 %.</li><li><strong>Titelposition</strong>: Automatisch, Oben, Mitte oder Unten. Bei Collagen wandert die Titelleiste nach oben oder unten.</li></ul></li><li><strong>Würfeln</strong> kombiniert Layout, Schrift, Farben, Titelposition und die Bildauswahl zufällig neu; Untertitel und Titelgröße bleiben. Du kannst so lange würfeln, bis dir ein Entwurf gefällt, und ihn dann über die Auswahlfelder feinjustieren.</li><li><strong>Cover entfernen</strong> erstellt das Buch ohne Cover.</li></ol>
+<ol><li>Wähle unter <strong>Cover</strong> einen Artikel aus deinem Buch. Seine Bilder erscheinen als Raster.</li><li>Klicke ein Bild an. Es wird zum Hauptbild. Die Vorschau zeigt das fertige Cover im Format 2:3, auf Wunsch mit eingeblendetem <strong>Buchtitel</strong>.</li><li>Gestalte das Cover im <strong>Cover-Editor</strong>:<ul><li><strong>Layout:</strong><ul><li><strong>Vollbild</strong>, <strong>Titelleiste</strong>, <strong>Gerahmt</strong>: mit einem Bild</li><li><strong>Collage 2 × 2</strong>, <strong>Mosaik 1 + 2</strong>, <strong>Streifen</strong>: mit drei bis vier Bildern des Artikels</li></ul></li><li><strong>Schrift:</strong> Playfair (Antiqua), Oswald (schmal, Versalien), Lobster (Schreibschrift), Special Elite (Schreibmaschine) oder System (Grotesk). Die Schriften sind eingebettet und sehen auf jedem Gerät gleich aus.</li><li><strong>Farben:</strong> Nacht, Papier, Ozean, Wald, Bordeaux oder Schwarzweiß.</li></ul></li><li><strong>Text auf dem Cover:</strong><ul><li><strong>Untertitel</strong>: leer bedeutet den Herausgeber, also „Wikipedia“.</li><li><strong>Titelgröße</strong>: 60–140 %.</li><li><strong>Titelposition</strong>: Automatisch, Oben, Mitte oder Unten. Bei Collagen wandert die Titelleiste nach oben oder unten.</li></ul></li><li><strong>Würfeln</strong> kombiniert Layout, Schrift, Farben, Titelposition und die Bildauswahl zufällig neu; Untertitel und Titelgröße bleiben. Du kannst so lange würfeln, bis dir ein Entwurf gefällt, und ihn dann über die Auswahlfelder feinjustieren.</li><li><strong>Cover entfernen</strong> erstellt das Buch ohne Cover.</li><li><strong>Vor dem Export nachfragen, wenn kein Cover gewählt ist:</strong> Ist kein Cover gewählt, fragt WikiNachEpub beim Export nach, ob das Buch wirklich ohne Cover entstehen soll. <strong>Cover wählen</strong> führt zurück zum Cover-Bereich, <strong>Ohne Cover erstellen</strong> exportiert. Mit <strong>Nicht mehr nachfragen</strong> im Dialog entfällt die Frage künftig; mit diesem Ankreuzfeld schaltest du sie wieder ein. Die Einstellung gilt für diesen Browser bzw. die Desktop-App.</li></ol>
 <p>Alle für das Cover verwendeten Bilder werden im Anhang „Quellen und Lizenzen“ mit Urheber und Lizenz genannt.</p>
 <h2 id="help-sec-7">7. Metadaten</h2>
 <p>Der Bereich ist eingeklappt und zeigt Titel und Sprachen als Kurzfassung. Alle Felder sind automatisch vorbelegt und frei editierbar:</p>
@@ -1406,7 +1408,7 @@ Apache License
 <p>Ist das Buch nicht leer, schwebt unten eine <strong>Exportleiste</strong> mit Größe und Export-Button. Sie verschwindet, sobald der Export-Bereich sichtbar ist.</p>
 <h3 id="help-sec-8-2">8.2 EPUB erstellen</h3>
 <p><strong>EPUB erstellen &amp; herunterladen</strong> baut das E-Book und speichert es unter dem Buchtitel, z. B. <code>Zwergplanet.epub</code>.</p>
-<ul><li>Einzelne nicht ladbare Bilder werden übersprungen und protokolliert. Der Export bricht deswegen nie ab.</li><li>Mit <strong>Abbrechen</strong> stoppst du jeden laufenden Vorgang.</li></ul>
+<ul><li>Einzelne nicht ladbare Bilder werden übersprungen und protokolliert. Der Export bricht deswegen nie ab.</li><li>Ist kein Cover gewählt, fragt WikiNachEpub vorher nach (abschaltbar, siehe Kapitel 6).</li><li>Mit <strong>Abbrechen</strong> stoppst du jeden laufenden Vorgang.</li></ul>
 <h2 id="help-sec-9">9. Protokoll</h2>
 <p>Das Protokoll (Kopfzeile, rechts) listet verständlich auf:</p>
 <ul><li>Weiterleitungen</li><li>nicht gefundene Artikel</li><li>Begriffsklärungsseiten</li><li>übersprungene Bilder</li><li>Server-Wartezeiten</li><li>Ergebnisse</li></ul>
@@ -1519,7 +1521,7 @@ Apache License
 <table><thead><tr><th>Setting</th><th>Effect</th></tr></thead><tbody><tr><td><strong>As preset</strong> (default)</td><td>The preset decides: Tolino/PocketBook turns wide tables into records, Apple and Desktop keep them close to the original, the others show compact tables.</td></tr><tr><td><strong>Original</strong></td><td>Tables stay close to Wikipedia.</td></tr><tr><td><strong>Reader-friendly</strong></td><td>Tables with 5 or more columns become records listed one below the other. The first column becomes a bold title, the other columns appear as “Column: value”, images without a label. Multi-row headers are combined (e.g. “COS – Ref.”), cells spanning several rows are repeated in each record. <strong>Recommended for e-readers.</strong></td></tr><tr><td><strong>Remove</strong></td><td>Data tables are replaced by a short note “[Table omitted]”.</td></tr></tbody></table>
 <p>Infoboxes are never affected by this setting. Narrow tables with fewer than 5 columns stay tables even with “Reader-friendly”.</p>
 <h2 id="help-sec-6">6. Cover</h2>
-<ol><li>Under <strong>Pick images from article</strong>, choose an article from your book. Its images appear as a grid.</li><li>Click an image. It becomes the main image. The preview shows the finished 2:3 cover, optionally with the book title overlaid (<strong>Show book title on the cover</strong>).</li><li>Design the cover in the <strong>cover editor</strong>:<ul><li><strong>Layout:</strong><ul><li><strong>Full bleed</strong>, <strong>Title band</strong>, <strong>Framed</strong>: with one image</li><li><strong>Collage 2 × 2</strong>, <strong>Mosaic 1 + 2</strong>, <strong>Strips</strong>: with three to four images from the article</li></ul></li><li><strong>Font:</strong> Playfair (serif), Oswald (condensed caps), Lobster (script), Special Elite (typewriter) or System (sans). The fonts are embedded and look the same on every device.</li><li><strong>Colours:</strong> Night, Paper, Ocean, Forest, Burgundy or Black &amp; white.</li></ul></li><li><strong>Text on the cover:</strong><ul><li><strong>Subtitle</strong>: empty means the publisher, i.e. “Wikipedia”.</li><li><strong>Title size</strong>: 60–140 %.</li><li><strong>Title position</strong>: Automatic, Top, Middle or Bottom. For collages, the title band moves to the top or bottom.</li></ul></li><li><strong>Roll the dice</strong> randomly recombines layout, font, colours, title position and the choice of images; subtitle and title size are kept. Keep rolling until you like a draft, then fine-tune it with the selection fields.</li><li><strong>Remove cover</strong> builds the book without a cover.</li></ol>
+<ol><li>Under <strong>Pick images from article</strong>, choose an article from your book. Its images appear as a grid.</li><li>Click an image. It becomes the main image. The preview shows the finished 2:3 cover, optionally with the book title overlaid (<strong>Show book title on the cover</strong>).</li><li>Design the cover in the <strong>cover editor</strong>:<ul><li><strong>Layout:</strong><ul><li><strong>Full bleed</strong>, <strong>Title band</strong>, <strong>Framed</strong>: with one image</li><li><strong>Collage 2 × 2</strong>, <strong>Mosaic 1 + 2</strong>, <strong>Strips</strong>: with three to four images from the article</li></ul></li><li><strong>Font:</strong> Playfair (serif), Oswald (condensed caps), Lobster (script), Special Elite (typewriter) or System (sans). The fonts are embedded and look the same on every device.</li><li><strong>Colours:</strong> Night, Paper, Ocean, Forest, Burgundy or Black &amp; white.</li></ul></li><li><strong>Text on the cover:</strong><ul><li><strong>Subtitle</strong>: empty means the publisher, i.e. “Wikipedia”.</li><li><strong>Title size</strong>: 60–140 %.</li><li><strong>Title position</strong>: Automatic, Top, Middle or Bottom. For collages, the title band moves to the top or bottom.</li></ul></li><li><strong>Roll the dice</strong> randomly recombines layout, font, colours, title position and the choice of images; subtitle and title size are kept. Keep rolling until you like a draft, then fine-tune it with the selection fields.</li><li><strong>Remove cover</strong> builds the book without a cover.</li><li><strong>Ask before exporting when no cover is selected:</strong> if no cover is selected, WikiNachEpub asks on export whether the book should really be created without one. <strong>Choose cover</strong> takes you back to the cover section, <strong>Create without cover</strong> exports. Ticking <strong>Don’t ask again</strong> in the dialog turns the question off; this checkbox turns it back on. The setting applies to this browser or to the desktop app.</li></ol>
 <p>All images used on the cover are credited with author and licence in the "Sources and Licenses" appendix.</p>
 <h2 id="help-sec-7">7. Metadata</h2>
 <p>The section is collapsed and shows title and languages in short form. All fields are pre-filled automatically and can be edited:</p>
@@ -1536,7 +1538,7 @@ Apache License
 <p>When the book is not empty, an <strong>export bar</strong> with the size and the export button floats at the bottom. It disappears as soon as the export section is visible.</p>
 <h3 id="help-sec-8-2">8.2 Creating the EPUB</h3>
 <p><strong>Create &amp; download EPUB</strong> builds the e-book and saves it under the book title, e.g. <code>Dwarf-planets.epub</code>.</p>
-<ul><li>Single images that cannot be loaded are skipped and logged. They never abort the export.</li><li><strong>Cancel</strong> stops any running task.</li></ul>
+<ul><li>Single images that cannot be loaded are skipped and logged. They never abort the export.</li><li>If no cover is selected, WikiNachEpub asks first (can be turned off, see chapter 6).</li><li><strong>Cancel</strong> stops any running task.</li></ul>
 <h2 id="help-sec-9">9. Message log</h2>
 <p>The <strong>Log</strong> (header, right) lists in plain language:</p>
 <ul><li>redirects</li><li>missing articles</li><li>disambiguation pages</li><li>skipped images</li><li>server back-off waits</li><li>results</li></ul>
@@ -1875,6 +1877,11 @@ const UI_TEXTS = {
     'dlg.hugeBook.title': 'Sehr großes E-Book',
     'dlg.hugeBook.msg': 'Das E-Book wird voraussichtlich {size} groß.\n\nDateien über 500 MB werden von vielen Readern und Diensten nicht unterstützt und der Export kann den Browser an seine Speichergrenzen bringen. Wirklich fortfahren?',
     'dlg.hugeBook.ok': 'Trotzdem erstellen',
+    'dlg.noCover.title': 'Kein Cover gewählt',
+    'dlg.noCover.msg': 'Das E-Book wird ohne Cover erstellt. Viele Reader zeigen dann nur einen Platzhalter in der Bibliothek.\n\nWirklich ohne Cover erstellen?',
+    'dlg.noCover.ok': 'Ohne Cover erstellen', 'dlg.noCover.cancel': 'Cover wählen',
+    'dlg.noCover.dontAsk': 'Nicht mehr nachfragen',
+    'cover.askMissing': 'Vor dem Export nachfragen, wenn kein Cover gewählt ist',
 
     'task.loadCategory': 'Kategorie „{label}“ laden', 'task.resolveArticles': 'Artikel auflösen', 'task.loadLinks': 'Links aus „{title}“ laden',
     'task.loadArticles': 'Artikel laden', 'task.coverArticle': 'Artikel für Cover-Auswahl laden', 'task.prepare': 'Exakte Größe berechnen',
@@ -2118,6 +2125,11 @@ const UI_TEXTS = {
     'dlg.hugeBook.title': 'Very large e-book',
     'dlg.hugeBook.msg': 'The e-book will probably be {size}.\n\nFiles over 500 MB are not supported by many readers and services, and the export may push the browser to its memory limits. Really continue?',
     'dlg.hugeBook.ok': 'Create anyway',
+    'dlg.noCover.title': 'No cover selected',
+    'dlg.noCover.msg': 'The e-book will be created without a cover. Many readers then show only a placeholder in the library.\n\nReally create it without a cover?',
+    'dlg.noCover.ok': 'Create without cover', 'dlg.noCover.cancel': 'Choose cover',
+    'dlg.noCover.dontAsk': 'Don’t ask again',
+    'cover.askMissing': 'Ask before exporting when no cover is selected',
 
     'task.loadCategory': 'Load category “{label}”', 'task.resolveArticles': 'Resolve articles', 'task.loadLinks': 'Load links from “{title}”',
     'task.loadArticles': 'Load articles', 'task.coverArticle': 'Load article for cover selection', 'task.prepare': 'Compute exact size',
@@ -6332,11 +6344,25 @@ const Platform = {
 
 /** Modale Dialoge über <dialog> (funktioniert auch in WebViews ohne window.confirm). */
 const Dialogs = {
-  confirm({ title, message, ok = t('common.ok'), cancel = t('common.cancel'), danger = false }) {
+  confirm(opts) { return Dialogs.open(opts).then((r) => r.ok); },
+  /**
+   * Wie confirm, optional mit Ankreuzfeld (check: Beschriftung).
+   * Liefert { ok, checked }.
+   */
+  open({ title, message, ok = t('common.ok'), cancel = t('common.cancel'), danger = false, check = null }) {
     const dlg = document.getElementById('appDialog');
     if (!dlg || typeof dlg.showModal !== 'function') {
-      return Promise.resolve(cancel === null ? (window.alert(`${title}\n\n${message}`), true) : window.confirm(`${title}\n\n${message}`));
+      const res = cancel === null ? (window.alert(`${title}\n\n${message}`), true) : window.confirm(`${title}\n\n${message}`);
+      return Promise.resolve({ ok: res, checked: false });
     }
+    const checkWrap = document.getElementById('dialogCheckWrap');
+    const checkBox = document.getElementById('dialogCheck');
+    // Das close-Ereignis kommt asynchron: Wird der Dialog sofort wieder geöffnet, ist die
+    // vorige Antwort noch nicht zugestellt. Sie steht aber schon fest und wird hier ausgeliefert.
+    if (Dialogs.pending) Dialogs.pending();
+    checkWrap.hidden = !check;
+    checkBox.checked = false;
+    document.getElementById('dialogCheckLabel').textContent = check || '';
     document.getElementById('dialogTitle').textContent = title;
     document.getElementById('dialogMessage').textContent = message;
     const okBtn = document.getElementById('dialogOk');
@@ -6348,9 +6374,21 @@ const Dialogs = {
     dlg.returnValue = '';
     dlg.showModal();
     okBtn.focus();
-    return new Promise((resolve) => dlg.addEventListener('close', () => resolve(dlg.returnValue === 'ok'), { once: true }));
+    return new Promise((resolve) => {
+      const finish = () => {
+        dlg.removeEventListener('close', onClose);
+        if (Dialogs.pending === finish) Dialogs.pending = null;
+        resolve({ ok: dlg.returnValue === 'ok', checked: !!check && checkBox.checked });
+      };
+      // Verspätetes close-Ereignis eines vorigen Dialogs ignorieren (Dialog ist dann wieder offen).
+      const onClose = () => { if (!dlg.open) finish(); };
+      Dialogs.pending = finish;
+      dlg.addEventListener('close', onClose);
+    });
   },
   alert({ title, message }) { return Dialogs.confirm({ title, message, cancel: null }); },
+  /** Abschluss des offenen bzw. gerade geschlossenen Dialogs, dessen close-Ereignis noch aussteht. */
+  pending: null,
 };
 
 /** Verwaltung laufender Vorgänge (Fortschritt, Abbrechen). */
@@ -7387,6 +7425,8 @@ class UIController {
   initExport() {
     this.$('btnPrepare').addEventListener('click', () => this.prepare());
     this.$('btnExport').addEventListener('click', () => this.exportEpub());
+    this.$('coverAskMissing').checked = this.askMissingCover();
+    this.$('coverAskMissing').addEventListener('change', (e) => this.setAskMissingCover(e.target.checked));
     this.$('headerSize').addEventListener('click', () => {
       document.querySelector('.export-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
@@ -7443,6 +7483,14 @@ class UIController {
   async exportEpub() {
     if (!this.store.book.length) { Dialogs.alert({ title: t('dlg.emptyBook.title'), message: t('dlg.emptyBook.msg') }); return; }
     if (this.tasks.isRunning('export')) return;
+    if (!this.store.cover && this.askMissingCover()) {
+      const r = await Dialogs.open({
+        title: t('dlg.noCover.title'), message: t('dlg.noCover.msg'),
+        ok: t('dlg.noCover.ok'), cancel: t('dlg.noCover.cancel'), check: t('dlg.noCover.dontAsk'),
+      });
+      if (!r.ok) { this.focusCoverCard(); return; }
+      if (r.checked) this.setAskMissingCover(false);
+    }
     const est = this.app.estimator.last;
     if (est && est.total > APP.sizeDangerBytes) {
       const go = await Dialogs.confirm({
@@ -7467,6 +7515,19 @@ class UIController {
         if (r.size > APP.sizeDangerBytes) this.logger.warn(t('log.exportedLarge', { size: Util.formatBytes(r.size) }));
       });
     } finally { this.setExportButtons(false); }
+  }
+  /** Nachfrage „ohne Cover exportieren?“ – abschaltbar, gespeichert pro Browser/App. */
+  askMissingCover() {
+    try { return localStorage.getItem('w2e.askMissingCover') !== '0'; } catch (e) { return true; }
+  }
+  setAskMissingCover(on) {
+    try { if (on) localStorage.removeItem('w2e.askMissingCover'); else localStorage.setItem('w2e.askMissingCover', '0'); } catch (e) { /* ignorieren */ }
+    this.$('coverAskMissing').checked = on;
+  }
+  focusCoverCard() {
+    this.$('coverCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const sel = this.$('coverArticle');
+    if (sel && !sel.disabled) sel.focus({ preventScroll: true });
   }
   setExportButtons(busy) {
     this.$('btnPrepare').disabled = busy;

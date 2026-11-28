@@ -1,4 +1,4 @@
-# Baut die Windows-Desktop-App (Tauri 2) in der GitHub-Cloud.
+# Baut die Windows-Desktop-App (Tauri 2) in der GitHub-Cloud und hängt sie samt WikiNachEpub.html an das Release.
 #
 # Auslöser:  automatisch bei Release-Tags (v1.2.3) und manuell über „Run workflow“.
 # Kosten:    keine im Free-Plan – Windows-Minuten zählen doppelt gegen das Freikontingent;
@@ -80,4 +80,4 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           python tools/build_desktop.py --notes "$TAG" > notes.md
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "WikiNachEpub ${TAG#v}" --notes-file notes.md || true
-          gh release upload "$TAG" desktop/src-tauri/target/release/bundle/msi/*.msi desktop/src-tauri/target/release/bundle/nsis/*.exe --clobber
+          gh release upload "$TAG" WikiNachEpub.html desktop/src-tauri/target/release/bundle/msi/*.msi desktop/src-tauri/target/release/bundle/nsis/*.exe --clobber

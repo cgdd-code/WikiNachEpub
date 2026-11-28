@@ -278,6 +278,7 @@ Infoboxen sind von dieser Einstellung nie betroffen. Schmale Tabellen mit wenige
    - **Titelposition**: Automatisch, Oben, Mitte oder Unten. Bei Collagen wandert die Titelleiste nach oben oder unten.
 5. **Würfeln** kombiniert Layout, Schrift, Farben, Titelposition und die Bildauswahl zufällig neu; Untertitel und Titelgröße bleiben. Du kannst so lange würfeln, bis dir ein Entwurf gefällt, und ihn dann über die Auswahlfelder feinjustieren.
 6. **Cover entfernen** erstellt das Buch ohne Cover.
+7. **Vor dem Export nachfragen, wenn kein Cover gewählt ist:** Ist kein Cover gewählt, fragt WikiNachEpub beim Export nach, ob das Buch wirklich ohne Cover entstehen soll. **Cover wählen** führt zurück zum Cover-Bereich, **Ohne Cover erstellen** exportiert. Mit **Nicht mehr nachfragen** im Dialog entfällt die Frage künftig; mit diesem Ankreuzfeld schaltest du sie wieder ein. Die Einstellung gilt für diesen Browser bzw. die Desktop-App.
 
 Alle für das Cover verwendeten Bilder werden im Anhang „Quellen und Lizenzen“ mit Urheber und Lizenz genannt.
 
@@ -321,6 +322,7 @@ Ist das Buch nicht leer, schwebt unten eine **Exportleiste** mit Größe und Exp
 **EPUB erstellen & herunterladen** baut das E-Book und speichert es unter dem Buchtitel, z. B. `Zwergplanet.epub`.
 
 - Einzelne nicht ladbare Bilder werden übersprungen und protokolliert. Der Export bricht deswegen nie ab.
+- Ist kein Cover gewählt, fragt WikiNachEpub vorher nach (abschaltbar, siehe Kapitel 6).
 - Mit **Abbrechen** stoppst du jeden laufenden Vorgang.
 
 ## 9. Protokoll

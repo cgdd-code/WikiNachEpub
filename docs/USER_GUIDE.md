@@ -278,6 +278,7 @@ Infoboxes are never affected by this setting. Narrow tables with fewer than 5 co
    - **Title position**: Automatic, Top, Middle or Bottom. For collages, the title band moves to the top or bottom.
 5. **Roll the dice** randomly recombines layout, font, colours, title position and the choice of images; subtitle and title size are kept. Keep rolling until you like a draft, then fine-tune it with the selection fields.
 6. **Remove cover** builds the book without a cover.
+7. **Ask before exporting when no cover is selected:** if no cover is selected, WikiNachEpub asks on export whether the book should really be created without one. **Choose cover** takes you back to the cover section, **Create without cover** exports. Ticking **Don’t ask again** in the dialog turns the question off; this checkbox turns it back on. The setting applies to this browser or to the desktop app.
 
 All images used on the cover are credited with author and licence in the "Sources and Licenses" appendix.
 
@@ -321,6 +322,7 @@ When the book is not empty, an **export bar** with the size and the export butto
 **Create & download EPUB** builds the e-book and saves it under the book title, e.g. `Dwarf-planets.epub`.
 
 - Single images that cannot be loaded are skipped and logged. They never abort the export.
+- If no cover is selected, WikiNachEpub asks first (can be turned off, see chapter 6).
 - **Cancel** stops any running task.
 
 ## 9. Message log

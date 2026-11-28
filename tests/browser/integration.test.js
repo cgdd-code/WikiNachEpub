@@ -270,6 +270,39 @@
     check('UI: Größenberechnung läuft', await waitFor(() => estimator.last && estimator.last.chaptersExact === store.book.length, 30000));
     document.querySelector('[data-ui-lang="de"]').click();
     check('I18n: Umschalten bei vollem Buch', $('bookCount').textContent.includes('Kapitel') && rawKeys().length === 0 && /Kapitel berechnet/.test($('sizeBreakdown').textContent));
+
+    // Nachfrage beim Export ohne Cover (Export selbst per Stub, kein echter Build)
+    {
+      const origBuild = exporter.build;
+      let builds = 0;
+      exporter.build = async () => { builds++; const e = new Error('stub'); e.name = 'AbortError'; throw e; };
+      try { localStorage.removeItem('w2e.askMissingCover'); } catch (e) { /* ignorieren */ }
+      window.w2eUi.setAskMissingCover(true);
+      store.setCover(null);
+      const dlg = $('appDialog');
+      $('btnExport').click();
+      check('Kein Cover: Nachfrage erscheint', await waitFor(() => dlg.open, 3000) && $('dialogTitle').textContent === 'Kein Cover gewählt' && !$('dialogCheckWrap').hidden);
+      $('dialogCancel').click();
+      await waitFor(() => !dlg.open, 3000);
+      check('Kein Cover: Abbrechen exportiert nicht', builds === 0 && window.w2eUi.askMissingCover());
+      $('btnExport').click();
+      await waitFor(() => dlg.open, 3000);
+      $('dialogCheck').checked = true;
+      $('dialogOk').click();
+      check('Kein Cover: „Ohne Cover erstellen“ exportiert', await waitFor(() => builds === 1 && !app.tasks.isRunning('export'), 5000), `builds=${builds}`);
+      check('Kein Cover: „Nicht mehr nachfragen“ gespeichert', !window.w2eUi.askMissingCover() && !$('coverAskMissing').checked);
+      $('btnExport').click();
+      check('Kein Cover: keine Nachfrage mehr', await waitFor(() => builds === 2 && !app.tasks.isRunning('export'), 5000) && !dlg.open);
+      $('coverAskMissing').checked = true;
+      fire($('coverAskMissing'), 'change');
+      check('Kein Cover: Nachfrage wieder einschaltbar', window.w2eUi.askMissingCover());
+      $('btnExport').click();
+      check('Kein Cover: Checkbox im Dialog zurückgesetzt', await waitFor(() => dlg.open, 3000) && !$('dialogCheck').checked);
+      $('dialogCancel').click();
+      await waitFor(() => !dlg.open, 3000);
+      exporter.build = origBuild;
+    }
+
     store.clearBook();
     store.setCover(null);
     store.sources = [];

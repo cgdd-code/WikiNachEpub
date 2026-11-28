@@ -5,6 +5,13 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 
 ## [Unreleased]
 
+### Hinzugefügt
+- **Nachfrage beim Export ohne Cover:** Ist kein Cover gewählt, fragt WikiNachEpub vor dem Export nach („Cover wählen“ / „Ohne Cover erstellen“). Mit „Nicht mehr nachfragen“ lässt sich die Frage abschalten, im Cover-Bereich wieder einschalten.
+- **HTML-Datei als Release-Asset:** Jedes GitHub-Release enthält jetzt neben den Installern auch `WikiNachEpub.html` der jeweiligen Version.
+
+### Behoben
+- Wurde ein Bestätigungsdialog unmittelbar nach dem Schließen erneut geöffnet, konnte die verspätete Antwort des vorigen Dialogs den neuen beantworten (Firefox stellt das Schließen-Ereignis verzögert zu).
+
 ## [2.0.1] – 2026-11-28
 
 ### Behoben

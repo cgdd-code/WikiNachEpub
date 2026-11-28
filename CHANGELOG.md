@@ -1,0 +1,219 @@
+# Changelog
+
+Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
+Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
+
+## [Unreleased]
+
+## [2.0.0] – 2026-11-28
+
+**Neuer Name: WikiNachEpub.** Bis Version 1.7.1 hieß das Programm „wiki2epub“; weil es unter diesem Namen bereits andere Projekte gibt, wurde es umbenannt. Funktionen und Bedienung bleiben gleich.
+
+### Geändert
+- **Umbenennung in WikiNachEpub** überall: Oberfläche, Hilfe, Dokumentation, E-Book-Metadaten (Hersteller, Generator, Hinweis „Erstellt mit WikiNachEpub“), App-Datei `WikiNachEpub.html`, Desktop-App „WikiNachEpub“, Projektseite https://github.com/cgdd-code/WikiNachEpub.
+- **Projektformat 2.0:** Kennung `wikinachepub-project`, Endung `.wikinachepub.json`, Schema `docs/wikinachepub-project.schema.json`. Projektdateien von wiki2epub (`wiki2epub-project`, Format 1.x) werden weiterhin ohne Warnung gelesen und beim Speichern ins neue Format übernommen.
+- **Desktop-App mit neuer Kennung** (`io.github.cgddcode.wikinachepub`): Das System behandelt sie als neue App; die alte wiki2epub-App bleibt bis zum Löschen installiert. Die automatische Sicherung der alten Desktop-App wird nicht übernommen – vorher ggf. als Projekt speichern. In der Web-App bleiben Einstellungen und Sicherung erhalten.
+- **Einleitung im Buch-Inhalt:** Die Einleitung steht jetzt als fester erster Eintrag in der Buchliste – mit Vorschau 👁 und Bearbeiten ✎ in einem eigenen Dialog („+ Einleitung hinzufügen“, solange keine vorhanden ist). Die Kapitelvorschau blättert von der Einleitung zu den Kapiteln. Die bisherige Karte in der linken Spalte entfällt.
+
+### Hinweis
+- Die Einleitung wird – wie seit 1.7.0 – beim Speichern in die Projektdatei geschrieben (Feld `introduction`); das ist jetzt zusätzlich über den Speichern-Weg der Oberfläche getestet.
+
+## 1.7.1 – 2026-11-28
+
+Vorbereitung der Veröffentlichung als öffentliches Repository.
+
+### Hinzugefügt
+- **Lizenztexte aller Rust-Abhängigkeiten** der Desktop-App (`desktop/THIRD_PARTY_RUST.md`, erzeugt mit cargo-about). Sie liegen der App zusammen mit `LICENSE` und `THIRD_PARTY_NOTICES.md` im Ordner `licenses` bei. `tools/build_desktop.py --licenses` erzeugt die Liste neu, `--check` erkennt eine veraltete Liste.
+- `SECURITY.md`: vertrauliche Meldung von Sicherheitslücken über GitHub.
+- Bildnachweise für den README-Screenshot (`docs/images/SCREENSHOT_CREDITS.md`, `tools/screenshot_credits.py`); Screenshot für 1.7 neu erzeugt.
+
+### Geändert
+- Windows-Workflow: Actions auf Commit-SHAs, Tauri-CLI auf exakte Version festgelegt.
+- `.gitignore` deckt zusätzlich `.env*`, Schlüssel- und Zertifikatsdateien, Logs, virtuelle Umgebungen und lokale Agenten-Dateien ab.
+- README und Handbücher beschreiben genauer, welche Tests automatisch laufen und dass EPUBCheck vor Releases von Hand ausgeführt wird.
+
+### Sicherheit
+- Rust-Abhängigkeiten aktualisiert: `url` 2.5.9 (RUSTSEC-2026-0592) und `cookie` 0.18.3 (RUSTSEC-2026-0594).
+- Desktop-App: Der interne Befehl `smoke_report` ist außerhalb des Selbsttests wirkungslos.
+
+### Behoben
+- Hinweis in der Buchliste lautete „1 breite Tabellen“ statt „breite Tabelle“.
+
+## 1.7.0 – 2026-11-28
+
+### Hinzugefügt
+- **Einleitung:** neuer Bereich „Einleitung“ in der linken Spalte für einen eigenen Text mit einfacher Formatierung (Absätze, `##`/`###`-Zwischenüberschriften, Listen, **fett**, *kursiv*). Er erscheint als eigene Seite nach dem Inhaltsverzeichnis und vor dem ersten Kapitel, mit Eintrag im Inhaltsverzeichnis.
+- **Autor der Einleitung (optional):**
+  - erster Autor in den Buch-Metadaten (`dc:creator`, MARC-Rolle `aui`), vor „Wikipedia-Mitwirkende“
+  - eigener Abschnitt „Einleitung“ im Anhang „Quellen und Lizenzen“ mit Hinweis, dass die Einleitung nicht Teil der Wikipedia-Inhalte ist
+- **Option „Tabellen“** unter „Weitere Optionen“: Wie Preset, Original, **Lesefreundlich** (breite Tabellen als Datensätze, für jedes Preset) oder Entfernen (Hinweis statt Tabelle).
+- **Hinweis „breite Tabelle“** in der Buchliste für Kapitel mit Tabellen ab 5 Spalten; ein Klick öffnet die Kapitelvorschau.
+- Projektformat **1.1**: neues optionales Feld `introduction`, neue Option `tables`. Ältere Versionen lesen die Dateien weiter und erhalten die neuen Felder.
+
+### Geändert
+- **Tabellen-Linearisierung** (Tolino bzw. „Lesefreundlich“) verarbeitet jetzt auch verbundene Zellen (`rowspan`/`colspan`) und mehrzeilige Kopfzeilen („COS – Ref.“). Die erste Spalte wird zum Titel des Datensatzes, Bildzellen erscheinen ohne Beschriftung, Zwischenzeilen über die ganze Breite als Zwischenüberschrift.
+- Schnellere Bereinigung: leere Elemente werden in einem Durchlauf entfernt statt in bis zu vier (gleiches Ergebnis, im E2E-Test byte-gleich geprüft).
+- Buchänderungen (Hinzufügen, Verschieben, Entfernen) bauen die Kandidatenliste mit bis zu 2000 Einträgen nicht mehr neu auf, sondern aktualisieren nur die Markierung „Im Buch“.
+
+### Behoben
+- Navigationsboxen „Teil einer Serie über …“ (Vorlage *Sidebar*, z. B. „Part of a series on the Bible“) wurden nicht entfernt und erschienen im E-Book als lange, ausgeklappte Link-Tabelle. Sie werden jetzt wie Navigationsleisten entfernt (mit „Navigationshinweise behalten“ bleiben sie erhalten) und nicht mehr als Cover-Bilder angeboten.
+
+## 1.6.1 – 2026-11-21
+
+### Hinzugefügt
+- **Haftungsausschluss** (DE/EN) in README und als Kapitel 13 in beiden Benutzerhandbüchern bzw. der eingebauten Hilfe. Die Fußzeile der Oberfläche verlinkt darauf.
+- README: Screenshot sowie Hinweise auf Datensparsamkeit, „kein Konto nötig“ und freie Software (MIT).
+- `tools/make_screenshot.py` und `tools/screenshot_scenario.js`: reproduzierbarer README-Screenshot per Headless-Firefox (Marionette), ohne Zusatzabhängigkeiten.
+- E2E-Test: Fußzeilen-Link „Haftungsausschluss“ öffnet Hilfe-Kapitel 13.
+
+## 1.6.0 – 2026-11-20
+
+### Hinzugefügt
+- **Projekt speichern und öffnen** (`.wiki2epub.json`): Artikel, Reihenfolge, Einstellungen, Cover-Gestaltung und Metadaten, ohne Inhalte. Das Cover wird über die Bild-Dateinamen wiederhergestellt.
+- **Offenes Austauschformat** mit Spezifikation (`docs/PROJECT_FORMAT.md`) und JSON-Schema (`docs/wiki2epub-project.schema.json`):
+  - versioniert (`MAJOR.MINOR`)
+  - unbekannte Felder werden beim Speichern erhalten (Round-Trip)
+  - Namensraum `extensions` für Fremddaten
+  - ungültige Werte führen zu Standardwerten und einer Warnung
+- **Automatisches Sichern** der letzten Sitzung mit Angebot „Wiederherstellen/Verwerfen“ beim nächsten Start.
+- **Globales Rückgängig/Wiederholen** (Buttons in der Kopfzeile, Strg/⌘ + Z, Strg/⌘ + Umschalt + Z, Strg + Y) für Artikel, Reihenfolge, Einstellungen, Cover, Metadaten und das Öffnen von Projekten. Die Schaltflächen zeigen an, was rückgängig gemacht wird.
+- **Kapitelvorschau** mit dem CSS des gewählten Presets, Blättern zwischen Kapiteln.
+- Desktop-App: Projektdateien öffnen (`dialog:allow-open`, `fs:allow-read-text-file`); der Smoke-Test prüft Projektdatei und Rückgängig.
+- Tests: Format (Round-Trip, unbekannte Felder, Versionen, Fehler, Fallbacks), Doku-Beispiele gegen Schema und Parser, History (Unit); Rückgängig per Button und Tastatur, Projekt laden inkl. Cover und Rückgängig, Autosave, Vorschau (E2E).
+
+## 1.5.0 – 2026-11-20
+
+### Hinzugefügt
+- **macOS Universal-Build** (Apple Silicon und Intel) als `…_universal.dmg`.
+- **Fixierte Exportleiste** mit Größe und Export-Button; sie weicht, sobald der Export-Bereich sichtbar ist.
+- **Einklappbare Bereiche** „Weitere Optionen“ (Links, Hinweise, Namensnennung) und „Metadaten“, jeweils mit Kurzzusammenfassung; der Zustand wird gemerkt.
+- **Titelvorschläge** beim Tippen (OpenSearch-API): Artikelsuche, Kategorie- und Basisartikel-Feld.
+- **Sortierung** der Kandidatenliste (Quelle, Titel, Länge) und Anzeige des Artikelumfangs; Längen für Kategorien werden nachgeladen.
+- **Cover-Editor:** eigener Untertitel, Titelgröße (60–140 %), Titelposition (oben/Mitte/unten) in allen sechs Layouts.
+- **Größenanzeige als Spanne**, kalibriert an berechneten Kapiteln und skalierten Bildern. Die Bytes-pro-Pixel-Werte sind an realen Exporten gemessen.
+
+### Geändert
+- Größenschätzung: Abweichung in den Testexporten von bis zu +73 % (v1.4) auf −13 % bis +8 %. Der E2E-Test prüft, dass die tatsächliche Größe in der Spanne liegt.
+
+## 1.4.0 – 2026-11-20
+
+### Hinzugefügt
+- **„Erstellt mit wiki2epub“ im E-Book:** App-Icon, genaue Programmversion, Erstellungsdatum und Projekt-URL als letzter Abschnitt von „Quellen und Lizenzen“. Im Modus „Privat“ als eigene Schlussseite (`colophon.xhtml`). Bei Bildqualität 0 ohne Icon.
+- **Metadaten:** `dc:contributor` mit MARC-Rolle `bkp` (Buchhersteller) „wiki2epub X.Y.Z – Projekt-URL“. Das Generator-Feld enthält zusätzlich die Projekt-URL.
+- Das App-Icon (128 px, ca. 14 KB) wird über `tools/embed_fonts.py` eingebettet.
+- Tests: Hinweis und Metadaten (Unit); Icon bzw. Schlussseite in allen Exportvarianten (E2E). EPUBCheck: 0 Fehler, 0 Warnungen.
+
+## 1.3.2 – 2026-11-20
+
+### Behoben
+- Desktop-App (macOS/Windows): großer Leerraum über der Kopfzeile. Die CSP der Desktop-App blockiert `style`-Attribute im HTML. Dadurch wurde das unsichtbare Icon-Sprite als 150 px hoher Block angezeigt, und einige Abstände fehlten. Alle Inline-Styles sind jetzt CSS-Klassen; `tests/check_markup.py` verhindert neue `style`-Attribute, und der Smoke-Test der Desktop-App prüft das Layout.
+- CI (Windows): Das Anhängen der Installer an das Release scheiterte an Sonderzeichen in den Release-Notizen (Python-Ausgabe in cp1252). `tools/build_desktop.py` gibt jetzt immer UTF-8 aus, und der Workflow setzt `PYTHONUTF8=1`. Die Installer für 1.3.1 wurden aus dem erfolgreichen Build übernommen.
+
+## 1.3.1 – 2026-11-20
+
+### Behoben
+- macOS: Das gesamte App-Bundle wird jetzt ad hoc signiert (`signingIdentity: "-"`). Bisher war nur das Programm signiert. Nach dem Download konnte macOS die App deshalb als „beschädigt“ ablehnen, statt die Warnung zur fehlenden Notarisierung mit „Dennoch öffnen“ anzuzeigen. `tools/build_desktop.py` prüft die Signatur jetzt vor jeder Veröffentlichung.
+
+### Hinzugefügt
+- Die macOS-DMG hat ein Hintergrundbild mit zweisprachiger Anleitung: Installation per Ziehen in „Programme“ und erster Start trotz fehlender Notarisierung.
+- README und beide Handbücher erklären ausführlich, was Notarisierung bedeutet, wie man die App unter macOS 15+ und ≤ 14 startet, und nennen die Terminal-Alternative bei der Meldung „beschädigt“.
+
+## 1.3.0 – 2026-11-20
+
+### Hinzugefügt
+- Fußzeile mit Version, Link zur Projektseite auf GitHub, Lizenz und Vibecode-Hinweis (öffnet die Hilfe).
+- Deutlicher Vibecode-Hinweis in README und beiden Benutzerhandbüchern (und damit in der eingebauten Hilfe).
+- Desktop-App: Links (Projektseite, Links in der Hilfe) öffnen im Standardbrowser (`tauri-plugin-opener`, `Platform.openUrl`).
+
+### Sicherheit / Datenschutz
+- Desktop-Build bettet keine lokalen Pfade (Benutzername) mehr in das Programm ein (`--remap-path-prefix`). `tools/build_desktop.py` bricht ab, falls doch Pfade enthalten sind.
+
+## 1.2.0 – 2026-11-20
+
+### Hinzugefügt
+- **Desktop-App (Tauri 2)** für macOS und Windows:
+  - Speichern-Dialog für die EPUB-Datei
+  - Smoke-Test der gepackten App (`W2E_SMOKE_TEST`)
+  - Build-Werkzeug `tools/build_desktop.py` (lokaler macOS-Build)
+  - GitHub-Actions-Workflow für Windows-Installer (`.msi`, `.exe`), ausgelöst bei Release-Tags oder manuell
+  - App-Icon
+- **Zufallsauswahl** bei großen Trefferlisten (über 250 Artikel): wählt eine frei wählbare Anzahl (Vorgabe 100) zufällig aus den gefilterten Artikeln aus, ohne Begriffsklärungen. Erneuter Klick würfelt neu.
+- **Cover-Editor:**
+  - sechs Layouts: Vollbild, Titelleiste, Gerahmt, Collage 2 × 2, Mosaik 1 + 2, Streifen
+  - fünf Schriften: Playfair, Oswald, Lobster und Special Elite (eingebettet), System
+  - sechs Farbschemata
+  - **Würfeln** kombiniert Layout, Schrift, Farben und Bildauswahl zufällig
+  - alle Cover-Bilder erscheinen in den Bildnachweisen
+- `tools/embed_fonts.py`, `assets/fonts/`, `THIRD_PARTY_NOTICES.md`.
+- Tests: Zufallsauswahl, Cover-Design, Aktualität der eingebetteten Schriften (Unit); Zufallsauswahl über die Oberfläche, Schriften geladen, alle Layouts × Schriften, Würfeln, Export mit Collage-Cover (E2E).
+
+### Geändert
+- Die Cover-Vorschau ist größer und zeigt den Rechenstatus an.
+- Handbücher: Desktop-Installation inkl. Hinweisen zu unsignierten Apps, Zufallsauswahl, Cover-Editor.
+- Technische Dokumentation: Abschnitte 10.1 und 10.2, ADR-013 und ADR-014.
+
+## 1.1.0 – 2026-11-20
+
+### Hinzugefügt
+- **Englische Oberfläche:** Umschalter DE/EN in der Kopfzeile, jederzeit ohne Datenverlust. Die Wahl wird gespeichert, Voreinstellung ist die Browsersprache. Übersetzt sind alle Texte einschließlich Fortschritts-, Protokoll- und Fehlermeldungen, Presets und Qualitätsstufen.
+- **Eingebaute Hilfe:** Benutzerhandbuch auf Deutsch und Englisch als Hilfefenster mit Inhaltsverzeichnis. Öffnen über **Hilfe**, F1 oder das „?“ an jedem Bereich, das direkt zum passenden Kapitel springt. Die Sprache ist im Fenster umschaltbar, die Hilfe funktioniert offline.
+- `tools/embed_help.py`: bettet die Handbücher aus `docs/` ein (mit `--check` für die Tests).
+- Tests: I18n-Parität (Schlüssel und Platzhalter), Aktualität der eingebetteten Hilfe; E2E-Checks für Sprachumschaltung und Hilfe, UI-Durchlauf auf Englisch.
+
+### Geändert
+- Das englische Benutzerhandbuch verwendet die englischen Bezeichnungen der Oberfläche. Beide Handbücher erklären Sprachumschaltung und Hilfe.
+- Zahlen- und Zeitformate folgen der Sprache der Oberfläche.
+- Technische Dokumentation um Abschnitt 11 sowie ADR-011 und ADR-012 erweitert.
+
+## 1.0.0 – 2026-11-20
+
+Stabile Version; inhaltlich identisch mit 1.0.0-rc.1, vom Nutzer freigegeben.
+
+### Geprüft
+- Offizielles EPUBCheck 5.1.0 (EPUB-3.3-Regeln): alle E2E-Exporte (generic/apple/tolino/kindle, Bildstufen 0/1/3/5) und die Unit-Test-EPUB ohne Fehler und Warnungen.
+
+## 1.0.0-rc.1 – 2026-11-20
+
+Erste vollständige Version (Release Candidate).
+
+### Hinzugefügt
+- Single-File-Anwendung `wiki2epub.html` ohne externe Abhängigkeiten, mit zweispaltigem, responsivem UI und Dark Mode.
+- **Import:**
+  - Kategorie mit Unterkategorien (Tiefe 0–2, `cmcontinue`), Sicherheitsabfrage bei sehr großen Kategorien
+  - einzelne Artikel (URLs/Titel, Weiterleitungen, Begriffsklärungen, `lang:Titel`)
+  - Basisartikel (verlinkte Artikel in Artikelreihenfolge, `generator=links`)
+- **Mehrsprachigkeit:** automatische Spracherkennung aus URLs, gemischte Sprachversionen in einem Buch.
+- **Kuratierung:** filterbare Kandidatenliste, Drag & Drop, Hoch/Runter, A–Z, Erneut laden, Warnung ab 250 Artikeln.
+- **Reader-Presets:** Generisch (Standard), Kindle, Kobo, Tolino/PocketBook, Apple Books, Desktop.
+- **Inhaltsaufbereitung:**
+  - Umfang „Nur Artikel“ / „Artikel und Quellen“ mit funktionierenden Fußnoten
+  - mehrsprachiger Abschnittsfilter
+  - optionale Bearbeitungs- und Navigationselemente
+  - Link-Modi Deaktiviert / Smart Links (inkl. Weiterleitungs-Aliasse) / Online-Links
+- **Formeln:** natives MathML oder Rendering als PNG (`foreignObject`) mit Text-Fallback.
+- **Bilder:**
+  - sechs Qualitätsstufen, eine Quelle pro Bild (Original ≤ 1920 px oder 1920-px-Thumbnail)
+  - lokale Canvas-Skalierung, SVG-Rasterung mit weißem Hintergrund
+  - Filter für Icons und Audio/Video
+- **Cover** aus Artikelbildern, optional mit Titel-Overlay, mit Live-Vorschau.
+- **Metadaten:** automatisch vorbelegt (Titel, Autor, Sprachen, Beschreibung, Herausgeber, Datum, UUID) und editierbar.
+- **Namensnennung:** Anhang „Quellen und Lizenzen“ in drei Modi (inkl. Bildnachweise via `extmetadata`).
+- **Live-Größenvorschau** (Schätzung → berechnet), permanent in der Kopfzeile, Warnung ab 500 MB.
+- **EPUB 3.3:**
+  - eigener ZIP-Writer (`deflate-raw`/STORE)
+  - `content.opf`, `nav.xhtml` (toc + landmarks), `toc.ncx`, `cover.xhtml`, preset-abhängiges CSS
+  - strikt serialisiertes XHTML
+- **Netzwerk:** zentrale Request-Queue (2 parallel, Backoff bei 429/5xx, `Retry-After`, `maxlag`), Abbrechen-Button, Meldungsprotokoll.
+- **Plattformadapter** für Browser-Download und Tauri v2 (`dialog`/`fs`).
+- **Tests:**
+  - Unit-Tests (JavaScriptCore)
+  - EPUB-Strukturvalidator
+  - End-to-End-Test in Headless-Firefox gegen Live-Wikipedia (UI-Klickpfad, 4 Exportkonfigurationen)
+- **Dokumentation:** Benutzerhandbuch (de/en), technische Dokumentation mit ADRs.
+
+---
+
+Versionen bis 1.7.1 erschienen unter dem Namen **wiki2epub**; ihre Einträge oben sind unverändert übernommen.
+
+[Unreleased]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/cgdd-code/WikiNachEpub/releases/tag/v2.0.0

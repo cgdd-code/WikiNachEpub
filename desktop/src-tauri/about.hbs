@@ -1,0 +1,25 @@
+# Lizenzen der Rust-Abhängigkeiten (Desktop-App)
+
+Die Desktop-App von WikiNachEpub (Tauri 2) enthält die folgenden Rust-Bibliotheken. Ihre Lizenzen erlauben die Weitergabe als Programm, sofern die Lizenztexte beiliegen – das geschieht mit dieser Datei. Die Quelltexte sind über die verlinkten Projektseiten bzw. crates.io unverändert erhältlich (relevant u. a. für Bibliotheken unter MPL-2.0).
+
+*Third-party licenses of the Rust crates bundled with the WikiNachEpub desktop app. Generated with cargo-about from `desktop/src-tauri/Cargo.lock` for macOS (arm64, x64) and Windows (x64).*
+
+<!-- CARGO-LOCK-SHA256: @@LOCKHASH@@ -->
+
+## Übersicht
+
+| Lizenz | Anzahl Pakete |
+|---|---|
+{{#each overview}}| {{{name}}} | {{count}} |
+{{/each}}
+
+{{#each licenses}}
+## {{{name}}}
+
+Verwendet von: {{#each used_by}}[{{crate.name}} {{crate.version}}](https://crates.io/crates/{{crate.name}}/{{crate.version}}){{#unless @last}}, {{/unless}}{{/each}}
+
+```text
+{{{text}}}
+```
+
+{{/each}}

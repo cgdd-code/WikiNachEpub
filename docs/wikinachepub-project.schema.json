@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/cgdd-code/WikiNachEpub/docs/wikinachepub-project.schema.json",
+  "title": "WikiNachEpub project (exchange format)",
+  "description": "Describes an e-book compilation of Wikipedia articles without article contents. Format version 2.x (files with the former identifier 'wiki2epub-project', format 1.x, are read as well). Additional properties are allowed for forward compatibility; see docs/PROJECT_FORMAT.md.",
+  "type": "object",
+  "required": ["format", "formatVersion"],
+  "properties": {
+    "format": { "enum": ["wikinachepub-project", "wiki2epub-project"] },
+    "formatVersion": { "type": "string", "pattern": "^[12](\\.\\d+)?$" },
+    "generator": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "url": { "type": "string" }
+      }
+    },
+    "createdAt": { "type": "string" },
+    "modifiedAt": { "type": "string" },
+    "title": { "type": "string" },
+    "articles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["lang", "title"],
+        "properties": {
+          "lang": { "type": "string", "pattern": "^[a-z][a-z0-9]{1,8}(-[a-z0-9]{1,10})*$" },
+          "title": { "type": "string", "minLength": 1 },
+          "displayTitle": { "type": "string" },
+          "revid": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string" },
+          "lang": { "type": "string" },
+          "label": { "type": "string" },
+          "depth": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "options": {
+      "type": "object",
+      "properties": {
+        "preset": { "type": "string", "examples": ["generic", "kindle", "kobo", "tolino", "apple", "desktop"] },
+        "scope": { "type": "string", "examples": ["article", "sources"] },
+        "keepUi": { "type": "boolean" },
+        "linkMode": { "type": "string", "examples": ["none", "smart", "online"] },
+        "imageLevel": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "attribution": { "type": "string", "examples": ["full", "end", "private"] },
+        "coverTitle": { "type": "boolean" },
+        "tables": { "type": "string", "examples": ["preset", "keep", "readable", "remove"] }
+      }
+    },
+    "introduction": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "text": { "type": "string" },
+        "author": { "type": "string" }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "fields": {
+          "type": "object",
+          "properties": {
+            "title": { "type": "string" },
+            "creator": { "type": "string" },
+            "publisher": { "type": "string" },
+            "languages": { "type": "array", "items": { "type": "string" } },
+            "description": { "type": "string" },
+            "date": { "type": "string" },
+            "identifier": { "type": "string" }
+          }
+        },
+        "manualFields": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "cover": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["article", "images"],
+          "properties": {
+            "article": {
+              "type": "object",
+              "required": ["lang", "title"],
+              "properties": { "lang": { "type": "string" }, "title": { "type": "string" } }
+            },
+            "images": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "anyOf": [{ "required": ["file"] }, { "required": ["url"] }],
+                "properties": {
+                  "file": { "type": "string" },
+                  "repo": { "type": "string" },
+                  "url": { "type": "string" }
+                }
+              }
+            },
+            "design": {
+              "type": "object",
+              "properties": {
+                "layout": { "type": "string", "examples": ["classic", "band", "frame", "grid", "mosaic", "strips"] },
+                "font": { "type": "string", "examples": ["playfair", "oswald", "lobster", "specialelite", "system"] },
+                "palette": { "type": "string", "examples": ["night", "paper", "ocean", "forest", "wine", "mono"] },
+                "titlePos": { "type": "string", "examples": ["auto", "top", "middle", "bottom"] },
+                "titleScale": { "type": "number", "minimum": 0.5, "maximum": 1.6 },
+                "subtitle": { "type": "string" }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced third-party data; keys like 'org.example.tool' or 'x-…'. Preserved unchanged by WikiNachEpub.",
+      "propertyNames": { "pattern": "^([a-z0-9-]+\\.)+[a-z0-9-]+$|^x-" }
+    }
+  }
+}

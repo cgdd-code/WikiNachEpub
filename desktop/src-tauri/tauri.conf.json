@@ -1,0 +1,71 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "WikiNachEpub",
+  "version": "2.0.0",
+  "identifier": "io.github.cgddcode.wikinachepub",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "WikiNachEpub",
+        "width": 1400,
+        "height": 920,
+        "minWidth": 900,
+        "minHeight": 600,
+        "center": true,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.wikimedia.org https://*.wikipedia.org; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost https://*.wikipedia.org https://*.wikimedia.org"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "Productivity",
+    "shortDescription": "Wikipedia als EPUB-E-Book",
+    "longDescription": "WikiNachEpub erstellt aus Wikipedia-Artikeln, Kategorien und Listenartikeln spezifikationskonforme EPUB-3.3-E-Books.",
+    "copyright": "© 2026 WikiNachEpub contributors (MIT). Inhalte: Wikipedia, CC BY-SA 4.0.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "11.0",
+      "signingIdentity": "-",
+      "dmg": {
+        "background": "dmg/background.png",
+        "windowSize": {
+          "width": 660,
+          "height": 440
+        },
+        "appPosition": {
+          "x": 165,
+          "y": 140
+        },
+        "applicationFolderPosition": {
+          "x": 495,
+          "y": 140
+        }
+      }
+    },
+    "resources": {
+      "../THIRD_PARTY_RUST.md": "licenses/THIRD_PARTY_RUST.md",
+      "../../THIRD_PARTY_NOTICES.md": "licenses/THIRD_PARTY_NOTICES.md",
+      "../../LICENSE": "licenses/LICENSE.txt"
+    }
+  }
+}

@@ -1,0 +1,324 @@
+// Unit-Tests für die DOM-freien Module (läuft mit macOS `jsc` nach jsc_shim.js + App-Skript).
+// Gibt am Ende eine Test-EPUB als Base64 zwischen Markern aus, die anschließend
+// von tests/validate_epub.py strukturell geprüft wird.
+'use strict';
+(function () {
+  const { Util, WikiUrl, crc32, ZipPackager, EpubBuilder, EpubCss, Attribution, READER_PRESETS, BOOK_TEXTS, Planner } = W2E;
+  let passed = 0;
+  let failed = 0;
+  function eq(actual, expected, name) {
+    const a = JSON.stringify(actual);
+    const e = JSON.stringify(expected);
+    if (a === e) { passed++; } else { failed++; print(`FAIL ${name}\n  erwartet: ${e}\n  erhalten: ${a}`); }
+  }
+  function ok(cond, name) { eq(!!cond, true, name); }
+
+  // --- Util
+  eq(Util.normalizeTitle('satz_des_Pythagoras'), 'Satz des Pythagoras', 'normalizeTitle underscores+case');
+  eq(Util.normalizeTitle('  Berlin%20Mitte '), 'Berlin Mitte', 'normalizeTitle percent');
+  eq(Util.normalizeTitle('ä'), 'Ä', 'normalizeTitle umlaut');
+  eq(Util.articleKey('en', 'berlin'), 'en:Berlin', 'articleKey');
+  eq(Util.escapeXml('a<b>&"\'\u0001'), 'a&lt;b&gt;&amp;&quot;&apos;', 'escapeXml + control chars');
+  eq(Util.cleanXmlText('x\uD800y'), 'xy', 'lone surrogate removed');
+  eq(Util.cleanXmlText('😀'), '😀', 'surrogate pair kept');
+  eq(Util.utf8Length('aä€😀'), 1 + 2 + 3 + 4, 'utf8Length');
+  eq(Util.utf8('aä€😀').length, 10, 'utf8 encode length');
+  eq(Util.encodeTitle('Satz des Pythagoras (Mathematik)'), 'Satz_des_Pythagoras_(Mathematik)', 'encodeTitle');
+  eq(Util.slugify('Planeten & Monde: Übersicht'), 'Planeten-Monde-Ubersicht', 'slugify');
+  eq(Util.isValidLang('zh-yue'), true, 'lang zh-yue');
+  eq(Util.isValidLang('DE'), false, 'lang uppercase invalid');
+  eq(Util.stripHtml('<span class="mw-page-title-main">Satz &amp; Co</span>'), 'Satz & Co', 'stripHtml');
+  eq(Util.chunkTitles(Array.from({ length: 120 }, (_, i) => 'T' + i)).map((c) => c.length), [50, 50, 20], 'chunkTitles count');
+  ok(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(Util.uuid()), 'uuid v4');
+
+  // --- I18n: beide Sprachen mit identischen Schlüsseln und Platzhaltern
+  const { UI_TEXTS, I18n } = W2E;
+  const keysDe = Object.keys(UI_TEXTS.de).sort();
+  const keysEn = Object.keys(UI_TEXTS.en).sort();
+  eq(keysDe.filter((k) => !UI_TEXTS.en[k]), [], 'i18n: keine fehlenden EN-Schlüssel');
+  eq(keysEn.filter((k) => !UI_TEXTS.de[k]), [], 'i18n: keine fehlenden DE-Schlüssel');
+  const ph = (v) => (typeof v === 'string' ? (v.match(/\{\w+\}/g) || []).sort().join(',') : 'fn');
+  eq(keysDe.filter((k) => typeof UI_TEXTS.de[k] === 'string' && typeof UI_TEXTS.en[k] === 'string' && ph(UI_TEXTS.de[k]) !== ph(UI_TEXTS.en[k])), [], 'i18n: gleiche Platzhalter (Text-Einträge)');
+  for (const id of Object.keys(READER_PRESETS)) ok(UI_TEXTS.en[`preset.${id}.label`] && UI_TEXTS.de[`preset.${id}.desc`], `i18n: preset ${id}`);
+  for (let l = 0; l <= 5; l++) ok(UI_TEXTS.en[`quality.${l}.name`] && UI_TEXTS.de[`quality.${l}.name`], `i18n: quality ${l}`);
+  I18n.setLang('en', false);
+  eq(W2E.t('log.categoryFound', { n: 3, label: 'X', lang: 'en', cats: 1 }), '3 articles found in “X” (en) – 1 category(ies) searched.', 'i18n: en interpolation');
+  eq(W2E.t('book.count', { n: 1 }), '(1 chapter)', 'i18n: en plural fn');
+  eq(Util.formatBytes(1536), '1.5 KB', 'i18n: en number format');
+  I18n.setLang('de', false);
+  eq(W2E.t('book.count', { n: 2 }), '(2 Kapitel)', 'i18n: de fn');
+  eq(W2E.t('unbekannter.schluessel'), 'unbekannter.schluessel', 'i18n: fallback key');
+  eq([W2E.t('book.wideTables', { n: 1 }), W2E.t('book.wideTables', { n: 3 })], ['breite Tabelle', '3 breite Tabellen'], 'i18n: Singular/Plural breite Tabelle (de)');
+
+  // --- Zufallsauswahl (Store.randomSelect)
+  const st = new W2E.Store();
+  const cand = Array.from({ length: 400 }, (_, i) => ({ key: 'de:A' + i, lang: 'de', title: 'A' + i, selected: true, disambiguation: i % 50 === 0 }));
+  st.setCandidates({ type: 'category', lang: 'de', label: 'X' }, cand);
+  let rs = st.randomSelect(100);
+  eq(rs.picked, 100, 'random: 100 gewählt');
+  eq(cand.filter((c) => c.selected).length, 100, 'random: genau 100 selektiert');
+  ok(!cand.some((c) => c.selected && c.disambiguation), 'random: keine Begriffsklärungen');
+  const first = cand.filter((c) => c.selected).map((c) => c.key).join();
+  rs = st.randomSelect(100);
+  ok(cand.filter((c) => c.selected).map((c) => c.key).join() !== first && rs.from === 392, 'random: erneutes Würfeln aus allen Gefilterten');
+  st.setCandidateFilter('A1');
+  st.randomSelect(5);
+  eq(cand.filter((c) => c.selected && c.title.includes('A1')).length, 5, 'random: wirkt auf Gefilterte');
+
+  // --- Sortierung und nachgeladene Längen (1.5)
+  const st3 = new W2E.Store();
+  const c3 = [{ key: 'de:Beta', lang: 'de', title: 'Beta', selected: true }, { key: 'de:Alpha', lang: 'de', title: 'Alpha', selected: true, length: 500 }, { key: 'de:Gamma', lang: 'de', title: 'Gamma', selected: true, length: 9000 }];
+  st3.setCandidates({ type: 'category', lang: 'de', label: 'X' }, c3);
+  st3.setCandidateSort('title');
+  eq(st3.filteredCandidates().map((c) => c.title), ['Alpha', 'Beta', 'Gamma'], 'sort: Titel');
+  st3.setCandidateLengths(new Map([['Beta', 3000]]));
+  st3.setCandidateSort('length');
+  eq(st3.filteredCandidates().map((c) => c.title), ['Gamma', 'Beta', 'Alpha'], 'sort: Länge (nachgeladen)');
+  eq(c3.map((c) => c.title), ['Beta', 'Alpha', 'Gamma'], 'sort: Originalreihenfolge bleibt');
+  st3.setCandidates({ type: 'category', lang: 'de', label: 'Y' }, []);
+  eq(st3.candidates.sort, 'length', 'sort: bleibt bei neuer Quelle');
+  // --- Bildschätzung aus Bildmaßen
+  const est = W2E.SizeEstimator.estimateRef({ kind: 'image', fileW: 4000, fileH: 3000, isSvg: false }, 3);
+  ok(est > 40000 && est < 160000, 'estimateRef: 900 px JPEG plausibel (' + Math.round(est) + ')');
+  ok(W2E.SizeEstimator.estimateRef({ kind: 'image', fileW: 4000, fileH: 3000 }, 1) < est, 'estimateRef: Stufe 1 kleiner');
+
+  // --- Cover-Design (DOM-frei)
+  const { CoverDesign } = W2E;
+  ok(CoverDesign.FONTS.filter((f) => f.family).length >= 4, 'cover: mind. 4 eingebettete Schriften');
+  ok(CoverDesign.LAYOUTS.some((l) => l.images >= 3), 'cover: Collage-Layouts');
+  const pool = Array.from({ length: 6 }, (_, i) => ({ id: 'r' + i }));
+  const picked = CoverDesign.pickRefs(pool[2], pool);
+  eq([picked.length, picked[0].id, new Set(picked.map((r) => r.id)).size], [4, 'r2', 4], 'cover: pickRefs');
+  const d0 = { layout: 'classic', font: 'playfair', palette: 'night' };
+  let differs = true;
+  for (let i = 0; i < 30; i++) { const d = CoverDesign.roll(d0); if (d.layout === d0.layout && d.font === d0.font) differs = false; }
+  ok(differs, 'cover: Würfeln ändert Layout oder Schrift');
+  ok(Array.from({ length: 40 }, () => CoverDesign.roll(d0).titlePos).every((p) => CoverDesign.POSITIONS.includes(p)), 'cover: Würfeln setzt Titelposition');
+  eq([CoverDesign.DEFAULT.titlePos, CoverDesign.DEFAULT.titleScale, CoverDesign.DEFAULT.subtitle], ['auto', 1, ''], 'cover: Standard Textoptionen');
+  const st2 = new W2E.Store();
+  st2.setCover({ articleKey: 'de:X', ref: pool[0] });
+  eq([st2.cover.design.layout, st2.cover.refs.length], ['classic', 1], 'cover: setCover normalisiert');
+  st2.updateCoverDesign({ layout: 'grid' });
+  eq(st2.cover.design.layout, 'grid', 'cover: updateCoverDesign');
+  for (const id of ['layout', 'font', 'palette']) {
+    const list = id === 'layout' ? CoverDesign.LAYOUTS : id === 'font' ? CoverDesign.FONTS : CoverDesign.PALETTES;
+    ok(list.every((x) => UI_TEXTS.de[`cover.${id}.${x.id}`] && UI_TEXTS.en[`cover.${id}.${x.id}`]), `cover: Übersetzungen ${id}`);
+  }
+
+  // --- Projektformat (1.6)
+  {
+    const { ProjectFormat: PF, ProjectError: PE, History: H } = W2E;
+    const s1 = new W2E.Store();
+    const k1 = s1.ensureArticle('de', 'Satz des Pythagoras').key;
+    const k2 = s1.ensureArticle('en', 'Ulm').key;
+    s1.articles.get(k2).revid = 4711;
+    s1.addToBook([k1, k2]);
+    s1.addSource({ type: 'category', lang: 'de', label: 'Zwergplanet', depth: 1 });
+    s1.setOption('preset', 'apple'); s1.setOption('imageLevel', 1); s1.setOption('linkMode', 'smart');
+    s1.setMeta('title', 'Mein Buch', true); s1.setMeta('languages', 'de, en', false);
+    const pool = [{ id: 'file:commons/A.jpg', fileName: 'A.jpg', name: 'A.jpg', repo: 'commons', urls: [] }, { id: 'file:commons/B.png', fileName: 'B.png', name: 'B.png', repo: 'commons', urls: [] }];
+    s1.setCover({ articleKey: k2, ref: pool[1], pool, refs: [pool[1], pool[0]], design: { layout: 'grid', font: 'lobster', titlePos: 'top', subtitle: 'X' } });
+    const text = PF.stringify(PF.fromStore(s1));
+    const obj = JSON.parse(text);
+    eq([obj.format, obj.formatVersion, obj.articles.length, obj.articles[1].revid, obj.metadata.fields.languages], ['wikinachepub-project', '2.0', 2, 4711, ['de', 'en']], 'format: Grundstruktur');
+    ok(!('introduction' in obj), 'format: ohne Einleitung kein Feld introduction');
+    eq(obj.cover.images.map((i) => i.file), ['B.png', 'A.jpg'], 'format: Cover-Bilder als Dateinamen');
+    const r1 = PF.parse(text);
+    eq(r1.warnings, [], 'format: keine Warnungen beim Round-Trip');
+    const s2 = new W2E.Store();
+    s2.applyProject(r1.project);
+    eq(s2.book, [k1, k2], 'format: Buch wiederhergestellt');
+    eq([s2.options.preset, s2.options.imageLevel, s2.options.linkMode], ['apple', 1, 'smart'], 'format: Optionen');
+    eq([s2.metadata.title, [...s2.metaDirty]], ['Mein Buch', ['title']], 'format: Metadaten + manuelle Felder');
+    eq([r1.project.cover.design.layout, r1.project.cover.design.titlePos, r1.project.cover.design.subtitle, r1.project.cover.articleKey], ['grid', 'top', 'X', k2], 'format: Cover-Design');
+    // Zukünftige Minor-Version mit unbekannten Feldern → Warnung, Round-Trip erhält alles
+    obj.formatVersion = '2.7'; obj['x-future'] = { a: 1 }; obj.options.futureOption = 'yes'; obj.articles[0].note = 'merken';
+    obj.extensions = { 'org.example.tool': { rating: 5 } }; obj.cover.design.effect = 'sepia';
+    const r2 = PF.parse(JSON.stringify(obj));
+    ok(r2.warnings.length === 1 && /2\.7/.test(r2.warnings[0]), 'format: Warnung bei neuerer Minor-Version');
+    const s3 = new W2E.Store(); s3.applyProject(r2.project);
+    s3.cover = s1.cover;
+    const back = JSON.parse(PF.stringify(PF.fromStore(s3)));
+    eq([back.formatVersion, back['x-future'], back.options.futureOption, back.articles[0].note, back.extensions['org.example.tool'].rating, back.cover.design.effect],
+      ['2.0', { a: 1 }, 'yes', 'merken', 5, 'sepia'], 'format: unbekannte Felder bleiben erhalten');
+    // Einleitung und Tabellenoption (Format 1.1)
+    s1.setIntro('text', 'Hallo **Welt**'); s1.setIntro('author', 'A. Autorin'); s1.setOption('tables', 'readable');
+    const o5 = JSON.parse(PF.stringify(PF.fromStore(s1)));
+    eq([o5.introduction, o5.options.tables, Object.keys(o5).indexOf('introduction') === Object.keys(o5).indexOf('metadata') + 1],
+      [{ title: '', text: 'Hallo **Welt**', author: 'A. Autorin' }, 'readable', true], 'format: introduction + tables geschrieben');
+    o5.introduction.mood = 'heiter';
+    const r5 = PF.parse(JSON.stringify(o5));
+    const s5 = new W2E.Store(); s5.applyProject(r5.project);
+    eq([r5.warnings, s5.intro.text, s5.intro.author, s5.options.tables, JSON.parse(PF.stringify(PF.fromStore(s5))).introduction.mood],
+      [[], 'Hallo **Welt**', 'A. Autorin', 'readable', 'heiter'], 'format: Einleitung Round-Trip inkl. unbekannter Felder');
+    const r6 = PF.parse('{"format":"wikinachepub-project","formatVersion":"1.1","articles":[{"lang":"de","title":"A"}],"options":{"tables":"zauber"},"introduction":{"text":5}}');
+    eq([r6.project.options.tables, r6.project.intro.text, r6.warnings.length], ['preset', '', 2], 'format: ungültige Tabellenoption/Einleitung → Standard + Warnungen');
+    // Dateien des Vorgängers „wiki2epub“ (Format 1.x, frühere Kennung) bleiben ohne Warnung lesbar
+    const legacy = PF.parse('{"format":"wiki2epub-project","formatVersion":"1.1","articles":[{"lang":"de","title":"Pluto"}],"options":{"tables":"readable"},"introduction":{"text":"Alt","author":"A"}}');
+    const sl = new W2E.Store(); sl.applyProject(legacy.project);
+    const relSaved = JSON.parse(PF.stringify(PF.fromStore(sl)));
+    eq([legacy.warnings, sl.book, sl.options.tables, sl.intro.text, relSaved.format, relSaved.formatVersion],
+      [[], ['de:Pluto'], 'readable', 'Alt', 'wikinachepub-project', '2.0'], 'format: frühere Kennung wiki2epub-project lesbar, neu gespeichert als 2.0');
+    eq([PF.FILE_SUFFIX, W2E.APP.name, W2E.Colophon.ICON_HREF], ['.wikinachepub.json', 'WikiNachEpub', 'images/wikinachepub-icon.png'], 'name: Endung, App-Name, Icon-Pfad');
+    // Fehler und Fallbacks
+    const code = (txt) => { try { PF.parse(txt); return 'ok'; } catch (e) { return e instanceof PE ? e.code : 'other'; } };
+    eq([code('{kaputt'), code('{"format":"anderes"}'), code('{"format":"wikinachepub-project","formatVersion":"3.0"}'), code('{"format":"wikinachepub-project","formatVersion":"x"}')],
+      ['json', 'format', 'newer', 'version'], 'format: Fehlercodes');
+    const r3 = PF.parse('{"format":"wikinachepub-project","formatVersion":"1","articles":[{"lang":"de","title":"A"},{"lang":"??","title":"B"},{"title":""}],"options":{"preset":"unbekannt","imageLevel":9,"keepUi":true}}');
+    eq([r3.project.articles.length, r3.project.options.preset, r3.project.options.imageLevel, r3.project.options.keepUi, r3.warnings.length], [1, 'generic', 3, true, 4], 'format: ungültige Werte → Standard + Warnungen');
+
+    // Beispiele aus docs/PROJECT_FORMAT.md müssen vom echten Parser ohne Warnungen gelesen werden
+    for (const [i, ex] of DOC_EXAMPLES.entries()) {
+      const r = PF.parse(JSON.stringify(ex));
+      eq([r.warnings, r.project.articles.length > 0], [[], true], `format-doku: Beispiel ${i + 1} ohne Warnungen`);
+    }
+
+    // --- Rückgängig / Wiederholen
+    const s4 = new W2E.Store();
+    const ks = ['A', 'B', 'C', 'D'].map((x) => s4.ensureArticle('de', x).key);
+    const hist = new H(s4);
+    s4.addToBook(ks); hist.commit();
+    s4.removeFromBook(ks[1]); s4.removeFromBook(ks[2]); hist.commit();
+    eq(hist.peekUndo(), W2E.t('hist.removed', { n: 2 }), 'history: Beschreibung');
+    hist.undo();
+    eq(s4.book, ks, 'history: Rückgängig stellt entfernte Artikel wieder her');
+    hist.redo();
+    eq(s4.book, [ks[0], ks[3]], 'history: Wiederholen');
+    s4.setOption('imageLevel', 5);
+    hist.undo();
+    eq([s4.options.imageLevel, s4.book.length], [3, 2], 'history: ausstehende Änderung wird zuerst rückgängig gemacht');
+    hist.undo(); hist.undo();
+    eq([s4.book.length, hist.canUndo], [0, false], 'history: bis zum Anfang');
+    s4.addToBook([ks[0]]); hist.commit();
+    eq(hist.canRedo, false, 'history: neue Änderung verwirft Wiederholen');
+    s4.setIntro('text', 'Vorwort'); hist.commit();
+    eq(hist.peekUndo(), W2E.t('hist.intro'), 'history: Einleitung beschrieben');
+    hist.undo();
+    eq(s4.intro.text, '', 'history: Einleitung rückgängig');
+  }
+
+  // --- WikiUrl
+  eq(WikiUrl.parse('https://de.wikipedia.org/wiki/Satz_des_Pythagoras#Beweise', 'en'), { lang: 'de', title: 'Satz des Pythagoras' }, 'url de');
+  eq(WikiUrl.parse('https://en.m.wikipedia.org/wiki/Ulm', 'de'), { lang: 'en', title: 'Ulm' }, 'url mobile');
+  eq(WikiUrl.parse('https://fr.wikipedia.org/w/index.php?title=Paris&oldid=1', 'de'), { lang: 'fr', title: 'Paris' }, 'url index.php');
+  eq(WikiUrl.parse('https://de.wikipedia.org/wiki/K%C3%B6ln', 'en'), { lang: 'de', title: 'Köln' }, 'url encoded');
+  eq(WikiUrl.parse('en:Berlin', 'de'), { lang: 'en', title: 'Berlin' }, 'lang prefix');
+  eq(WikiUrl.parse('Star Trek: Picard', 'de'), { lang: 'de', title: 'Star Trek: Picard' }, 'colon title');
+  eq(WikiUrl.parse('Kategorie:Planet', 'de'), { lang: 'de', title: 'Kategorie:Planet' }, 'category no lang');
+  eq(WikiUrl.categoryTitle('Planet'), 'Category:Planet', 'categoryTitle prefix');
+  eq(WikiUrl.categoryTitle('Kategorie:Planet'), 'Kategorie:Planet', 'categoryTitle keep');
+  eq(WikiUrl.stripCategoryPrefix('Category:Moons of Jupiter'), 'Moons of Jupiter', 'strip prefix');
+  eq(WikiUrl.parse('https://example.org/wiki/X', 'de'), null, 'foreign host');
+
+  // --- CRC32 / ZIP-Helfer
+  eq(crc32(Util.utf8('123456789')).toString(16), 'cbf43926', 'crc32 check value');
+  eq(ZipPackager.entryOverhead('mimetype'), 30 + 46 + 16, 'entry overhead');
+  eq(Planner.chapterHref(6, 25), 'chapter_007.xhtml', 'chapter href');
+  eq(Planner.chapterHref(6, 1200), 'chapter_0007.xhtml', 'chapter href wide');
+
+  // --- Test-EPUB bauen
+  const T = BOOK_TEXTS.de;
+  const page = (lang, title, inner) => '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE html>\n'
+    + `<html xmlns="http://www.w3.org/1999/xhtml" lang="${lang}" xml:lang="${lang}"><head><meta charset="utf-8"/><title>${Util.escapeXml(title)}</title>`
+    + '<link rel="stylesheet" type="text/css" href="styles.css"/></head><body class="chapter">'
+    + `<h1 class="chapter-title" id="chapter-title">${Util.escapeXml(title)}</h1>${inner}</body></html>`;
+  const png1x1 = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 31, 21, 196, 137, 0, 0, 0, 13, 73, 68, 65, 84, 120, 156, 99, 248, 255, 255, 63, 0, 5, 254, 2, 254, 167, 53, 129, 132, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130]);
+  const chapters = [
+    {
+      id: 'chap001', href: 'chapter_001.xhtml', title: 'Satz des Pythagoras', lang: 'de', hasMathML: true,
+      headings: [{ level: 2, id: 'Aussage', text: 'Aussage' }],
+      xhtml: page('de', 'Satz des Pythagoras', '<h2 id="Aussage">Aussage</h2><p>Es gilt <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>a</mi><mn>2</mn></msup></math> &amp; mehr. <a href="chapter_002.xhtml">Ulm</a></p><div class="figure"><img class="figure-img" src="images/img_0001.png" alt="Pixel"/><div class="caption">Ein Pixel</div></div>'),
+    },
+    {
+      id: 'chap002', href: 'chapter_002.xhtml', title: 'Ulm (Stadt) – „Test“ & <Sonderzeichen>', lang: 'en', hasMathML: false, headings: [],
+      xhtml: page('en', 'Ulm', '<p>Ulm is a city. Unicode: 東京 😀</p><p><a href="chapter_001.xhtml">Pythagoras</a> <a href="https://en.wikipedia.org/wiki/Ulm">online</a></p>'),
+    },
+  ];
+  // --- Einleitung (Mini-Markdown)
+  {
+    const { IntroText } = W2E;
+    const r = IntroText.toXhtml('Erster <Absatz> & mehr\nzweite Zeile\n\n## Teil *eins*\n- a **fett**\n- b\n  weiter\n\n1. x\n2) y\n\n### Klein\n*kursiv* und 2*3*4 bleibt');
+    eq(r.headings, [{ id: 'intro-sec-1', text: 'Teil eins' }], 'intro: h2-Überschriften für die Navigation');
+    ok(r.html.includes('<p>Erster &lt;Absatz&gt; &amp; mehr<br/>\nzweite Zeile</p>'), 'intro: Absatz mit Zeilenumbruch, maskiert');
+    ok(r.html.includes('<h2 id="intro-sec-1">Teil <em>eins</em></h2>'), 'intro: h2 mit kursiv');
+    ok(r.html.includes('<ul>\n<li>a <strong>fett</strong></li>\n<li>b weiter</li>\n</ul>'), 'intro: Aufzählung mit Fortsetzungszeile');
+    ok(r.html.includes('<ol>\n<li>x</li>\n<li>y</li>\n</ol>') && r.html.includes('<h3>Klein</h3>'), 'intro: Nummerierung + h3');
+    ok(r.html.includes('<em>kursiv</em> und 2*3*4 bleibt'), 'intro: Sternchen zwischen Zahlen bleiben Text');
+    ok(!IntroText.toXhtml('<script>alert(1)</script>').html.includes('<script'), 'intro: kein HTML durchgereicht');
+    eq(IntroText.toXhtml('  \n\n ').html, '', 'intro: leerer Text');
+    const pg = IntroText.page({ lang: 'de', title: 'Vorwort & mehr', text: 'Hallo' });
+    ok(pg.xhtml.includes('<h1 class="chapter-title" id="chapter-title">Vorwort &amp; mehr</h1>') && pg.xhtml.includes('class="introduction"'), 'intro: Seite');
+  }
+  eq([Planner.effectivePreset({ preset: 'generic', tables: 'preset' }).tables, Planner.effectivePreset({ preset: 'generic', tables: 'readable' }).tables,
+    Planner.effectivePreset({ preset: 'tolino', tables: 'keep' }).tables, Planner.effectivePreset({ preset: 'apple', tables: 'remove' }).tables,
+    Planner.effectivePreset({ preset: 'apple', tables: 'remove' }).math, Planner.effectivePreset({ preset: '??' }).id],
+  ['compact', 'linearize', 'keep', 'remove', 'mathml', 'generic'], 'planner: effectivePreset (Option Tabellen)');
+  eq(READER_PRESETS.generic.tables, 'compact', 'planner: Preset bleibt unverändert');
+
+  const introPage = W2E.IntroText.page({ lang: 'de', title: T.introduction, text: '## Worum es geht\nEin *kurzer* Text.' });
+  const attrNoAuthor = Attribution.build({ lang: 'en', mode: 'end', texts: BOOK_TEXTS.en, generatedAt: new Date(2026, 10, 20), articles: [], images: [], iconHref: '', intro: { author: '' } });
+  ok(attrNoAuthor.includes(BOOK_TEXTS.en.introAnon) && attrNoAuthor.includes('id="sources-intro"'), 'anhang: Einleitung ohne Autor');
+  ok(!Attribution.build({ lang: 'en', mode: 'end', texts: BOOK_TEXTS.en, generatedAt: new Date(2026, 10, 20), articles: [], images: [], iconHref: '' }).includes('sources-intro'), 'anhang: ohne Einleitung kein Abschnitt');
+  const appendixXhtml = Attribution.build({
+    intro: { author: 'Erika Muster & Co' },
+    lang: 'de', mode: 'full', texts: T, generatedAt: new Date(2026, 10, 20),
+    articles: [{ title: 'Satz des Pythagoras', displayTitle: 'Satz des Pythagoras', lang: 'de', revid: 123, retrievedAt: new Date(2026, 10, 20) }],
+    images: [{ name: 'Pixel.png', repo: 'commons', lang: 'de', info: { artist: 'Jane & John', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0', descriptionUrl: 'https://commons.wikimedia.org/wiki/File:Pixel.png' }, usedIn: ['Satz des Pythagoras'] }],
+    iconHref: W2E.Colophon.ICON_HREF,
+  });
+  ok(appendixXhtml.includes('Die Einleitung wurde von Erika Muster &amp; Co verfasst.'), 'anhang: Einleitung mit Autor');
+  ok(appendixXhtml.includes(`WikiNachEpub ${W2E.APP.version}`) && appendixXhtml.includes(W2E.APP.repoUrl) && appendixXhtml.includes('app-icon'), 'colophon im Anhang');
+  const colo = W2E.Colophon.page({ lang: 'en', texts: BOOK_TEXTS.en, generatedAt: new Date(2026, 10, 20), iconHref: '' });
+  ok(colo.includes('Made with WikiNachEpub') && !colo.includes('<img') && colo.includes(W2E.APP.repoUrl), 'colophon-Seite ohne Icon');
+  const book = {
+    lang: 'de', rtl: false, texts: T,
+    meta: { identifier: 'urn:uuid:' + Util.uuid(), title: 'Test & „Buch“', creator: T.creator, languages: ['de', 'en'], publisher: 'Wikipedia', description: 'Beschreibung <mit> Sonderzeichen', date: '2026-11-20', rights: T.rightsOpen + ' ' + T.rightsIntro('Erika Muster & Co'), introAuthor: 'Erika Muster & Co', modified: '2026-11-20T12:00:00Z' },
+    css: EpubCss.build(READER_PRESETS.generic),
+    cover: { image: { id: 'cover-image', href: 'images/cover.png', mime: 'image/png', data: png1x1 } },
+    intro: { id: 'introduction', href: 'introduction.xhtml', title: T.introduction, xhtml: introPage.xhtml, headings: introPage.headings },
+    chapters,
+    appendix: { id: 'attribution', href: 'attribution.xhtml', title: T.appendix, xhtml: appendixXhtml },
+    images: [{ id: 'img0001', href: 'images/img_0001.png', mime: 'image/png', data: png1x1 }],
+    appIcon: { id: 'app-icon', href: W2E.Colophon.ICON_HREF, mime: 'image/png', data: png1x1 },
+  };
+  ok(EpubCss.build(READER_PRESETS.apple).includes('float: right'), 'apple css floats infobox');
+  ok(!EpubCss.build(READER_PRESETS.generic).includes('float: right'), 'generic css no float');
+  const files = new EpubBuilder().build(book);
+  eq(files[0].name, 'mimetype', 'mimetype first');
+  eq(files[0].compress, false, 'mimetype stored');
+  const opf = String.fromCharCode.apply(null, files.find((f) => f.name === 'OEBPS/content.opf').data.slice(0, 4000));
+  ok(opf.includes('properties="nav"') && opf.includes('properties="cover-image"') && opf.includes('properties="mathml"'), 'opf properties');
+  const opfFull = String.fromCharCode.apply(null, files.find((f) => f.name === 'OEBPS/content.opf').data);
+  ok(opfFull.includes('<meta refines="#producer" property="role" scheme="marc:relators">bkp</meta>') && /<dc:contributor id="producer">WikiNachEpub [0-9.]+ \S+ https:\/\/github\.com\/cgdd-code\/WikiNachEpub<\/dc:contributor>/.test(opfFull) && opfFull.includes(`WikiNachEpub ${W2E.APP.version} `), 'opf: contributor bkp');
+  ok(opfFull.includes(`content="WikiNachEpub ${W2E.APP.version} (${W2E.APP.repoUrl})"`) && opfFull.includes('id="app-icon"'), 'opf: generator + icon');
+  ok(opfFull.indexOf('<dc:creator id="creator-intro">Erika Muster &amp; Co</dc:creator>') > 0
+    && opfFull.indexOf('id="creator-intro"') < opfFull.indexOf('<dc:creator id="creator">')
+    && opfFull.includes('<meta refines="#creator-intro" property="role" scheme="marc:relators">aui</meta>'), 'opf: Autor der Einleitung als erster creator (aui)');
+  ok(/<itemref idref="nav"\/>\s*<itemref idref="introduction"\/>\s*<itemref idref="chap001"\/>/.test(opfFull) && opfFull.includes('type="preface"'), 'opf: Einleitung nach nav, vor Kapitel 1');
+  const asText = (name) => { const d = files.find((f) => f.name === name).data; let x = ''; for (let i = 0; i < d.length; i++) x += String.fromCharCode(d[i]); return x; };
+  const nav = asText('OEBPS/nav.xhtml');
+  ok(nav.indexOf('href="introduction.xhtml"') > 0 && nav.indexOf('href="introduction.xhtml"') < nav.indexOf('href="chapter_001.xhtml"') && nav.includes('introduction.xhtml#intro-sec-1') && nav.includes('epub:type="preface"'), 'nav: Einleitung zuerst, mit Unterpunkt und Landmark');
+  const ncx = asText('OEBPS/toc.ncx');
+  ok(ncx.includes('<content src="introduction.xhtml"/>') && (ncx.match(/<docAuthor>/g) || []).length === 2, 'ncx: Einleitung + zwei docAuthor');
+
+  const zip = new ZipPackager();
+  for (const f of files) zip.add(f.name, f.data, { compress: f.compress });
+  zip.generate({ date: new Date(2026, 10, 20, 12, 0, 0) }).then((out) => {
+    const all = Util.concatBytes(out.chunks);
+    eq(all.length, out.size, 'zip size matches');
+    eq([all[0], all[1], all[2], all[3]], [0x50, 0x4b, 0x03, 0x04], 'zip signature');
+    eq(String.fromCharCode.apply(null, all.slice(30, 38)), 'mimetype', 'mimetype at offset 30');
+    eq(String.fromCharCode.apply(null, all.slice(38, 58)), 'application/epub+zip', 'mimetype content');
+    // Base64 für den Python-Validator
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+    let b64 = '';
+    for (let i = 0; i < all.length; i += 3) {
+      const n = (all[i] << 16) | ((all[i + 1] || 0) << 8) | (all[i + 2] || 0);
+      b64 += chars[(n >> 18) & 63] + chars[(n >> 12) & 63] + (i + 1 < all.length ? chars[(n >> 6) & 63] : '=') + (i + 2 < all.length ? chars[n & 63] : '=');
+    }
+    print('EPUB-BASE64-BEGIN');
+    print(b64);
+    print('EPUB-BASE64-END');
+    print(`RESULT passed=${passed} failed=${failed}`);
+  }).catch((e) => { print('ERROR ' + e + '\n' + e.stack); print(`RESULT passed=${passed} failed=${failed + 1}`); });
+})();

@@ -1,0 +1,34 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Test artifacts
+tests/out/
+*.epub
+__pycache__/
+
+# Local agent settings and notes (shared guidance: AGENTS.md)
+.claude/
+CLAUDE.md
+
+# Secrets, keys and local environments (the project needs none – never commit them)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+.venv/
+venv/
+
+# Logs
+*.log
+
+# Desktop (Tauri)
+desktop/dist/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+build/

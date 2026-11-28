@@ -1,6 +1,6 @@
 [package]
 name = "wikinachepub"
-version = "2.0.0"
+version = "2.0.1"
 description = "WikiNachEpub – Wikipedia-Artikel und -Kategorien als EPUB-3.3-E-Book"
 authors = ["WikiNachEpub contributors"]
 license = "MIT"

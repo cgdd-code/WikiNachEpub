@@ -141,6 +141,13 @@ input[type=text], input[type=search], input[type=url], input:not([type]), textar
   min-width: 0;
 }
 textarea { resize: vertical; font-family: var(--mono); font-size: 12.5px; }
+/* Titelvorschläge: eigene Liste statt <datalist> (Firefox blendet bei <datalist> eigenen
+   Vorschau-Text ins Feld ein, der sich mit der Eingabe überlagern kann – ADR-020). */
+.suggest { position: relative; display: block; }
+.suggest-list { position: absolute; left: 0; right: 0; top: calc(100% + 2px); z-index: 20; list-style: none; margin: 0; padding: 4px 0; max-height: 260px; overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: 0 8px 24px rgba(0,0,0,.18); font-weight: 400; }
+.suggest-list[hidden] { display: none; }
+.suggest-list li { padding: 5px 10px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suggest-list li:hover, .suggest-list li[aria-selected="true"] { background: var(--accent-soft); }
 input:focus, textarea:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 fieldset { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px 10px; margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 legend { font-weight: 600; font-size: 13px; padding: 0 4px; }
@@ -481,9 +488,8 @@ dialog.help-dialog[open] { display: flex; flex-direction: column; }
 
       <div class="tab-panel" data-panel="category" role="tabpanel">
         <label><span data-i18n="cat.label">Kategorie (Name oder URL)</span>
-          <input type="text" id="catInput" list="catSuggest" data-i18n-placeholder="cat.ph" placeholder="z. B. Kategorie:Planet oder https://de.wikipedia.org/wiki/Kategorie:…" autocomplete="off" spellcheck="false">
+          <span class="suggest"><input type="text" id="catInput" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="catSuggest" data-i18n-placeholder="cat.ph" placeholder="z. B. Kategorie:Planet oder https://de.wikipedia.org/wiki/Kategorie:…" autocomplete="off" spellcheck="false"><ul class="suggest-list" id="catSuggest" role="listbox" hidden></ul></span>
         </label>
-        <datalist id="catSuggest"></datalist>
         <label><span data-i18n="cat.depth">Unterkategorien einbeziehen</span>
           <select id="catDepth">
             <option value="0" data-i18n="cat.depth0">0 – nur direkte Artikel der Kategorie</option>
@@ -496,9 +502,9 @@ dialog.help-dialog[open] { display: flex; flex-direction: column; }
 
       <div class="tab-panel" data-panel="articles" role="tabpanel" hidden>
         <label><span data-i18n="art.search">Artikel suchen</span>
-          <input type="search" id="articleSearch" list="articleSuggest" autocomplete="off" spellcheck="false" data-i18n-placeholder="art.searchPh" placeholder="Titel eingeben – Vorschlag wählen fügt ihn unten hinzu">
+          <span class="suggest"><input type="search" id="articleSearch" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="articleSuggest" autocomplete="off" spellcheck="false" data-i18n-placeholder="art.searchPh" placeholder="z. B. Berlin" aria-describedby="articleSearchHint"><ul class="suggest-list" id="articleSuggest" role="listbox" hidden></ul></span>
+          <span class="hint" id="articleSearchHint" data-i18n="art.searchHint">Ein gewählter Vorschlag oder Enter fügt den Titel unten hinzu.</span>
         </label>
-        <datalist id="articleSuggest"></datalist>
         <label><span data-i18n="art.label">Artikel – eine URL oder ein Titel pro Zeile</span>
           <textarea id="articlesInput" rows="6" placeholder="Berlin&#10;https://en.wikipedia.org/wiki/Berlin&#10;https://de.wikipedia.org/wiki/Satz_des_Pythagoras" spellcheck="false"></textarea>
         </label>
@@ -508,9 +514,8 @@ dialog.help-dialog[open] { display: flex; flex-direction: column; }
 
       <div class="tab-panel" data-panel="base" role="tabpanel" hidden>
         <label><span data-i18n="base.label">Basisartikel, z. B. ein Listenartikel (Titel oder URL)</span>
-          <input type="text" id="baseInput" list="baseSuggest" data-i18n-placeholder="base.ph" placeholder="z. B. Liste der Planeten des Sonnensystems" autocomplete="off" spellcheck="false">
+          <span class="suggest"><input type="text" id="baseInput" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="baseSuggest" data-i18n-placeholder="base.ph" placeholder="z. B. Liste der Planeten des Sonnensystems" autocomplete="off" spellcheck="false"><ul class="suggest-list" id="baseSuggest" role="listbox" hidden></ul></span>
         </label>
-        <datalist id="baseSuggest"></datalist>
         <label class="check"><input type="checkbox" id="baseIncludeSelf" checked> <span data-i18n="base.includeSelf">Basisartikel selbst ebenfalls aufnehmen</span></label>
         <div><button type="button" class="btn primary" id="btnLoadBase"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg> <span data-i18n="base.load">Verlinkte Artikel laden</span></button></div>
       </div>
@@ -1329,7 +1334,7 @@ Apache License
 <ol><li>Gib den Kategorienamen ein (z. B. <code>Kategorie:Zwergplanet</code> oder nur <code>Zwergplanet</code>) oder füge die URL der Kategorieseite ein.</li><li>Wähle, wie tief <strong>Unterkategorien</strong> einbezogen werden:<ul><li><strong>0</strong>: nur Artikel direkt in der Kategorie</li><li><strong>1</strong>: zusätzlich die Artikel der direkten Unterkategorien</li><li><strong>2</strong>: auch die nächste Ebene darunter</li></ul></li><li>Klicke <strong>Kategorie laden</strong>.</li></ol>
 <p>Bei sehr großen Kategorien fragt WikiNachEpub nach je 5.000 gefundenen Artikeln nach, ob es weiterlesen soll. Ab 250 Artikeln erscheint ein Warnhinweis.</p>
 <h3 id="help-sec-3-2">3.2 Einzelne Artikel</h3>
-<p>Im Feld <strong>Artikel suchen</strong> erscheinen beim Tippen passende Titelvorschläge aus der gewählten Sprachversion. Ein gewählter Vorschlag (oder Enter) wird als neue Zeile in die Liste darunter übernommen. Auch die Felder für Kategorie und Basisartikel machen Vorschläge.</p>
+<p>Im Feld <strong>Artikel suchen</strong> erscheinen beim Tippen passende Titelvorschläge aus der gewählten Sprachversion. Mit ↓/↑ oder der Maus wählst du einen Vorschlag; Enter bzw. Klick übernimmt ihn als neue Zeile in die Liste darunter (Enter ohne Auswahl übernimmt den getippten Titel), Escape schließt die Vorschläge. Auch die Felder für Kategorie und Basisartikel machen Vorschläge.</p>
 <p>Alternativ trägst du eine URL oder einen Titel <strong>pro Zeile</strong> ein und klicke <strong>Zum Buch hinzufügen</strong> (Kurzbefehl: Strg/⌘ + Enter). Die Artikel landen direkt im Buch.</p>
 <ul><li><strong>Weiterleitungen</strong> werden automatisch aufgelöst.</li><li>Nicht gefundene Artikel und <strong>Begriffsklärungsseiten</strong> werden im Protokoll gemeldet.</li><li>Mit <code>en:Titel</code> erzwingst du eine bestimmte Sprachversion.</li></ul>
 <h3 id="help-sec-3-3">3.3 Basisartikel (z. B. Listenartikel)</h3>
@@ -1459,7 +1464,7 @@ Apache License
 <ol><li>Enter the category name (<code>Category:Dwarf planets</code> or just <code>Dwarf planets</code>) or paste the category page URL.</li><li>Under <strong>Include subcategories</strong>, choose the depth:<ul><li><strong>0</strong>: only articles directly in the category</li><li><strong>1</strong>: also the articles of its direct subcategories</li><li><strong>2</strong>: one more level below that</li></ul></li><li>Click <strong>Load category</strong>.</li></ol>
 <p>For very large categories, WikiNachEpub asks whether to continue after every 5,000 articles found. From 250 articles on, a warning is shown.</p>
 <h3 id="help-sec-3-2">3.2 Single articles</h3>
-<p>While you type in <strong>Search article</strong>, matching title suggestions from the selected language appear. A chosen suggestion (or Enter) is added as a new line to the list below. The category and base article fields offer suggestions too.</p>
+<p>While you type in <strong>Search article</strong>, matching title suggestions from the selected language appear. Use ↓/↑ or the mouse to choose a suggestion; Enter or a click adds it as a new line to the list below (Enter without a selection adds the typed title), Escape closes the suggestions. The category and base article fields offer suggestions too.</p>
 <p>Alternatively, enter <strong>one URL or title per line</strong> and click <strong>Add to book</strong> (shortcut: Ctrl/⌘ + Enter). The articles go straight into the book.</p>
 <ul><li><strong>Redirects</strong> are resolved automatically.</li><li>Missing articles and <strong>disambiguation pages</strong> are reported in the log.</li><li>Use <code>en:Title</code> to force a specific language.</li></ul>
 <h3 id="help-sec-3-3">3.3 Base article (e.g. a list article)</h3>
@@ -1579,7 +1584,7 @@ const W2E = (() => {
    ============================================================================= */
 const APP = Object.freeze({
   name: 'WikiNachEpub',
-  version: '2.0.0',
+  version: '2.0.1',
   userAgent: 'WikiNachEpubClient/2.0 (Client-Side E-Book Generator)',
   repoUrl: 'https://github.com/cgdd-code/WikiNachEpub',
   /** Breite der einen Bildquelle pro Bild (Wikimedia-Standard-Thumbnailgröße). */
@@ -1945,7 +1950,8 @@ const UI_TEXTS = {
     'attr.short.full': 'Quellen + Bildnachweise', 'attr.short.end': 'Quellen', 'attr.short.private': 'privat',
     'meta.summary': '„{title}“ · {langs}', 'meta.summaryEmpty': 'werden automatisch ausgefüllt',
     'exportbar.details': 'Details', 'exportbar.info': '{chapters} Kapitel · Bildqualität {level}',
-    'art.search': 'Artikel suchen', 'art.searchPh': 'Titel eingeben – ein Vorschlag wird unten hinzugefügt',
+    'art.search': 'Artikel suchen', 'art.searchPh': 'z. B. Berlin',
+    'art.searchHint': 'Ein gewählter Vorschlag oder Enter fügt den Titel unten hinzu.',
     'cand.sort': 'Sortierung', 'cand.sort.source': 'Reihenfolge der Quelle', 'cand.sort.title': 'Titel A–Z', 'cand.sort.length': 'Länge (größte zuerst)',
     'cand.lenTitle': 'Umfang des Wikitexts',
     'cover.subtitle': 'Untertitel', 'cover.titleSize': 'Titelgröße', 'cover.titlePos': 'Titelposition',
@@ -2187,7 +2193,8 @@ const UI_TEXTS = {
     'attr.short.full': 'sources + image credits', 'attr.short.end': 'sources', 'attr.short.private': 'private',
     'meta.summary': '“{title}” · {langs}', 'meta.summaryEmpty': 'filled in automatically',
     'exportbar.details': 'Details', 'exportbar.info': '{chapters} chapters · image quality {level}',
-    'art.search': 'Search article', 'art.searchPh': 'Type a title – a suggestion is added below',
+    'art.search': 'Search article', 'art.searchPh': 'e.g. Berlin',
+    'art.searchHint': 'A chosen suggestion or Enter adds the title below.',
     'cand.sort': 'Sort order', 'cand.sort.source': 'Source order', 'cand.sort.title': 'Title A–Z', 'cand.sort.length': 'Length (largest first)',
     'cand.lenTitle': 'Size of the wikitext',
     'cover.subtitle': 'Subtitle', 'cover.titleSize': 'Title size', 'cover.titlePos': 'Title position',
@@ -6648,7 +6655,10 @@ class UIController {
 
   /* ---------------------------------------------------------------- Import */
   initImport() {
-    const onEnter = (input, btn) => input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); this.$(btn).click(); } });
+    // Enter lädt – außer ein Titelvorschlag ist markiert, dann übernimmt Enter nur den Vorschlag
+    const onEnter = (input, btn) => input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !input.hasAttribute('aria-activedescendant')) { e.preventDefault(); this.$(btn).click(); }
+    });
     onEnter(this.$('catInput'), 'btnLoadCategory');
     onEnter(this.$('baseInput'), 'btnLoadBase');
     this.$('articlesInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) this.$('btnAddArticles').click(); });
@@ -7781,13 +7791,52 @@ class UIController {
 
   /* ---------------------------------------------------------------- Titelvorschläge */
   initSuggestions() {
+    // Eigene Vorschlagsliste (Combobox nach WAI-ARIA) statt <datalist>, siehe ADR-020.
     const wire = (inputId, listId, ns, onPick) => {
       const input = this.$(inputId);
       const list = this.$(listId);
       let ctrl = null;
+      let active = -1;
+      const items = () => Array.from(list.children);
+      const close = () => {
+        list.hidden = true;
+        list.replaceChildren();
+        active = -1;
+        input.setAttribute('aria-expanded', 'false');
+        input.removeAttribute('aria-activedescendant');
+      };
+      const highlight = (i) => {
+        const all = items();
+        active = all.length ? (i + all.length) % all.length : -1;
+        all.forEach((li, n) => li.setAttribute('aria-selected', String(n === active)));
+        if (active >= 0) {
+          input.setAttribute('aria-activedescendant', all[active].id);
+          all[active].scrollIntoView({ block: 'nearest' });
+        } else input.removeAttribute('aria-activedescendant');
+      };
+      const pick = (title) => {
+        close();
+        if (onPick) onPick(title);
+        else { input.value = title; input.dispatchEvent(new Event('change', { bubbles: true })); }
+      };
+      const show = (titles) => {
+        if (!titles.length || document.activeElement !== input) { close(); return; }
+        list.replaceChildren(...titles.map((title, n) => {
+          const li = document.createElement('li');
+          li.id = `${listId}-${n}`;
+          li.setAttribute('role', 'option');
+          li.setAttribute('aria-selected', 'false');
+          li.textContent = title;
+          li.dataset.title = title;
+          return li;
+        }));
+        active = -1;
+        list.hidden = false;
+        input.setAttribute('aria-expanded', 'true');
+      };
       const run = Util.debounce(async () => {
         const q = input.value.trim();
-        if (q.length < 2 || /^(https?:)?\/\//i.test(q) || /wikipedia\.org/i.test(q)) { list.replaceChildren(); return; }
+        if (q.length < 2 || /^(https?:)?\/\//i.test(q) || /wikipedia\.org/i.test(q)) { close(); return; }
         const lang = this.currentLang();
         if (!lang) return;
         if (ctrl) ctrl.abort();
@@ -7795,22 +7844,36 @@ class UIController {
         try {
           const titles = await this.app.api.suggest(lang, q, ns, ctrl.signal);
           if (input.value.trim() !== q) return;
-          list.replaceChildren(...titles.map((title) => { const o = document.createElement('option'); o.value = title; return o; }));
+          show(titles);
         } catch (e) { /* Vorschläge sind optional */ }
       }, 250);
-      input.addEventListener('input', (e) => {
-        // Auswahl eines Vorschlags (insertReplacementText) oder exakter Treffer
-        if (onPick && (e.inputType === 'insertReplacementText' || (!e.inputType && Array.from(list.options).some((o) => o.value === input.value)))) {
-          onPick(input.value);
-          return;
-        }
-        run();
+      input.addEventListener('input', run);
+      // Schließen beim Verlassen leicht verzögert, damit ein Klick in die Liste noch ankommt
+      let blurTimer = 0;
+      input.addEventListener('blur', () => { clearTimeout(blurTimer); blurTimer = setTimeout(close, 200); });
+      input.addEventListener('focus', () => clearTimeout(blurTimer));
+      // Fokus beim Klick im Feld lassen; übernommen wird beim click (Maus, Trackpad, Touch)
+      list.addEventListener('mousedown', (e) => e.preventDefault());
+      list.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const li = e.target.closest('li[data-title]');
+        if (!li) return;
+        clearTimeout(blurTimer);
+        pick(li.dataset.title);
+        input.focus();
       });
-      if (onPick) {
-        input.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' && input.value.trim()) { e.preventDefault(); onPick(input.value.trim()); }
-        });
-      }
+      input.addEventListener('keydown', (e) => {
+        const open = !list.hidden && list.children.length > 0;
+        if (e.key === 'ArrowDown' && open) { e.preventDefault(); highlight(active + 1); }
+        else if (e.key === 'ArrowUp' && open) { e.preventDefault(); highlight(active - 1); }
+        else if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(); }
+        else if (e.key === 'Enter') {
+          if (open && active >= 0) { e.preventDefault(); pick(items()[active].dataset.title); }
+          else if (onPick && input.value.trim()) { e.preventDefault(); pick(input.value.trim()); }
+          else close();
+        }
+      });
     };
     wire('articleSearch', 'articleSuggest', 0, (title) => {
       const ta = this.$('articlesInput');
@@ -7818,7 +7881,6 @@ class UIController {
       const lines = ta.value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
       if (!lines.includes(line)) ta.value = [...lines, line].join('\n');
       this.$('articleSearch').value = '';
-      this.$('articleSuggest').replaceChildren();
     });
     wire('baseInput', 'baseSuggest', 0, null);
     wire('catInput', 'catSuggest', 14, null);

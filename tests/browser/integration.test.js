@@ -128,6 +128,51 @@
     $('articleSearch').value = 'Satz des Pythagoras';
     $('articleSearch').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     check('1.5: Vorschlag übernommen', $('articlesInput').value.trim() === 'Satz des Pythagoras' && $('articleSearch').value === '');
+    // 2.0.1: eigene Vorschlagsliste statt <datalist> – zweimal hintereinander (Firefox-Überlagerung)
+    const key = (el, k) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+    const typeIn = (el, text) => { el.focus(); el.value = text; el.dispatchEvent(new Event('input', { bubbles: true })); };
+    const sList = $('articleSuggest');
+    check('2.0.1: kein <datalist>/list-Attribut mehr', !document.querySelector('datalist') && !$('articleSearch').hasAttribute('list'));
+    for (const [round, q] of [[1, 'Pythag'], [2, 'Eukli']]) {
+      $('articlesInput').value = '';
+      typeIn($('articleSearch'), q);
+      const opened = await waitFor(() => !sList.hidden && sList.children.length > 0, 15000);
+      check(`2.0.1: Vorschlagsliste geöffnet (Runde ${round})`, opened && $('articleSearch').getAttribute('aria-expanded') === 'true');
+      key($('articleSearch'), 'ArrowDown');
+      const first = sList.children[0] && sList.children[0].dataset.title;
+      check(`2.0.1: Pfeil markiert ersten Vorschlag (Runde ${round})`, sList.children[0] && sList.children[0].getAttribute('aria-selected') === 'true'
+        && $('articleSearch').getAttribute('aria-activedescendant') === sList.children[0].id);
+      key($('articleSearch'), 'Enter');
+      check(`2.0.1: Vorschlag per Enter übernommen, Feld leer, Liste zu (Runde ${round})`,
+        $('articlesInput').value.trim() === W.Util.normalizeTitle(first) && $('articleSearch').value === '' && sList.hidden
+        && $('articleSearch').getAttribute('aria-expanded') === 'false', first);
+    }
+    typeIn($('articleSearch'), 'Pythag');
+    await waitFor(() => !sList.hidden, 15000);
+    key($('articleSearch'), 'Escape');
+    check('2.0.1: Escape schließt die Liste', sList.hidden);
+    // Mausklick auf einen Vorschlag
+    $('articlesInput').value = '';
+    typeIn($('articleSearch'), 'Pythag');
+    await waitFor(() => !sList.hidden && sList.children.length > 1, 15000);
+    const clicked = sList.children[1].dataset.title;
+    sList.children[1].dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    $('articleSearch').dispatchEvent(new FocusEvent('blur')); // Fokusverlust vor dem Klick darf die Übernahme nicht verhindern
+    sList.children[1].click();
+    check('2.0.1: Vorschlag per Mausklick übernommen', $('articlesInput').value.trim() === W.Util.normalizeTitle(clicked) && $('articleSearch').value === '' && sList.hidden, clicked);
+    sList.hidden = false; $('articleSearch').dispatchEvent(new FocusEvent('blur')); // headless: blur() ohne Fensterfokus feuert nicht
+    check('2.0.1: Verlassen des Feldes schließt die Liste', await waitFor(() => sList.hidden, 2000));
+    $('articleSearch').value = '';
+    document.querySelector('.tabs [data-tab="category"]').click();
+    const loadsBefore = store.candidates.items.length;
+    typeIn($('catInput'), 'Zwergpl');
+    if (await waitFor(() => !$('catSuggest').hidden && $('catSuggest').children.length > 0, 15000)) {
+      key($('catInput'), 'ArrowDown');
+      const t = $('catSuggest').children[0].dataset.title;
+      key($('catInput'), 'Enter');
+      check('2.0.1: Enter auf Kategorie-Vorschlag übernimmt nur, lädt nicht', $('catInput').value === t && store.candidates.items.length === loadsBefore, t);
+    } else check('2.0.1: Kategorie-Vorschläge erscheinen', false);
+    $('catInput').value = '';
     $('articlesInput').value = '';
     document.querySelector('.tabs [data-tab="category"]').click();
     $('catInput').value = 'https://de.wikipedia.org/wiki/Kategorie:Zwergplanet';

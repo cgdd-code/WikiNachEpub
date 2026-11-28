@@ -5,6 +5,15 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 
 ## [Unreleased]
 
+## [2.0.1] – 2026-11-28
+
+### Behoben
+- **Suchfeld „Artikel suchen“ (Firefox):** Nach dem Übernehmen eines Vorschlags blieb grauer Text im Feld stehen und überlagerte die nächste Eingabe. Ursache war Firefox' eingebaute Vorschlagsliste (`<datalist>`). Die Titelvorschläge in den Feldern für Artikel, Kategorie und Basisartikel nutzen jetzt eine eigene Liste: ↓/↑ markieren, Enter oder Klick übernimmt, Escape schließt. Sie verhält sich in allen Browsern und in der Desktop-App gleich (ADR-020).
+- Enter auf einem markierten Kategorie- bzw. Basisartikel-Vorschlag übernimmt nur den Vorschlag und lädt noch nicht.
+
+### Geändert
+- Der Platzhalter im Artikel-Suchfeld ist ein kurzes Beispiel („z. B. Berlin“); die Erklärung steht als Hinweis unter dem Feld.
+
 ## [2.0.0] – 2026-11-28
 
 **Neuer Name: WikiNachEpub.** Bis Version 1.7.1 hieß das Programm „wiki2epub“; weil es unter diesem Namen bereits andere Projekte gibt, wurde es umbenannt. Funktionen und Bedienung bleiben gleich.

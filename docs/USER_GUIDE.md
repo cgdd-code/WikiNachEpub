@@ -99,7 +99,7 @@ For very large categories, WikiNachEpub asks whether to continue after every 5,0
 
 ### 3.2 Single articles
 
-While you type in **Search article**, matching title suggestions from the selected language appear. A chosen suggestion (or Enter) is added as a new line to the list below. The category and base article fields offer suggestions too.
+While you type in **Search article**, matching title suggestions from the selected language appear. Use ↓/↑ or the mouse to choose a suggestion; Enter or a click adds it as a new line to the list below (Enter without a selection adds the typed title), Escape closes the suggestions. The category and base article fields offer suggestions too.
 
 Alternatively, enter **one URL or title per line** and click **Add to book** (shortcut: Ctrl/⌘ + Enter). The articles go straight into the book.
 

@@ -99,7 +99,7 @@ Bei sehr großen Kategorien fragt WikiNachEpub nach je 5.000 gefundenen Artikeln
 
 ### 3.2 Einzelne Artikel
 
-Im Feld **Artikel suchen** erscheinen beim Tippen passende Titelvorschläge aus der gewählten Sprachversion. Ein gewählter Vorschlag (oder Enter) wird als neue Zeile in die Liste darunter übernommen. Auch die Felder für Kategorie und Basisartikel machen Vorschläge.
+Im Feld **Artikel suchen** erscheinen beim Tippen passende Titelvorschläge aus der gewählten Sprachversion. Mit ↓/↑ oder der Maus wählst du einen Vorschlag; Enter bzw. Klick übernimmt ihn als neue Zeile in die Liste darunter (Enter ohne Auswahl übernimmt den getippten Titel), Escape schließt die Vorschläge. Auch die Felder für Kategorie und Basisartikel machen Vorschläge.
 
 Alternativ trägst du eine URL oder einen Titel **pro Zeile** ein und klicke **Zum Buch hinzufügen** (Kurzbefehl: Strg/⌘ + Enter). Die Artikel landen direkt im Buch.
 

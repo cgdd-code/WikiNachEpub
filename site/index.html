@@ -75,6 +75,9 @@ section:first-of-type { border-top: 0; }
 figure.shot { margin: 0; }
 figure.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 28px rgba(0,0,0,.08); cursor: zoom-in; }
 figure.shot figcaption { margin-top: 10px; font-size: .9rem; color: var(--ink-3); }
+figure.shot figcaption > span { display: block; }
+figure.shot figcaption .credit { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--line); font-size: .8rem; line-height: 1.45; }
+figure.shot figcaption .credit a { color: var(--ink-2); }
 
 /* Schritte */
 .steps { list-style: none; padding: 0; margin: 40px 0 0; counter-reset: step; }
@@ -114,6 +117,7 @@ figure.shot figcaption { margin-top: 10px; font-size: .9rem; color: var(--ink-3)
 footer { border-top: 1px solid var(--line); padding: 36px 0 48px; color: var(--ink-3); font-size: .9rem; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 26px; }
 footer a { color: var(--ink-2); }
+footer .legal { flex-basis: 100%; margin: 10px 0 0; font-size: .8rem; line-height: 1.5; max-width: 60em; }
 
 /* Großansicht */
 dialog.zoom { padding: 0; border: 0; background: transparent; max-width: 96vw; max-height: 94vh; }
@@ -172,8 +176,12 @@ dialog.zoom img { display: block; max-width: 96vw; max-height: 94vh; border-radi
     </div>
     <figure class="shot">
       <img data-shot="hero" data-ext="jpg" src="images/hero-de.jpg" width="1600" height="1349" alt="">
-      <figcaption data-lang="de">Die ganze App auf einen Blick: links die Quellen, rechts dein Buch mit Vorwort, Kapiteln, Lesegerät und Cover.</figcaption>
-      <figcaption data-lang="en">The whole app at a glance: sources on the left, your book on the right – foreword, chapters, reading device and cover.</figcaption>
+      <figcaption>
+        <span data-lang="de">Die ganze App auf einen Blick: links die Quellen, rechts dein Buch mit Vorwort, Kapiteln, Lesegerät und Cover.</span>
+        <span data-lang="en">The whole app at a glance: sources on the left, your book on the right – foreword, chapters, reading device and cover.</span>
+        <span class="credit" data-lang="de">Enthält Vorschaubilder aus dem Wikipedia-Artikel „Kolosseum“ von verschiedenen Urhebern, lizenziert unter CC BY-SA, CC BY, CC0 oder gemeinfrei. <a href="credits.html#de-kolosseum">Bildnachweise</a>: Urheber, genaue Lizenz und Link zu jeder Datei.</span>
+        <span class="credit" data-lang="en">Contains thumbnails from the Wikipedia article “Colosseum” by various authors, licensed under CC BY-SA, CC BY, CC0 or public domain. <a href="credits.html#en-colosseum">Image credits</a>: author, exact licence and a link to every file.</span>
+      </figcaption>
     </figure>
   </div>
 </section>
@@ -259,8 +267,10 @@ dialog.zoom img { display: block; max-width: 96vw; max-height: 94vh; border-radi
           <figure class="shot"><img data-shot="category" data-ext="png" src="images/category-de.png" width="942" height="1099" alt="" loading="lazy"></figure>
           <figure class="shot">
             <img data-shot="book" data-ext="png" src="images/book-de.png" width="1130" height="574" alt="" loading="lazy">
-            <figcaption data-lang="de">Das Ergebnis: Vorwort plus sieben Kapitel. Die Reihenfolge lässt sich per Drag &amp; Drop ändern.</figcaption>
-            <figcaption data-lang="en">The result: a foreword plus seven chapters. Reorder them by drag &amp; drop.</figcaption>
+            <figcaption>
+              <span data-lang="de">Das Ergebnis: Vorwort plus sieben Kapitel. Die Reihenfolge lässt sich per Drag &amp; Drop ändern.</span>
+              <span data-lang="en">The result: a foreword plus seven chapters. Reorder them by drag &amp; drop.</span>
+            </figcaption>
           </figure>
         </div>
       </li>
@@ -285,7 +295,12 @@ dialog.zoom img { display: block; max-width: 96vw; max-height: 94vh; border-radi
             </ul>
           </div>
         </div>
-        <figure class="shot"><img data-shot="cover" data-ext="jpg" src="images/cover-de.jpg" width="1130" height="950" alt="" loading="lazy"></figure>
+        <figure class="shot"><img data-shot="cover" data-ext="jpg" src="images/cover-de.jpg" width="1130" height="950" alt="" loading="lazy">
+          <figcaption>
+            <span class="credit" data-lang="de">Enthält Vorschaubilder aus dem Wikipedia-Artikel „Kolosseum“ von verschiedenen Urhebern, lizenziert unter CC BY-SA, CC BY, CC0 oder gemeinfrei. <a href="credits.html#de-kolosseum">Bildnachweise</a>: Urheber, genaue Lizenz und Link zu jeder Datei.</span>
+        <span class="credit" data-lang="en">Contains thumbnails from the Wikipedia article “Colosseum” by various authors, licensed under CC BY-SA, CC BY, CC0 or public domain. <a href="credits.html#en-colosseum">Image credits</a>: author, exact licence and a link to every file.</span>
+          </figcaption>
+        </figure>
       </li>
 
       <li class="step">
@@ -311,8 +326,12 @@ dialog.zoom img { display: block; max-width: 96vw; max-height: 94vh; border-radi
         <div class="shots-2">
           <figure class="shot"><img data-shot="options" data-ext="png" src="images/options-de.png" width="1130" height="621" alt="" loading="lazy"></figure>
           <figure class="shot"><img data-shot="preview" data-ext="jpg" src="images/preview-de.jpg" width="1338" height="1100" alt="" loading="lazy">
-            <figcaption data-lang="de">Kapitelvorschau: So sieht der Trevi-Brunnen später im E-Book aus.</figcaption>
-            <figcaption data-lang="en">Chapter preview: this is how the Trevi Fountain will look in the e-book.</figcaption>
+            <figcaption>
+              <span data-lang="de">Kapitelvorschau: So sieht der Trevi-Brunnen später im E-Book aus.</span>
+              <span data-lang="en">Chapter preview: this is how the Trevi Fountain will look in the e-book.</span>
+              <span class="credit" data-lang="de">Foto: „Trevi Fountain - Roma.jpg“ von NikonZ7II, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">CC BY-SA 4.0</a>, via Wikimedia Commons (Artikel „Trevi-Brunnen“). <a href="credits.html#de-trevi-brunnen--trevi-fountain-roma-jpg">Bildnachweise</a>: Dateiseite, Lizenz und alle Bilder des Artikels.</span>
+              <span class="credit" data-lang="en">Photo: “Trevi Fountain - Roma.jpg” by NikonZ7II, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.en">CC BY-SA 4.0</a>, via Wikimedia Commons (article “Trevi Fountain”). <a href="credits.html#en-trevi-fountain--trevi-fountain-roma-jpg">Image credits</a>: file page, licence and all images of the article.</span>
+            </figcaption>
           </figure>
           <figure class="shot"><img data-shot="export" data-ext="png" src="images/export-de.png" width="1130" height="375" alt="" loading="lazy"></figure>
         </div>
@@ -477,8 +496,8 @@ dialog.zoom img { display: block; max-width: 96vw; max-height: 94vh; border-radi
     <a href="https://github.com/cgdd-code/WikiNachEpub/blob/main/docs/USER_GUIDE.md" data-lang="en">User guide</a>
     <a href="https://github.com/cgdd-code/WikiNachEpub/blob/main/CHANGELOG.md">Changelog</a>
     <a href="credits.html"><span data-lang="de">Bildnachweise der Screenshots</span><span data-lang="en">Screenshot image credits</span></a>
-    <span data-lang="de">Kein offizielles Projekt der Wikimedia Foundation. Wikipedia® ist eine Marke der Wikimedia Foundation.</span>
-    <span data-lang="en">Not an official Wikimedia Foundation project. Wikipedia® is a trademark of the Wikimedia Foundation.</span>
+    <p class="legal" data-lang="de"><strong>Marken:</strong> Wikipedia® ist eine Marke der Wikimedia Foundation; WikiNachEpub ist kein offizielles Projekt der Wikimedia Foundation. Amazon und Kindle, Kobo, Tolino, PocketBook, Apple und Apple Books sowie die genannten Browser (Chrome, Edge, Firefox, Safari) und Betriebssysteme (macOS, Windows) sind Marken ihrer jeweiligen Inhaber. WikiNachEpub ist ein unabhängiges Projekt und steht mit keinem dieser Unternehmen in Verbindung; es wird von ihnen weder unterstützt noch geprüft. Die Namen dienen nur der Beschreibung, mit welchen Geräten und Programmen die E-Books genutzt werden können.</p>
+    <p class="legal" data-lang="en"><strong>Trademarks:</strong> Wikipedia® is a trademark of the Wikimedia Foundation; WikiNachEpub is not an official Wikimedia Foundation project. Amazon and Kindle, Kobo, Tolino, PocketBook, Apple and Apple Books as well as the browsers (Chrome, Edge, Firefox, Safari) and operating systems (macOS, Windows) mentioned are trademarks of their respective owners. WikiNachEpub is an independent project and is not affiliated with, endorsed or reviewed by any of these companies. The names are used only to describe which devices and programs the e-books work with.</p>
   </div>
 </footer>
 

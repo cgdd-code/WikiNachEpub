@@ -18,6 +18,8 @@ WikiNachEpub macht aus Wikipedia-Artikeln, ganzen Kategorien oder den Links eine
 
 Die Datei lässt sich auch über einen lokalen Webserver oder ein Intranet ausliefern. Sie braucht keine weiteren Dateien.
 
+Ohne Download geht es online: <https://cgdd-code.github.io/WikiNachEpub/app/> öffnet dieselbe App direkt im Browser. Auch dort bleiben Auswahl, Projekte und Sicherung lokal auf deinem Rechner.
+
 ### Desktop-App für macOS und Windows
 
 WikiNachEpub gibt es auch als eigenständige Anwendung. Die Installer findest du unter **Releases** im GitHub-Repository:

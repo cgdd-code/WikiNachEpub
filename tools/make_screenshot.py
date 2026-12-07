@@ -10,6 +10,13 @@ wählen), und speichert anschließend einen Screenshot des sichtbaren Bereichs.
 Benötigt Netzwerkzugriff auf *.wikipedia.org / *.wikimedia.org.
 Aufruf: python3 tools/make_screenshot.py [--firefox PFAD] [--lang de|en]
         [--width 1440] [--height 1600] [--scale 1.5] [--out docs/images/screenshot.png]
+
+Mehrere Aufnahmen (Landing Page, site/images):
+        python3 tools/make_screenshot.py --scenario tools/landing_scenario.js \
+            --lang de --height 1000 --out-dir site/images
+Ein solches Szenario meldet jede Aufnahme über window.__w2eShot.shot = {name, selector}
+(ohne selector: sichtbarer Bereich). Das Skript speichert <name>-<lang>.png, ausgeschnitten
+auf das Element, und bestätigt mit window.__w2eShot.ack = name.
 """
 import argparse
 import base64
@@ -73,6 +80,22 @@ class Marionette:
                 return msg[3]
 
 
+def take_shot(m, shot, args):
+    """Eine Aufnahme eines Mehrfach-Szenarios: Element (CSS-Selektor) oder sichtbarer Bereich."""
+    params = {"full": False, "hash": False}
+    if shot.get("selector"):
+        el = m.cmd("WebDriver:FindElement", {"using": "css selector", "value": shot["selector"]})["value"]
+        params["id"] = next(iter(el.values()))
+    png = base64.b64decode(m.cmd("WebDriver:TakeScreenshot", params)["value"])
+    out_dir = args.out_dir or os.path.dirname(args.out)
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, f"{shot['name']}-{args.lang}.png")
+    with open(path, "wb") as f:
+        f.write(png)
+    print(f"  {path} ({len(png) // 1024} KB)")
+    return path
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--firefox", default=os.environ.get("FIREFOX", DEFAULT_FIREFOX))
@@ -82,6 +105,11 @@ def main():
     ap.add_argument("--scale", type=float, default=1.5)
     ap.add_argument("--timeout", type=int, default=240)
     ap.add_argument("--out", default=os.path.join(ROOT, "docs", "images", "screenshot.png"))
+    ap.add_argument("--scenario", default=os.path.join(ROOT, "tools", "screenshot_scenario.js"),
+                    help="Szenario-Skript, das die Oberfläche bedient")
+    ap.add_argument("--color-scheme", choices=["system", "light", "dark"], default="system",
+                    help="Farbschema der Seite (prefers-color-scheme); Standard: wie das System")
+    ap.add_argument("--out-dir", help="Zielordner für Szenarien mit mehreren Aufnahmen (<name>-<lang>.png)")
     ap.add_argument("--svg", help="statt des Screenshots diese SVG-Datei in Originalgröße als PNG rendern "
                     "(z. B. assets/dmg/background.svg → --out desktop/src-tauri/dmg/background.png --scale 1)")
     args = ap.parse_args()
@@ -96,7 +124,7 @@ def main():
         shutil.copyfile(args.svg, page_path)
     else:
         html = open(os.path.join(ROOT, "WikiNachEpub.html"), encoding="utf-8").read()
-        scenario = open(os.path.join(ROOT, "tools", "screenshot_scenario.js"), encoding="utf-8").read()
+        scenario = open(args.scenario, encoding="utf-8").read()
         scenario = scenario.replace("__LANG__", args.lang)
         cut = html.rfind("</body>")
         page_path = os.path.join(work, "WikiNachEpub.html")
@@ -117,6 +145,10 @@ def main():
             'user_pref("browser.aboutwelcome.enabled", false);\n'
             'user_pref("ui.prefersReducedMotion", 1);\n'
         )
+        if args.color_scheme != "system":
+            dark = int(args.color_scheme == "dark")
+            f.write(f'user_pref("ui.systemUsesDarkTheme", {dark});\n'
+                    f'user_pref("layout.css.prefers-color-scheme.content-override", {1 - dark});\n')
     env = dict(os.environ, MOZ_HEADLESS_WIDTH=str(args.width), MOZ_HEADLESS_HEIGHT=str(args.height))
     proc = subprocess.Popen(
         [args.firefox, "--headless", "--marionette", "--no-remote", "--profile", profile],
@@ -137,9 +169,14 @@ def main():
             except Exception:
                 pass
             return 0
-        start, state = time.time(), None
+        start, state, saved = time.time(), None, []
         while time.time() - start < args.timeout:
             state = m.cmd("WebDriver:ExecuteScript", {"script": "return window.__w2eShot || null;", "args": []}).get("value")
+            shot = state and state.get("shot")
+            if shot and shot.get("name") != state.get("ack"):
+                saved.append(take_shot(m, shot, args))
+                m.cmd("WebDriver:ExecuteScript", {"script": "window.__w2eShot.ack = arguments[0];", "args": [shot["name"]]})
+                continue
             if state and state.get("done"):
                 break
             time.sleep(1)
@@ -149,6 +186,13 @@ def main():
         if state.get("error"):
             print(f"Szenario-Fehler: {state['error']}", file=sys.stderr)
             return 1
+        if saved:
+            print(f"{len(saved)} Aufnahmen gespeichert – {state.get('info', '')}")
+            try:
+                m.cmd("Marionette:Quit")
+            except Exception:
+                pass
+            return 0
         png = base64.b64decode(m.cmd("WebDriver:TakeScreenshot", {"full": False, "hash": False})["value"])
         os.makedirs(os.path.dirname(args.out), exist_ok=True)
         with open(args.out, "wb") as f:

@@ -1,0 +1,64 @@
+# Veröffentlicht die Landing Page (site/) und die lauffähige App auf GitHub Pages.
+#
+# Ergebnis:  https://cgdd-code.github.io/WikiNachEpub/        Landing Page (site/index.html)
+#            https://cgdd-code.github.io/WikiNachEpub/app/    WikiNachEpub.html (Stand von main)
+# Auslöser:  Push auf main, der site/, WikiNachEpub.html oder diesen Workflow ändert; manuell über „Run workflow“.
+# Einmalig:  Repository → Settings → Pages → Source: „GitHub Actions“.
+# Sicherheit: Actions sind auf Commit-SHAs festgelegt (Lieferkette).
+name: GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'WikiNachEpub.html'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Seite zusammenstellen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Seite und App kopieren
+        run: |
+          mkdir -p _site/app
+          cp -R site/. _site/
+          cp WikiNachEpub.html _site/app/index.html
+          cp WikiNachEpub.html _site/WikiNachEpub.html
+          touch _site/.nojekyll
+
+      - name: Pages konfigurieren
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Artefakt hochladen
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    name: Veröffentlichen
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

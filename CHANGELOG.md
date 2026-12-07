@@ -5,6 +5,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 
 ## [Unreleased]
 
+### Hinzugefügt
+- **Projektseite auf GitHub Pages:** zweisprachige Landing Page (Deutsch/Englisch umschaltbar) unter <https://cgdd-code.github.io/WikiNachEpub/> mit Beispielablauf „Städtereise Rom“ (eigenes Vorwort, einzelne Artikel, Auswahl aus einer Kategorie), Funktionsübersicht und ehrlichen Hinweisen. Die App selbst ist dort direkt unter `/app/` startbar. Veröffentlicht wird per Workflow `pages.yml` bei Änderungen auf `main`.
+- `tools/make_screenshot.py`: Optionen `--scenario`, `--out-dir` und `--color-scheme` für Szenarien mit mehreren Ausschnitt-Aufnahmen (`tools/landing_scenario.js`).
+- `tools/screenshot_credits.py --landing`: Bildnachweise der Landing-Page-Screenshots als `site/credits.html`.
+
 ## [2.1.0] – 2026-11-28
 
 ### Hinzugefügt

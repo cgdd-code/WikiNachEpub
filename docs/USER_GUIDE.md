@@ -18,6 +18,8 @@ WikiNachEpub turns Wikipedia articles, whole categories or the links of a list a
 
 You can also serve the file from a local web server or an intranet. It needs no other files.
 
+To skip the download, start online: <https://cgdd-code.github.io/WikiNachEpub/app/> opens the same app right in your browser. There too, your selection, projects and backup stay local on your computer.
+
 ### Desktop app for macOS and Windows
 
 WikiNachEpub is also available as a standalone application. The installers are under **Releases** in the GitHub repository:

@@ -18,6 +18,7 @@ import os
 import re
 import ssl
 import urllib.parse
+import unicodedata
 import urllib.request
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -99,17 +100,28 @@ def write_readme_md(files, out_path, article):
         out.write("\n".join(lines) + "\n")
 
 
+def anchor(text):
+    """Sprunganker aus Text: ASCII, klein, Sonderzeichen → '-' (z. B. „de:Trevi-Brunnen“ → de-trevi-brunnen)."""
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
 def write_landing_html(groups, out_path):
-    """Zweisprachige Nachweisseite für die Landing Page (gleiche Optik wie site/index.html)."""
+    """Zweisprachige Nachweisseite für die Landing Page (gleiche Optik wie site/index.html).
+
+    Anker: Abschnitt je Artikel #<lang>-<titel> (z. B. #de-kolosseum), Zeile je Datei
+    #<lang>-<titel>--<datei> (z. B. #de-trevi-brunnen--trevi-fountain-roma-jpg)."""
     e = html.escape
     parts = []
     for spec, files in groups:
         lang, article = spec.split(":", 1)
+        sec = anchor(spec)
         url = f"https://{lang}.wikipedia.org/wiki/{urllib.parse.quote(article.replace(' ', '_'))}"
         rows = "\n".join(
-            f'<tr><td><a href="{e(f["url"])}">{e(f["name"])}</a></td><td>{e(f["artist"])}</td><td>{e(f["license"])}</td></tr>'
+            f'<tr id="{sec}--{anchor(f["name"])}"><td><a href="{e(f["url"])}">{e(f["name"])}</a></td>'
+            f'<td>{e(f["artist"])}</td><td>{e(f["license"])}</td></tr>'
             for f in files)
-        parts.append(f'<h2><a href="{e(url)}">{e(article)}</a> <small>({e(lang)}.wikipedia.org)</small></h2>\n'
+        parts.append(f'<h2 id="{sec}"><a href="{e(url)}">{e(article)}</a> <small>({e(lang)}.wikipedia.org)</small></h2>\n'
                      f'<table><thead><tr><th>Datei / File</th><th>Urheber / Author</th><th>Lizenz / Licence</th></tr></thead>\n'
                      f'<tbody>\n{rows}\n</tbody></table>')
     page = f"""<!DOCTYPE html>
@@ -128,17 +140,33 @@ a {{ color: #1f3f73; }}
 table {{ width: 100%; border-collapse: collapse; background: #efefeb; font-size: 14px; margin-bottom: 24px; }}
 th, td {{ text-align: left; padding: 6px 10px; border-bottom: 1px solid #cfcfc8; vertical-align: top; overflow-wrap: anywhere; }}
 th {{ background: #d9d9d3; }}
+tr:target td {{ background: #fff7c2; }}
+h2:target {{ text-decoration: underline; text-decoration-thickness: 2px; }}
 </style>
 </head>
 <body>
 <main>
 <p><a href="./">← WikiNachEpub</a></p>
 <h1>Bildnachweise / Image credits</h1>
-<p>Die Screenshots auf dieser Seite zeigen Vorschaubilder aus den folgenden Wikipedia-Artikeln. Aufgeführt sind alle
-Dateien dieser Artikel mit Urheber und Lizenz (Stand der Erzeugung); maßgeblich ist jeweils die verlinkte
-Dateibeschreibungsseite auf Wikimedia Commons bzw. Wikipedia.</p>
-<p lang="en"><em>The screenshots on this site show thumbnails from the following Wikipedia articles. Listed are all files of
-these articles with author and licence (as of generation); the linked file description pages are authoritative.</em></p>
+<p>Die Screenshots der Startseite zeigen die Oberfläche von WikiNachEpub (MIT-Lizenz) und darin Bilder aus Wikipedia
+bzw. Wikimedia Commons: Gesamtansicht und Cover-Editor enthalten Vorschaubilder aus „Kolosseum“ (deutsche Fassung)
+bzw. „Colosseum“ (englische Fassung), die Kapitelvorschau ein Foto aus „Trevi-Brunnen“ bzw. „Trevi Fountain“.
+Aufgeführt sind alle Dateien dieser Artikel mit Urheber und Lizenz (Stand der Erzeugung). Maßgeblich ist jeweils die
+verlinkte Dateibeschreibungsseite – dort stehen vollständige Urheberangaben, der Lizenztext und ggf. weitere Hinweise.</p>
+<p>Kurz zu den Lizenzen: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">CC BY-SA</a> und
+<a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY</a> erlauben die Nutzung unter Nennung von Urheber
+und Lizenz, bei „SA“ (Share Alike) nur unter gleichen Bedingungen. <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.de">CC0</a>
+und gemeinfreie Werke (Public domain, PD) sind frei nutzbar. Die Versionsnummer (2.0, 3.0, 4.0 …) bezeichnet die
+jeweilige Lizenzfassung.</p>
+<p lang="en"><em>The screenshots on the home page show the WikiNachEpub interface (MIT licence) containing images from
+Wikipedia/Wikimedia Commons: the overview and the cover editor contain thumbnails from “Kolosseum” (German version)
+or “Colosseum” (English version), the chapter preview a photo from “Trevi-Brunnen” or “Trevi Fountain”. Listed are all
+files of these articles with author and licence (as of generation). The linked file description pages are
+authoritative – they give full author details, the licence text and any further notes.</em></p>
+<p lang="en"><em>About the licences: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.en">CC BY-SA</a> and
+<a href="https://creativecommons.org/licenses/by/4.0/deed.en">CC BY</a> allow use with attribution of author and
+licence, “SA” (share alike) only under the same terms. <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>
+and public domain (PD) works are free to use. The version number (2.0, 3.0, 4.0 …) denotes the licence version.</em></p>
 {chr(10).join(parts)}
 <p><small>Erzeugt mit / generated with <code>python3 tools/screenshot_credits.py --landing</code></small></p>
 </main>

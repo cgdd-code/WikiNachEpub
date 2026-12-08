@@ -94,6 +94,26 @@
     const firstKey = store.book[0];
     document.querySelector('#bookList li[data-key] button[data-act="down"]').click();
     check('UI: Reihenfolge ändern', store.book[1] === firstKey);
+    // 2.2: Positionsnummer eingeben
+    {
+      const k0 = store.book[0];
+      const posInp = document.querySelector(`#bookList li[data-key="${CSS.escape(k0)}"] input.pos`);
+      posInp.value = '3';
+      posInp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      check('2.2: Positionsnummer verschiebt Eintrag', store.book[2] === k0, store.book.join(' | '));
+      // Mehrfachauswahl: letzten und ersten Eintrag wählen, als Block A–Z sortieren
+      const keys = [...store.book];
+      const cbOf = (k) => document.querySelector(`#bookList li[data-key="${CSS.escape(k)}"] input.sel`);
+      cbOf(keys[keys.length - 1]).click();
+      cbOf(keys[0]).click();
+      check('2.2: Auswahlleiste zeigt Anzahl', !$('bookSelActions').hidden && /2/.test($('bookSelCount').textContent), $('bookSelCount').textContent);
+      $('btnSelSort').click();
+      const want = [keys[0], keys[keys.length - 1]].sort((a, b) => store.compareEntries(a, b));
+      check('2.2: Auswahl als Block sortiert', store.book[0] === want[0] && store.book[1] === want[1] && store.book.length === keys.length, store.book.join(' | '));
+      check('2.2: Auswahl bleibt nach Verschieben erhalten', document.querySelectorAll('#bookList li.selected').length === 2);
+      $('btnSelClear').click();
+      check('2.2: Auswahl aufgehoben', !document.querySelectorAll('#bookList li.selected').length && $('bookSelActions').hidden);
+    }
     $('qualityRange').value = '1';
     fire($('qualityRange'), 'input');
     check('UI: Qualitätsstufe', store.options.imageLevel === 1 && $('qualityName').textContent.startsWith('1'));
@@ -356,6 +376,17 @@
     check('Navbox behalten (keepUi)', r.xhtml.includes('Navi'));
     check('MathML erhalten (apple)', r.hasMathML && r.xhtml.includes('<math'));
 
+    // 2.2: Option „Weblinks-Abschnitt entfernen“ (nur reine Weblinks-Abschnitte, nur mit Quellen)
+    const withLinks = synthetic.replace(/<\/div>\s*$/, `
+      <div class="mw-heading mw-heading2"><h2 id="Literatur_und_Weblinks">Literatur und Weblinks</h2></div><ul><li>Buch und Link</li></ul>
+      <div class="mw-heading mw-heading2"><h2 id="Weblinks">Weblinks</h2></div><ul><li><a href="https://example.org/x">Webseite X</a></li></ul>
+    </div>`);
+    r = sanitizer.process(withLinks, ctxBase({ options: { scope: 'sources', dropWeblinks: true } }));
+    check('2.2: Weblinks entfernt, Quellen und Mischabschnitt bleiben', !r.xhtml.includes('Webseite X') && !r.xhtml.includes('id="Weblinks"') && r.xhtml.includes('Buch und Link')
+      && r.xhtml.includes('id="cite_note-1"') && !parseX(r.xhtml).getElementsByTagName('parsererror').length);
+    r = sanitizer.process(withLinks, ctxBase({ options: { scope: 'sources', dropWeblinks: false } }));
+    check('2.2: ohne Option bleiben Weblinks', r.xhtml.includes('Webseite X'));
+
     r = sanitizer.process(synthetic, ctxBase({ options: { linkMode: 'online', imageLevel: 0 } }));
     check('Online-Link absolut', r.xhtml.includes('href="https://de.wikipedia.org/wiki/Ulm"'));
     check('Rotlink entfernt (online)', !r.xhtml.includes('redlink'));
@@ -550,13 +581,32 @@
       $('btnPreviewNext').click();
       check('2.0: Vorschau blättert von der Einleitung zu Kapitel 1', await waitFor(() => /inscriptions/i.test($('previewTitle').textContent) && /tl-row|Weni/.test($('previewHost').shadowRoot.innerHTML), 20000), $('previewTitle').textContent);
       $('btnPreviewClose').click();
+      // 2.2: eigener Text, an Position 1 verschoben
+      const nBefore = store.book.length;
+      $('btnAddText').click();
+      check('2.2: eigener Text – Dialog geöffnet', $('introDialog').open && /eigenen Text|custom text/i.test($('introDialogTitle').textContent), $('introDialogTitle').textContent);
+      typeInto('introTitle', 'Reisenotizen');
+      typeInto('introText', '## Unterwegs\nEin *eigener* Abschnitt.');
+      typeInto('introAuthor', 'Max Muster');
+      $('btnIntroDone').click();
+      const tKey = store.book[store.book.length - 1];
+      check('2.2: eigener Text am Ende eingefügt', store.book.length === nBefore + 1 && W.Store.isTextKey(tKey) && store.texts.get(tKey).title === 'Reisenotizen' && store.intro.author === 'Erika Muster');
+      const tLi = () => document.querySelector(`#bookList li[data-key="${CSS.escape(tKey)}"]`);
+      check('2.2: Textzeile mit Titel und Autor', tLi() && tLi().classList.contains('text-item') && tLi().textContent.includes('Reisenotizen') && tLi().textContent.includes('Max Muster'));
+      const tp = tLi().querySelector('input.pos');
+      tp.value = '1';
+      tp.dispatchEvent(new Event('change', { bubbles: true }));
+      check('2.2: eigener Text auf Position 1', store.book[0] === tKey, store.book.join(' | '));
+      $('btnAddText').click();
+      $('btnIntroDone').click();
+      check('2.2: leer geschlossener neuer Text wird verworfen', store.book.length === nBefore + 1 && store.texts.size === 1);
       // Speichern über den Weg der Oberfläche (Platform.saveFile abgefangen)
       const origSave = W.Platform.saveFile;
       let saved = null;
       W.Platform.saveFile = async (blob, filename) => { saved = { text: await blob.text(), filename }; return { saved: true }; };
       try { await window.w2eUi.saveProject(); } finally { W.Platform.saveFile = origSave; }
       const snap = saved ? JSON.parse(saved.text) : {};
-      check('2.0: gespeicherte Projektdatei enthält die Einleitung', saved && saved.filename.endsWith('.wikinachepub.json') && snap.format === 'wikinachepub-project' && snap.formatVersion === '2.0'
+      check('2.0: gespeicherte Projektdatei enthält die Einleitung', saved && saved.filename.endsWith('.wikinachepub.json') && snap.format === 'wikinachepub-project' && snap.formatVersion === '2.1'
         && snap.introduction && snap.introduction.author === 'Erika Muster' && snap.introduction.text.includes('Zu diesem Buch') && snap.options.tables === 'readable', saved && saved.filename);
       await estimator.run();
       const heuristic = estimator.compute();
@@ -570,6 +620,8 @@
       check('1.7: Größe Inscriptions nach Vorbereitung exakt (±2 %)', before.exact && Math.abs(res.size - before.total) <= before.total * 0.02, `${(before.total / 1e6).toFixed(3)} MB berechnet, tatsächlich ${(res.size / 1e6).toFixed(3)} MB`);
       const text = new TextDecoder('latin1').decode(new Uint8Array(await res.blob.arrayBuffer()));
       check('1.7: introduction.xhtml im Paket', text.includes('OEBPS/introduction.xhtml'));
+      check('2.2: gespeichertes Projekt enthält eigenen Text an Position 0', snap.texts && snap.texts.length === 1 && snap.texts[0].position === 0 && snap.texts[0].author === 'Max Muster');
+      check('2.2: eigener Text als erstes Kapitel exportiert', res.chapters === store.book.filter((k) => W.Store.isTextKey(k) || store.articles.get(k).status === 'ready').length, `${res.chapters} Kapitel`);
       // Laufzeitanteil der Kapitel-Pipeline beim Export (Entscheidung über Cache-Wiederverwendung)
       let pipeMs = 0;
       for (const a of store.bookArticles()) { const p0 = performance.now(); sanitizer.process(a.html, W.Planner.context(store, a, { resolveImage: W.Planner.dryResolveImage, hrefMap: new Map() })); pipeMs += performance.now() - p0; }

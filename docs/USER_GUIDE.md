@@ -137,8 +137,16 @@ The **Found articles** list shows the results of a category or base-article impo
 
 **Book contents** is the future table of contents.
 
-- **Reorder:** drag the ⋮⋮ handle or use the arrow buttons.
-- **Remove:** click ✕. **A–Z** sorts alphabetically, **Clear** removes all articles.
+- **Reorder:** drag the ⋮⋮ handle, use the arrow buttons or type a **position number**: click the number in front of the entry, type the desired position (e.g. `12`) and press Enter. The entry jumps straight to that place; Escape cancels.
+- **Working on several entries at once:** the check box at the start of a row selects an entry, shift-click selects a whole range, **All** above the list selects everything. As soon as something is selected, a bar above the list offers:
+  - **▲ / ▼:** move the selection one place as a block,
+  - **to position … Move:** insert the selection as a contiguous block at the given position,
+  - **A–Z:** sort the selection alphabetically and group it as a block at the position of its first entry (example: positions 3, 7 and 12 are selected – afterwards the three are sorted on positions 3 to 5),
+  - **Remove** and **Clear selection**.
+  
+  The position number and drag & drop also move the whole selection when the entry you move is selected. The selection itself is not saved.
+- **Remove:** click ✕. **A–Z** in the header sorts the whole book alphabetically, **Clear** removes all entries.
+- **Custom text:** adds a chapter you write yourself (section 4.2).
 - **Status:** "waiting" and "loading …" show progress. Hover "Error" to see the reason. **Reload** retries failed articles.
 - Each article shows its (estimated) size in the e-book.
 - **“wide table”:** this badge appears when a chapter contains tables with 5 or more columns that may be hard to read on e-readers. Click it to open the chapter preview. The option **Tables → Reader-friendly** helps (section 5.7).
@@ -177,6 +185,22 @@ Simple formatting is supported:
 
 All other characters, including HTML, are kept as plain text. The introduction is saved in the project and can be undone.
 
+### 4.2 Custom texts
+
+In addition to the introduction you can write any number of **chapters of your own**, such as interludes, transitions between topics or an afterword. Unlike the introduction, they can be **placed anywhere**.
+
+- **Custom text** in the header of Book contents adds a new text at the end of the list and opens the editor. If you close it without entering anything, the empty entry is discarded.
+- In Book contents the text appears as a row marked **“Custom text”** with heading, word count and author. **✎** opens the editor, **👁** the preview, ✕ removes the text.
+- You change its position just like an article's: by drag & drop, with the arrows, by position number or as part of a selection. **A–Z** sorts custom texts by their heading along with the articles.
+
+The editor has the same fields and formatting as the introduction (section 4.1):
+
+- **Heading:** becomes the chapter title in the table of contents; if left empty, the chapter is called “Custom text”.
+- **Text:** a text with an empty text field does not appear in the e-book. `##` subheadings are listed in the table of contents.
+- **Author (optional):** shown in the chapter below the heading and listed as a contributor in the book metadata. With the attribution modes that include sources, the “Sources and Licenses” appendix lists all custom texts in a “Custom texts” section, noting that they are not part of the Wikipedia content.
+
+Custom texts are saved in the project (chapter 12) and, like all changes, can be undone.
+
 ## 5. Target device and content
 
 ### 5.1 Target reader (preset)
@@ -200,6 +224,7 @@ Links in text, editing notices and attribution are under **More options**. The s
 
 - **Article only** (default): removes references, notes, bibliography, external links, "See also" and all footnote markers.
 - **Article and sources**: keeps references and bibliography. Footnotes are clickable in the e-book, including the jump back.
+  - **Remove external links section:** only available with “Article and sources”. Removes just the “External links” section (or “Weblinks”, “Liens externes” etc.). References, notes and bibliography stay, as do combined sections such as “Literatur und Weblinks” (bibliography and links), so no bibliography is lost.
 
 ### 5.3 Editing and navigation elements
 
@@ -360,6 +385,7 @@ WikiNachEpub sends at most two requests at a time, with short pauses in between.
 
 A **project file** (`….wikinachepub.json`) contains your compilation:
 - the articles in their order
+- the introduction and your custom texts including their positions
 - the settings (preset, scope, links, image quality, attribution)
 - the cover including its design
 - the metadata

@@ -66,13 +66,14 @@ Für Tests und eine spätere Desktop-Hülle wird `window.W2E` exportiert. `windo
 `Store` hält den gesamten Zustand **nur im Speicher**:
 
 - `candidates`: Ergebnis des letzten Imports (Kategorie oder Basisartikel) mit Auswahlstatus und Filter
-- `book`: geordnete Liste von Artikelschlüsseln `${lang}:${normalizedTitle}`
+- `book`: geordnete Kapitelfolge aus Artikelschlüsseln `${lang}:${normalizedTitle}` und Schlüsseln eigener Texte `@text:n` (2.2, ADR-021)
 - `articles`: Map Schlüssel → Datensatz (`status` new/loading/ready/error, `html`, `revid`, `displayTitle`, `disambiguation`, …)
 - `options`: Preset, Inhaltsumfang, Link-Modus, Bildstufe, Namensnennung, UI-Elemente, Covertitel
 - `cover`, `metadata` (mit `metaDirty` für manuell geänderte Felder), `sources` für die automatische Beschreibung
+- `texts`: Map `@text:n` → `{ key, title, text, author }` der eigenen Texte (2.2). `bookEntries()` liefert die Kapitelfolge typisiert (`article`/`text`), `bookArticles()` weiterhin nur Artikel. Gruppenoperationen: `moveKeysTo` (Block an Position), `moveKeysBy`, `sortKeysAsBlock`, `removeKeysFromBook`. Die Mehrfachauswahl in der Buchliste ist reiner UI-Zustand (`UIController.bookSelection`), nicht Teil von Store oder Historie.
 - `intro`: Einleitung `{ title, text, author }` (1.7). In der Oberfläche ist sie seit 2.0 die feste erste Zeile der Buchliste (`UIController.fillIntroItem`, ohne `data-key`, nicht ziehbar) und wird im Dialog `#introDialog` bearbeitet. Die Vorschau nutzt den Sonderschlüssel `UIController.INTRO_KEY` und blättert über `previewOrder()` = Einleitung + Kapitel.
 
-Events: `candidates`, `book`, `article`, `options`, `cover`, `metadata`, `sources`, `intro`. Der `UIController` rendert daraufhin gezielt. Bei Artikel-Updates wird nur das betroffene Listenelement aktualisiert, nicht die ganze Liste. Buchänderungen (`book`) bauen die Kandidatenliste nicht neu auf, sondern aktualisieren nur die Markierungen „Im Buch“ (`updateCandidateBadges`).
+Events: `candidates`, `book`, `article`, `options`, `cover`, `metadata`, `sources`, `intro`, `texts`. Der `UIController` rendert daraufhin gezielt. Bei Artikel-Updates wird nur das betroffene Listenelement aktualisiert, nicht die ganze Liste. Buchänderungen (`book`) bauen die Kandidatenliste nicht neu auf, sondern aktualisieren nur die Markierungen „Im Buch“ (`updateCandidateBadges`).
 
 **Schlüssel und Weiterleitungen:** Liefert `action=parse` einen anderen kanonischen Titel (Weiterleitung), vergibt `Store.rekeyArticle` den Schlüssel neu und entfernt Duplikate.
 
@@ -83,7 +84,7 @@ Eingabe ist `parse.text` aus `action=parse` (formatversion=2). Geparst wird mit 
 1. **Legacy-Formeln normalisieren:** Alte `span.mwe-math-element` mit verstecktem MathML werden zu `<math>`.
 2. **Immer entfernen:** Skripte, Styles, Formulare, iframes, Medienplayer (samt Containern), versteckte Elemente (`display:none`, `[hidden]`), Kartographer-Karten, Sortierschlüssel.
 3. **UI entfernen** (sofern nicht „behalten“): `.mw-editsection`, Navboxen und Sidebars (`.sidebar`, `table[role=navigation]`, z. B. „Part of a series on …“), Schwesterprojekt-, Wartungs- und Hinweisboxen, Normdaten. Entfernte Navigationsboxen zählt `stats.boxesRemoved`.
-4. **Abschnittsfilter** („Nur Artikel“): Überschriften auf oberster Ebene werden erkannt (modernes `div.mw-heading` und Legacy-`h2`). Der Abschnitt bis zur nächsten gleich- oder höherrangigen Überschrift wird entfernt. Das Vokabular ist mehrsprachig (de/en/fr/es/it/pt/nl/sv/pl/ru), Kombinationen wie „Literatur und Weblinks“ werden erkannt.
+4. **Abschnittsfilter** („Nur Artikel“): Überschriften auf oberster Ebene werden erkannt (modernes `div.mw-heading` und Legacy-`h2`). Der Abschnitt bis zur nächsten gleich- oder höherrangigen Überschrift wird entfernt. Das Vokabular ist mehrsprachig (de/en/fr/es/it/pt/nl/sv/pl/ru), Kombinationen wie „Literatur und Weblinks“ werden erkannt. Bei „Artikel und Quellen“ mit Option `dropWeblinks` (2.2) entfernt derselbe Filter nur exakte Treffer aus `WEBLINK_SECTIONS`; Mischabschnitte bleiben.
 5. **Fußnoten entfernen** („Nur Artikel“): `sup.reference`, `.mw-references-wrap`, `ol.references` usw.
 6. **Abbildungen vereinheitlichen:** `figure[typeof=mw:File/*]`, Legacy-`div.thumb`/`.tmulti` und `ul.gallery` werden zu `figure.w2e-figure` (+ `figcaption`).
 7. **Bilder:** `ImageRefs.fromImg` filtert Icons (< 100 px längste Kante, Wartungsicon-Muster, `/static/`), Audio/Video und Fremd-Hosts und bestimmt die **eine** Bildquelle (§5). `ctx.resolveImage(ref)` liefert den Pfad im E-Book oder `null`, dann wird das Bild entfernt.
@@ -458,3 +459,12 @@ java -jar epubcheck.jar tests/out/e2e_generic-l3-full.epub
 **Kontext:** Die Titelvorschläge (Artikel, Kategorie, Basisartikel) nutzten `<input list>` mit `<datalist>`. Firefox steuert dabei Vorschlagsmenü und Vorschau-Text selbst; nach dem Übernehmen eines Vorschlags blieb grauer Text im Feld stehen und überlagerte die nächste Eingabe. Seiten können diesen Browser-Text weder per CSS noch per Skript zuverlässig beeinflussen; auch das Ausblenden des Platzhalters beim Fokus (2.0.1-Entwurf) half nicht.
 **Entscheidung:** `UIController.initSuggestions` rendert eine eigene Liste (`ul.suggest-list`, Combobox-Muster nach WAI-ARIA: `role="combobox"`, `aria-expanded`, `aria-activedescendant`, Optionen mit `role="option"`). Bedienung: ↓/↑ markieren, Enter übernimmt (im Artikelfeld ohne Markierung den getippten Titel), Escape bzw. Verlassen des Feldes schließt, Mausklick übernimmt (`mousedown` mit `preventDefault`, damit der Fokus im Feld bleibt). Enter in Kategorie-/Basisartikelfeld lädt nur, wenn kein Vorschlag markiert ist.
 **Konsequenz:** Gleiches Verhalten in Firefox, Chromium, Safari und der Desktop-App (WebView); der Browser fügt keinen eigenen Text mehr ein. Etwas mehr eigener Code, abgedeckt durch E2E-Prüfungen.
+
+### ADR-021: Eigene Texte als Einträge der Kapitelfolge
+**Kontext:** Nutzer wollen neben der Einleitung weitere selbst geschriebene Kapitel frei zwischen Artikeln platzieren und sie wie Artikel verschieben, auswählen und sortieren.
+**Entscheidung:**
+- Eigene Texte stehen mit eigenem Schlüsselraum `@text:n` direkt in `Store.book`; der Inhalt liegt in `Store.texts`. Dadurch gelten Pfeile, Drag & Drop, Positionsnummer, Mehrfachauswahl, A–Z und Rückgängig ohne Sonderfälle. `@` kommt in Sprachcodes nicht vor, Kollisionen mit Artikelschlüsseln sind ausgeschlossen.
+- Export und Vorschau rendern Texte mit `IntroText` (Mini-Markdown, `bodyClass` `custom-text`, Autorzeile `p.text-author`). Kapitelnummern und Dateinamen laufen über die gemeinsame Folge (`Planner.chapterEntries`); Texte mit leerem Inhalt entfallen. Autoren werden als `dc:contributor` geführt, im Quellenanhang gibt es den Abschnitt „Eigene Texte“.
+- Die Einleitung bleibt bewusst fest vor dem ersten Kapitel (Landmark `preface`, ADR-018).
+- Projektformat 2.1: optionales Feld `texts` mit `position` in der Gesamtfolge; `articles` bleibt eine reine Artikelliste, damit Leser für Format 2.0 die Artikel vollständig lesen.
+**Konsequenz:** Code, der `book` durchläuft, muss Text-Schlüssel berücksichtigen (`bookArticles()` bzw. `bookEntries()` statt `articles.get` für jeden Schlüssel). Ältere Programmversionen verlieren eigene Texte beim erneuten Speichern.

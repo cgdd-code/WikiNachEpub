@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/cgdd-code/WikiNachEpub/docs/wikinachepub-project.schema.json",
   "title": "WikiNachEpub project (exchange format)",
-  "description": "Describes an e-book compilation of Wikipedia articles without article contents. Format version 2.x (files with the former identifier 'wiki2epub-project', format 1.x, are read as well). Additional properties are allowed for forward compatibility; see docs/PROJECT_FORMAT.md.",
+  "description": "Describes an e-book compilation of Wikipedia articles without article contents. Format version 2.x; 2.1 adds custom text chapters ('texts') and the option 'dropWeblinks' (files with the former identifier 'wiki2epub-project', format 1.x, are read as well). Additional properties are allowed for forward compatibility; see docs/PROJECT_FORMAT.md.",
   "type": "object",
   "required": ["format", "formatVersion"],
   "properties": {
@@ -49,6 +49,7 @@
       "properties": {
         "preset": { "type": "string", "examples": ["generic", "kindle", "kobo", "tolino", "apple", "desktop"] },
         "scope": { "type": "string", "examples": ["article", "sources"] },
+        "dropWeblinks": { "type": "boolean" },
         "keepUi": { "type": "boolean" },
         "linkMode": { "type": "string", "examples": ["none", "smart", "online"] },
         "imageLevel": { "type": "integer", "minimum": 0, "maximum": 5 },
@@ -63,6 +64,20 @@
         "title": { "type": "string" },
         "text": { "type": "string" },
         "author": { "type": "string" }
+      }
+    },
+    "texts": {
+      "type": "array",
+      "description": "Custom text chapters (format 2.1+), placed at 'position' (0-based) in the combined order of articles and texts.",
+      "items": {
+        "type": "object",
+        "required": ["text", "position"],
+        "properties": {
+          "title": { "type": "string" },
+          "text": { "type": "string" },
+          "author": { "type": "string" },
+          "position": { "type": "integer", "minimum": 0 }
+        }
       }
     },
     "metadata": {

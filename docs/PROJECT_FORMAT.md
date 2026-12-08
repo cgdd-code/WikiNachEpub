@@ -1,8 +1,8 @@
 # WikiNachEpub-Projektformat (Austauschformat) – Spezifikation
 
-**Formatversion 2.0** · eingeführt mit WikiNachEpub 2.0.0 (zuvor als „wiki2epub“, Format 1.0/1.1) · JSON-Schema: [`wikinachepub-project.schema.json`](wikinachepub-project.schema.json)
+**Formatversion 2.1** · eingeführt mit WikiNachEpub 2.2.0 (Format 2.0 seit 2.0.0; zuvor als „wiki2epub“, Format 1.0/1.1) · JSON-Schema: [`wikinachepub-project.schema.json`](wikinachepub-project.schema.json)
 
-*English summary: a `*.wikinachepub.json` file is a small UTF-8 JSON document that describes an e-book compilation – which Wikipedia articles in which order, the export settings, cover design, metadata and an optional introduction text – without any article content. Readers accept every file with the same major `formatVersion`, ignore unknown fields but write them back unchanged, and treat invalid values as defaults with a warning. Third-party data goes into the namespaced `extensions` object.*
+*English summary: a `*.wikinachepub.json` file is a small UTF-8 JSON document that describes an e-book compilation – which Wikipedia articles in which order, the export settings, cover design, metadata, an optional introduction text and optional custom text chapters – without any article content. Readers accept every file with the same major `formatVersion`, ignore unknown fields but write them back unchanged, and treat invalid values as defaults with a warning. Third-party data goes into the namespaced `extensions` object.*
 
 ---
 
@@ -48,7 +48,7 @@ Die Datei enthält **keine Artikeltexte und keine Bilder**, nur Verweise (Sprach
    - Unbekannte Felder auf jeder Ebene **ignorieren**.
    - Ungültige Werte durch Standardwerte ersetzen und **warnen**; die Datei nie wegen einzelner Werte ablehnen.
    - Fehlende optionale Felder durch Standardwerte ersetzen.
-2. **Round-Trip:** Unbekannte Felder, die beim Lesen auftauchen, beim Speichern **unverändert zurückschreiben**. Das gilt für die oberste Ebene, `options`, `metadata`, `introduction`, einzelne Einträge in `articles`, `cover` und `cover.design`, außerdem für das ganze `extensions`-Objekt. Daten neuerer Versionen und anderer Programme gehen dadurch nicht verloren.
+2. **Round-Trip:** Unbekannte Felder, die beim Lesen auftauchen, beim Speichern **unverändert zurückschreiben**. Das gilt für die oberste Ebene, `options`, `metadata`, `introduction`, einzelne Einträge in `articles` und `texts`, `cover` und `cover.design`, außerdem für das ganze `extensions`-Objekt. Daten neuerer Versionen und anderer Programme gehen dadurch nicht verloren.
 3. Beim Speichern die **eigene** `formatVersion` schreiben.
 
 ## 4. Struktur im Überblick
@@ -56,16 +56,17 @@ Die Datei enthält **keine Artikeltexte und keine Bilder**, nur Verweise (Sprach
 ```text
 {
   format          "wikinachepub-project"                    Pflicht
-  formatVersion   "2.0"                                  Pflicht
+  formatVersion   "2.1"                                  Pflicht
   generator       { name, version, url }                 optional, informativ
   createdAt       "2026-11-20T21:00:00Z"                 optional
   modifiedAt      "2026-11-20T21:30:00Z"                 optional
   title           "Zwergplaneten"                        optional, informativ
   articles        [ { lang, title, displayTitle?, revid? } ]   Pflicht (darf leer sein)
   sources         [ { type, lang, label, depth? } ]      optional
-  options         { preset, scope, keepUi, linkMode, imageLevel, attribution, coverTitle, tables }   optional
+  options         { preset, scope, dropWeblinks, keepUi, linkMode, imageLevel, attribution, coverTitle, tables }   optional
   metadata        { fields: {…}, manualFields: [...] }   optional
   introduction    { title, text, author }                optional (ab 1.1)
+  texts           [ { title, text, author?, position } ] optional (ab 2.1)
   cover           { article, images[], design{} } | null optional
   extensions      { "<namensraum>": … }                  optional
 }
@@ -79,14 +80,14 @@ Die Datei enthält **keine Artikeltexte und keine Bilder**, nur Verweise (Sprach
 
 ### 5.1a Frühere Kennung `wiki2epub-project` (Format 1.x)
 
-Bis Version 1.7.1 hieß das Programm „wiki2epub“; seine Projektdateien tragen `"format": "wiki2epub-project"`, die Formatversion `1.0` oder `1.1` und meist die Endung `.wiki2epub.json`. Inhaltlich sind sie mit Format 2.0 identisch. WikiNachEpub liest sie **ohne Warnung** und speichert sie beim nächsten Speichern mit der neuen Kennung und Formatversion 2.0. Ältere Programmversionen (wiki2epub) können Dateien im Format 2.0 nicht öffnen.
+Bis Version 1.7.1 hieß das Programm „wiki2epub“; seine Projektdateien tragen `"format": "wiki2epub-project"`, die Formatversion `1.0` oder `1.1` und meist die Endung `.wiki2epub.json`. Inhaltlich sind sie mit Format 2.0 identisch. WikiNachEpub liest sie **ohne Warnung** und speichert sie beim nächsten Speichern mit der neuen Kennung und der aktuellen Formatversion. Ältere Programmversionen (wiki2epub) können Dateien im Format 2.0 nicht öffnen.
 
 ### 5.2 `generator`, `createdAt`, `modifiedAt`, `title` (optional)
 - `generator`: Objekt mit `name`, `version` und `url` des schreibenden Programms. Es ist rein informativ, Leser werten es nicht aus.
 - `createdAt` und `modifiedAt`: Zeitstempel nach ISO 8601 in UTC. `createdAt` bleibt beim erneuten Speichern erhalten.
 - `title`: Anzeigename der Zusammenstellung, informativ. Maßgeblich für das E-Book ist `metadata.fields.title`.
 
-### 5.3 `articles` (Pflicht, Reihenfolge = Kapitelreihenfolge)
+### 5.3 `articles` (Pflicht, Reihenfolge = Kapitelreihenfolge der Artikel; eigene Texte siehe 5.6b)
 
 | Feld | Typ | Bedeutung |
 |---|---|---|
@@ -113,6 +114,7 @@ Herkunft der Zusammenstellung, genutzt für automatische Titel und Beschreibung.
 |---|---|---|
 | `preset` | `generic`, `kindle`, `kobo`, `tolino`, `apple`, `desktop` | `generic` |
 | `scope` | `article` (nur Artikel), `sources` (mit Einzelnachweisen) | `article` |
+| `dropWeblinks` | ab 2.1: Boolean; nur bei `scope: sources` wirksam: reine Weblinks-Abschnitte („Weblinks“, „External links“ …) entfernen, Mischabschnitte wie „Literatur und Weblinks“ bleiben | `false` |
 | `keepUi` | Boolean: Bearbeitungs- und Navigationselemente behalten | `false` |
 | `linkMode` | `none`, `smart`, `online` | `none` |
 | `imageLevel` | Ganzzahl 0–5 | `3` |
@@ -137,6 +139,19 @@ Eigener Einleitungstext, der im E-Book als Seite vor dem ersten Kapitel erschein
 | `author` | Autor der Einleitung; erscheint in den Buch-Metadaten (Rolle „Autor der Einleitung“) und im Quellenanhang |
 
 Alle Felder sind Strings. Fehlt das Objekt, hat das Buch keine Einleitung. Ältere Leser (Format 1.0) ignorieren das Feld und schreiben es unverändert zurück.
+
+### 5.6b `texts` (optional, ab Format 2.1)
+
+Eigene, selbst geschriebene Kapitel, die frei zwischen den Artikeln stehen. Anders als die Einleitung (immer vor dem ersten Kapitel) hat jeder Text eine Position in der Kapitelfolge.
+
+| Feld | Typ | Bedeutung |
+|---|---|---|
+| `title` | String, optional | Kapitelüberschrift; leer = „Eigener Text“ bzw. „Custom text“ |
+| `text` | String, **Pflicht** | Text in derselben einfachen Auszeichnung wie `introduction.text` |
+| `author` | String, optional | Autor; erscheint unter der Überschrift, als Mitwirkender in den Buch-Metadaten und im Quellenanhang |
+| `position` | Ganzzahl ≥ 0, **Pflicht** | 0-basierte Position in der **Gesamtfolge** aus Artikeln und Texten |
+
+Beim Lesen werden die Texte nach `position` aufsteigend in die Artikelfolge eingefügt. Zu große Positionen bedeuten „am Ende“. Einträge ohne gültigen `text` oder ohne gültige `position` sowie Einträge ohne Titel und Text werden mit Warnung übersprungen. Ein Text mit leerem `text` erscheint nicht im E-Book. Ältere Leser (Format 2.0) ignorieren das Feld; die Artikel bleiben vollständig, die eigenen Texte gehen dort beim erneuten Speichern verloren.
 
 ### 5.7 `cover` (optional, `null` = kein Cover)
 
@@ -165,7 +180,7 @@ Namensraum für **Zusatzdaten anderer Programme oder künftiger Funktionen**, di
 ## 6. Verhalten von WikiNachEpub beim Öffnen
 1. Prüfen nach Abschnitt 3. Bei Fehlern erscheint eine verständliche Meldung, die Datei wird nicht übernommen.
 2. Ist das aktuelle Buch nicht leer, fragt WikiNachEpub nach. Das Öffnen ist **ein Schritt der Änderungshistorie** und lässt sich mit „Rückgängig“ zurücknehmen.
-3. Artikel, Optionen, Quellen und Metadaten werden übernommen, dann die Artikel von Wikipedia geladen.
+3. Artikel, eigene Texte, Optionen, Quellen und Metadaten werden übernommen, dann die Artikel von Wikipedia geladen.
 4. Das Cover wird nach dem Laden seines Artikels über die Dateinamen wiederhergestellt.
 5. Alle Warnungen erscheinen im Meldungsprotokoll.
 
@@ -175,7 +190,7 @@ Namensraum für **Zusatzdaten anderer Programme oder künftiger Funktionen**, di
 ```json
 {
   "format": "wikinachepub-project",
-  "formatVersion": "2.0",
+  "formatVersion": "2.1",
   "articles": [
     { "lang": "de", "title": "Ceres (Zwergplanet)" },
     { "lang": "de", "title": "Pluto" },
@@ -188,8 +203,8 @@ Namensraum für **Zusatzdaten anderer Programme oder künftiger Funktionen**, di
 ```json
 {
   "format": "wikinachepub-project",
-  "formatVersion": "2.0",
-  "generator": { "name": "WikiNachEpub", "version": "2.0.0", "url": "https://github.com/cgdd-code/WikiNachEpub" },
+  "formatVersion": "2.1",
+  "generator": { "name": "WikiNachEpub", "version": "2.2.0", "url": "https://github.com/cgdd-code/WikiNachEpub" },
   "createdAt": "2026-11-20T20:10:00Z",
   "modifiedAt": "2026-11-20T21:30:00Z",
   "title": "Zwergplaneten",
@@ -200,7 +215,7 @@ Namensraum für **Zusatzdaten anderer Programme oder künftiger Funktionen**, di
   ],
   "sources": [ { "type": "category", "lang": "de", "label": "Zwergplanet" } ],
   "options": {
-    "preset": "kobo", "scope": "article", "keepUi": false, "linkMode": "smart",
+    "preset": "kobo", "scope": "sources", "dropWeblinks": true, "keepUi": false, "linkMode": "smart",
     "imageLevel": 2, "attribution": "full", "coverTitle": true, "tables": "readable"
   },
   "metadata": {
@@ -216,6 +231,9 @@ Namensraum für **Zusatzdaten anderer Programme oder künftiger Funktionen**, di
     "text": "## Worum es geht\nDieses Buch stellt die **Zwergplaneten** vor.\n\n- Ceres\n- Pluto",
     "author": "Erika Muster"
   },
+  "texts": [
+    { "title": "Zwischenruf: Was ist ein Planet?", "text": "Seit 2006 gilt die Definition der **IAU** …", "author": "Erika Muster", "position": 1 }
+  ],
   "cover": {
     "article": { "lang": "en", "title": "Pluto" },
     "images": [ { "file": "Pluto in True Color - High-Res.jpg", "repo": "commons" } ],
@@ -235,3 +253,4 @@ Namensraum für **Zusatzdaten anderer Programme oder künftiger Funktionen**, di
 | 1.0 | 1.6.0 (wiki2epub) | erste Fassung |
 | 1.1 | 1.7.0 (wiki2epub) | neues optionales Feld `introduction`; neue Option `tables` |
 | 2.0 | 2.0.0 | Umbenennung des Programms in WikiNachEpub: Kennung `wikinachepub-project`, Endung `.wikinachepub.json`. Inhalt wie 1.1; Dateien mit `wiki2epub-project` (1.x) bleiben lesbar. |
+| 2.1 | 2.2.0 | neues optionales Feld `texts` (eigene Kapitel mit Position); neue Option `dropWeblinks` |

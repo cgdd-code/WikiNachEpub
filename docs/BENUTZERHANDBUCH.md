@@ -137,8 +137,16 @@ Die Liste **Gefundene Artikel** zeigt das Ergebnis von Kategorie- und Basisartik
 
 Unter **Buch-Inhalt** steht das spätere Inhaltsverzeichnis.
 
-- **Reihenfolge ändern:** per Drag & Drop am Griff ⋮⋮ oder mit den Pfeil-Buttons.
-- **Entfernen:** mit ✕. **A–Z** sortiert alphabetisch, **Leeren** entfernt alle Artikel.
+- **Reihenfolge ändern:** per Drag & Drop am Griff ⋮⋮, mit den Pfeil-Buttons oder über die **Positionsnummer**: Klicke auf die Nummer vor dem Eintrag, tippe die gewünschte Position ein (z. B. `12`) und drücke Enter. Der Eintrag springt direkt an diese Stelle; Escape bricht ab.
+- **Mehrere Einträge gemeinsam bearbeiten:** Mit dem Kästchen am Zeilenanfang wählst du Einträge aus, mit Umschalt-Klick einen ganzen Bereich, mit **Alle** über der Liste alles. Sobald etwas ausgewählt ist, erscheint über der Liste eine Leiste mit:
+  - **▲ / ▼:** die Auswahl als Block um einen Platz verschieben,
+  - **an Position … Verschieben:** die Auswahl als zusammenhängenden Block ab der angegebenen Position einfügen,
+  - **A–Z:** die Auswahl alphabetisch sortieren und als Block ab der Position ihres ersten Eintrags zusammenfassen (Beispiel: Ausgewählt sind die Plätze 3, 7 und 12 – danach stehen die drei sortiert auf den Plätzen 3 bis 5),
+  - **Entfernen** und **Auswahl aufheben**.
+  
+  Auch die Positionsnummer und Drag & Drop wirken auf die ganze Auswahl, wenn der bewegte Eintrag ausgewählt ist. Die Auswahl selbst wird nicht gespeichert.
+- **Entfernen:** mit ✕. **A–Z** in der Kopfzeile sortiert das ganze Buch alphabetisch, **Leeren** entfernt alle Einträge.
+- **Eigener Text:** fügt ein selbst geschriebenes Kapitel hinzu (Abschnitt 4.2).
 - **Status:** „wartet“ und „lädt …“ zeigen den Ladefortschritt. „Fehler“ zeigt beim Überfahren mit der Maus den Grund. **Erneut laden** versucht fehlgeschlagene Artikel noch einmal.
 - Neben jedem Artikel steht seine (geschätzte) Größe im E-Book.
 - **„breite Tabelle“:** Dieser Hinweis erscheint, wenn ein Kapitel Tabellen mit 5 oder mehr Spalten enthält, die auf E-Readern schwer lesbar sein können. Ein Klick öffnet die Kapitelvorschau. Abhilfe schafft die Option **Tabellen → Lesefreundlich** (Abschnitt 5.7).
@@ -177,6 +185,22 @@ Einfache Formatierung ist möglich:
 
 Andere Zeichen, auch HTML, werden unverändert als Text übernommen. Die Einleitung wird im Projekt gespeichert und kann rückgängig gemacht werden.
 
+### 4.2 Eigene Texte
+
+Zusätzlich zur Einleitung kannst du beliebig viele **eigene Kapitel** schreiben, etwa Zwischenbemerkungen, Überleitungen zwischen Themenblöcken oder ein Nachwort. Anders als die Einleitung lassen sie sich **frei positionieren**.
+
+- **Eigener Text** in der Kopfzeile des Buch-Inhalts legt einen neuen Text am Ende der Liste an und öffnet den Editor. Schließt du ihn, ohne etwas einzugeben, wird der leere Eintrag wieder verworfen.
+- Im Buch-Inhalt erscheint der Text als Zeile mit der Kennzeichnung **„Eigener Text“**, Überschrift, Wortzahl und Autor. **✎** öffnet den Editor, **👁** die Vorschau, ✕ entfernt den Text.
+- Die Position änderst du wie bei Artikeln: per Drag & Drop, mit den Pfeilen, über die Positionsnummer oder als Teil einer Auswahl. **A–Z** sortiert eigene Texte nach ihrer Überschrift mit ein.
+
+Der Editor hat dieselben Felder und dieselbe Formatierung wie die Einleitung (Abschnitt 4.1):
+
+- **Überschrift:** wird zum Kapiteltitel im Inhaltsverzeichnis; ohne Eingabe heißt das Kapitel „Eigener Text“.
+- **Text:** Ein Text mit leerem Textfeld erscheint nicht im E-Book. `##`-Zwischenüberschriften stehen im Inhaltsverzeichnis.
+- **Autor (optional):** steht im Kapitel unter der Überschrift und wird in den Buch-Metadaten als Mitwirkender geführt. Bei den Namensnennungs-Modi mit Quellen listet der Anhang „Quellen und Lizenzen“ alle eigenen Texte im Abschnitt „Eigene Texte“ mit dem Hinweis, dass sie nicht Teil der Wikipedia-Inhalte sind.
+
+Eigene Texte werden im Projekt gespeichert (Kapitel 12) und lassen sich wie alle Änderungen rückgängig machen.
+
 ## 5. Zielgerät und Inhalt
 
 ### 5.1 Ziel-Reader (Preset)
@@ -200,6 +224,7 @@ Links im Text, Bearbeitungshinweise und Namensnennung findest du unter **Weitere
 
 - **Nur Artikel** (Standard): Entfernt Einzelnachweise, Anmerkungen, Literatur, Weblinks, „Siehe auch“ und alle Fußnotenzeichen.
 - **Artikel und Quellen**: Behält Einzelnachweise und Literatur. Die Fußnoten sind im E-Book anklickbar, auch der Rücksprung funktioniert.
+  - **Weblinks-Abschnitt entfernen:** Nur bei „Artikel und Quellen“ wählbar. Entfernt ausschließlich den Abschnitt „Weblinks“ (bzw. „External links“, „Liens externes“ usw.). Einzelnachweise, Anmerkungen und Literatur bleiben erhalten, ebenso gemischte Abschnitte wie „Literatur und Weblinks“, damit keine Literaturangaben verloren gehen.
 
 ### 5.3 Bearbeitungs- und Navigationshinweise
 
@@ -360,6 +385,7 @@ WikiNachEpub stellt höchstens zwei Anfragen gleichzeitig, mit kurzen Pausen daz
 
 Eine **Projektdatei** (`….wikinachepub.json`) enthält deine Zusammenstellung:
 - die Artikel in ihrer Reihenfolge
+- die Einleitung und deine eigenen Texte samt Position
 - die Einstellungen (Preset, Umfang, Links, Bildqualität, Namensnennung)
 - das Cover samt Gestaltung
 - die Metadaten

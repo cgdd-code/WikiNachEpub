@@ -120,7 +120,7 @@
     s1.setCover({ articleKey: k2, ref: pool[1], pool, refs: [pool[1], pool[0]], design: { layout: 'grid', font: 'lobster', titlePos: 'top', subtitle: 'X' } });
     const text = PF.stringify(PF.fromStore(s1));
     const obj = JSON.parse(text);
-    eq([obj.format, obj.formatVersion, obj.articles.length, obj.articles[1].revid, obj.metadata.fields.languages], ['wikinachepub-project', '2.0', 2, 4711, ['de', 'en']], 'format: Grundstruktur');
+    eq([obj.format, obj.formatVersion, obj.articles.length, obj.articles[1].revid, obj.metadata.fields.languages], ['wikinachepub-project', '2.1', 2, 4711, ['de', 'en']], 'format: Grundstruktur');
     ok(!('introduction' in obj), 'format: ohne Einleitung kein Feld introduction');
     eq(obj.cover.images.map((i) => i.file), ['B.png', 'A.jpg'], 'format: Cover-Bilder als Dateinamen');
     const r1 = PF.parse(text);
@@ -140,7 +140,7 @@
     s3.cover = s1.cover;
     const back = JSON.parse(PF.stringify(PF.fromStore(s3)));
     eq([back.formatVersion, back['x-future'], back.options.futureOption, back.articles[0].note, back.extensions['org.example.tool'].rating, back.cover.design.effect],
-      ['2.0', { a: 1 }, 'yes', 'merken', 5, 'sepia'], 'format: unbekannte Felder bleiben erhalten');
+      ['2.1', { a: 1 }, 'yes', 'merken', 5, 'sepia'], 'format: unbekannte Felder bleiben erhalten');
     // Einleitung und Tabellenoption (Format 1.1)
     s1.setIntro('text', 'Hallo **Welt**'); s1.setIntro('author', 'A. Autorin'); s1.setOption('tables', 'readable');
     const o5 = JSON.parse(PF.stringify(PF.fromStore(s1)));
@@ -158,7 +158,7 @@
     const sl = new W2E.Store(); sl.applyProject(legacy.project);
     const relSaved = JSON.parse(PF.stringify(PF.fromStore(sl)));
     eq([legacy.warnings, sl.book, sl.options.tables, sl.intro.text, relSaved.format, relSaved.formatVersion],
-      [[], ['de:Pluto'], 'readable', 'Alt', 'wikinachepub-project', '2.0'], 'format: frühere Kennung wiki2epub-project lesbar, neu gespeichert als 2.0');
+      [[], ['de:Pluto'], 'readable', 'Alt', 'wikinachepub-project', '2.1'], 'format: frühere Kennung wiki2epub-project lesbar, neu gespeichert als 2.1');
     eq([PF.FILE_SUFFIX, W2E.APP.name, W2E.Colophon.ICON_HREF], ['.wikinachepub.json', 'WikiNachEpub', 'images/wikinachepub-icon.png'], 'name: Endung, App-Name, Icon-Pfad');
     // Fehler und Fallbacks
     const code = (txt) => { try { PF.parse(txt); return 'ok'; } catch (e) { return e instanceof PE ? e.code : 'other'; } };
@@ -195,6 +195,97 @@
     eq(hist.peekUndo(), W2E.t('hist.intro'), 'history: Einleitung beschrieben');
     hist.undo();
     eq(s4.intro.text, '', 'history: Einleitung rückgängig');
+
+    // --- Buch-Reihenfolge: Positionseingabe und Gruppen (2.2)
+    {
+      const sb = new W2E.Store();
+      const K = Array.from({ length: 12 }, (_, i) => sb.ensureArticle('de', 'Titel ' + String.fromCharCode(76 - i)).key); // L, K, J, … A
+      sb.addToBook(K);
+      const pos = (k) => sb.book.indexOf(k);
+      sb.moveKeysTo([K[0]], 4);
+      eq(pos(K[0]), 4, 'reihenfolge: einzelner Eintrag an Position 5');
+      sb.moveKeysTo([K[0]], 99);
+      eq(pos(K[0]), 11, 'reihenfolge: Zielposition wird begrenzt');
+      sb.book = [...K];
+      eq(sb.moveKeysTo([K[7], K[2]], 0), true, 'reihenfolge: Block verschoben');
+      eq(sb.book.slice(0, 3), [K[2], K[7], K[0]], 'reihenfolge: Block behält relative Reihenfolge');
+      sb.book = [...K];
+      eq(sb.moveKeysTo([K[0]], 0), false, 'reihenfolge: keine Änderung → false');
+      // Gruppe sortieren: Plätze 3, 7, 12 → alphabetisch als Block ab Platz 3
+      sb.book = [...K];
+      const sel = [K[2], K[6], K[11]]; // „Titel J“, „Titel F“, „Titel A“
+      sb.sortKeysAsBlock(sel);
+      eq(sb.book.slice(2, 5), [K[11], K[6], K[2]], 'gruppe: A–Z als Block ab erster Position');
+      eq(sb.book.length, 12, 'gruppe: nichts verloren');
+      eq([sb.book[0], sb.book[1], sb.book[5]], [K[0], K[1], K[3]], 'gruppe: übrige Reihenfolge bleibt');
+      sb.book = [...K];
+      sb.moveKeysBy([K[3], K[4]], -2);
+      eq(sb.book.slice(0, 4), [K[0], K[3], K[4], K[1]], 'gruppe: um Plätze verschieben');
+      sb.moveKeysBy([K[3], K[4]], -5);
+      eq(sb.book.slice(0, 2), [K[3], K[4]], 'gruppe: nach oben begrenzt');
+      sb.removeKeysFromBook([K[3], K[4]]);
+      eq(sb.book.length, 10, 'gruppe: mehrere entfernen');
+      const hb = new H(sb);
+      sb.sortKeysAsBlock([K[0], K[1]]); hb.commit();
+      eq(hb.peekUndo(), W2E.t('hist.order'), 'gruppe: Reihenfolge-Änderung in der Historie');
+    }
+
+    // --- Eigene Texte (2.2)
+    {
+      const st = new W2E.Store();
+      const a = st.ensureArticle('de', 'Alpha').key;
+      const b = st.ensureArticle('de', 'Beta').key;
+      st.addToBook([a, b]);
+      const ht = new H(st);
+      const tk = st.addText({ title: 'Zwischenspiel', text: 'Hallo *Welt*', author: 'Erika' }, 1);
+      ht.commit();
+      eq([st.book, W2E.Store.isTextKey(tk), st.bookArticles().length, st.bookEntries().map((e) => e.kind)],
+        [[a, tk, b], true, 2, ['article', 'text', 'article']], 'texte: an Position eingefügt');
+      eq(st.primaryLang(), 'de', 'texte: Sprache aus Artikeln');
+      st.moveKeysTo([tk], 2); ht.commit();
+      eq(st.book, [a, b, tk], 'texte: frei verschiebbar');
+      st.updateText(tk, 'text', 'Neu'); ht.commit();
+      eq(ht.peekUndo(), W2E.t('hist.text'), 'texte: Änderung beschrieben');
+      ht.undo();
+      eq(st.texts.get(tk).text, 'Hallo *Welt*', 'texte: Rückgängig');
+      st.sortBook();
+      eq(st.book, [a, b, tk], 'texte: A–Z sortiert Texte nach Titel mit');
+      // Projektformat
+      const leer = st.addText({ text: '' });
+      const pj = JSON.parse(PF.stringify(PF.fromStore(st)));
+      eq([pj.formatVersion, pj.articles.length, pj.texts.map((x) => [x.title, x.position, x.author])],
+        ['2.1', 2, [['Zwischenspiel', 2, 'Erika'], ['', 3, undefined]]], 'texte: im Projekt mit Position');
+      pj.texts[0].mood = 'heiter';
+      const rp = PF.parse(JSON.stringify(pj));
+      eq(rp.warnings.length, 1, 'texte: leerer Text → Warnung');
+      const st2 = new W2E.Store(); st2.applyProject(rp.project);
+      eq([st2.book.length, W2E.Store.isTextKey(st2.book[2]), st2.texts.get(st2.book[2]).text], [3, true, 'Hallo *Welt*'], 'texte: geladen an Position');
+      eq(JSON.parse(PF.stringify(PF.fromStore(st2))).texts[0].mood, 'heiter', 'texte: unbekannte Felder bleiben erhalten');
+      const rq = PF.parse('{"format":"wikinachepub-project","formatVersion":"2.1","articles":[{"lang":"de","title":"A"},{"lang":"de","title":"B"}],"texts":[{"title":"Ende","text":"x","position":50},{"text":"y","position":0},{"text":"z","position":-1},"kaputt"]}');
+      const sq = new W2E.Store(); sq.applyProject(rq.project);
+      eq([sq.book.map((k) => (W2E.Store.isTextKey(k) ? sq.texts.get(k).text : k)), rq.warnings.length], [['y', 'de:A', 'de:B', 'x'], 2], 'texte: Positionen begrenzt, ungültige übersprungen');
+      eq(W2E.Planner.chapterEntries(st).map((e) => e.key), [a, b, tk], 'texte: leere Texte sind keine Kapitel');
+      const hm = W2E.Planner.bookHrefMap(st2);
+      eq([hm.get(a), hm.get(b)], ['chapter_001.xhtml', 'chapter_002.xhtml'], 'texte: Kapitelnamen über Gesamtreihenfolge');
+      st.removeFromBook(tk);
+      eq([st.texts.has(tk), st.book.includes(tk)], [false, false], 'texte: entfernen löscht den Text');
+      st.clearBook();
+      eq(st.texts.size, 0, 'texte: Leeren entfernt auch Texte');
+    }
+
+    // --- Option „Weblinks-Abschnitt entfernen“ (2.2)
+    {
+      const sw = new W2E.Store();
+      sw.ensureArticle('de', 'A'); sw.addToBook(['de:A']);
+      sw.setOption('scope', 'sources'); sw.setOption('dropWeblinks', true);
+      const rw = PF.parse(PF.stringify(PF.fromStore(sw)));
+      eq([rw.warnings, rw.project.options.dropWeblinks], [[], true], 'weblinks: Option im Projekt');
+      const rx = PF.parse('{"format":"wikinachepub-project","formatVersion":"2.1","articles":[{"lang":"de","title":"A"}],"options":{"dropWeblinks":"ja"}}');
+      eq([rx.project.options.dropWeblinks, rx.warnings.length], [false, 1], 'weblinks: ungültiger Wert → Standard');
+      const cs = new W2E.ContentSanitizer();
+      eq([cs.isWeblinkSection('Weblinks'), cs.isWeblinkSection('External links:'), cs.isWeblinkSection('Literatur und Weblinks'), cs.isWeblinkSection('Einzelnachweise')],
+        [true, true, false, false], 'weblinks: nur reine Weblinks-Abschnitte');
+    }
   }
 
   // --- WikiUrl
@@ -256,6 +347,11 @@
   eq(READER_PRESETS.generic.tables, 'compact', 'planner: Preset bleibt unverändert');
 
   const introPage = W2E.IntroText.page({ lang: 'de', title: T.introduction, text: '## Worum es geht\nEin *kurzer* Text.' });
+  const ownPage = W2E.IntroText.page({ lang: 'de', title: 'Zwischenspiel', text: '## Rast\nEigener Text.', author: 'Max & Moritz', bodyClass: 'custom-text' });
+  ok(ownPage.xhtml.includes('<p class="text-author">Max &amp; Moritz</p>') && ownPage.xhtml.includes('class="custom-text"'), 'eigener Text: Seite mit Autor');
+  chapters.push({ id: 'chap003', href: 'chapter_003.xhtml', title: 'Zwischenspiel', lang: 'de', hasMathML: false, headings: ownPage.headings, xhtml: ownPage.xhtml });
+  const attrTexts = Attribution.build({ lang: 'de', mode: 'end', texts: T, generatedAt: new Date(2026, 10, 20), articles: [], images: [], iconHref: '', customTexts: [{ title: 'Zwischenspiel', author: 'Max & Moritz' }] });
+  ok(attrTexts.includes('id="sources-texts"') && attrTexts.includes('Zwischenspiel</span> – Max &amp; Moritz'), 'anhang: eigene Texte');
   const attrNoAuthor = Attribution.build({ lang: 'en', mode: 'end', texts: BOOK_TEXTS.en, generatedAt: new Date(2026, 10, 20), articles: [], images: [], iconHref: '', intro: { author: '' } });
   ok(attrNoAuthor.includes(BOOK_TEXTS.en.introAnon) && attrNoAuthor.includes('id="sources-intro"'), 'anhang: Einleitung ohne Autor');
   ok(!Attribution.build({ lang: 'en', mode: 'end', texts: BOOK_TEXTS.en, generatedAt: new Date(2026, 10, 20), articles: [], images: [], iconHref: '' }).includes('sources-intro'), 'anhang: ohne Einleitung kein Abschnitt');
@@ -272,7 +368,7 @@
   ok(colo.includes('Made with WikiNachEpub') && !colo.includes('<img') && colo.includes(W2E.APP.repoUrl), 'colophon-Seite ohne Icon');
   const book = {
     lang: 'de', rtl: false, texts: T,
-    meta: { identifier: 'urn:uuid:' + Util.uuid(), title: 'Test & „Buch“', creator: T.creator, languages: ['de', 'en'], publisher: 'Wikipedia', description: 'Beschreibung <mit> Sonderzeichen', date: '2026-11-20', rights: T.rightsOpen + ' ' + T.rightsIntro('Erika Muster & Co'), introAuthor: 'Erika Muster & Co', modified: '2026-11-20T12:00:00Z' },
+    meta: { identifier: 'urn:uuid:' + Util.uuid(), title: 'Test & „Buch“', creator: T.creator, languages: ['de', 'en'], publisher: 'Wikipedia', description: 'Beschreibung <mit> Sonderzeichen', date: '2026-11-20', rights: T.rightsOpen + ' ' + T.rightsIntro('Erika Muster & Co'), introAuthor: 'Erika Muster & Co', textAuthors: ['Max & Moritz'], modified: '2026-11-20T12:00:00Z' },
     css: EpubCss.build(READER_PRESETS.generic),
     cover: { image: { id: 'cover-image', href: 'images/cover.png', mime: 'image/png', data: png1x1 } },
     intro: { id: 'introduction', href: 'introduction.xhtml', title: T.introduction, xhtml: introPage.xhtml, headings: introPage.headings },
@@ -298,6 +394,8 @@
   const asText = (name) => { const d = files.find((f) => f.name === name).data; let x = ''; for (let i = 0; i < d.length; i++) x += String.fromCharCode(d[i]); return x; };
   const nav = asText('OEBPS/nav.xhtml');
   ok(nav.indexOf('href="introduction.xhtml"') > 0 && nav.indexOf('href="introduction.xhtml"') < nav.indexOf('href="chapter_001.xhtml"') && nav.includes('introduction.xhtml#intro-sec-1') && nav.includes('epub:type="preface"'), 'nav: Einleitung zuerst, mit Unterpunkt und Landmark');
+  ok(/<itemref idref="chap002"\/>\s*<itemref idref="chap003"\/>/.test(opfFull) && opfFull.includes('<dc:contributor>Max &amp; Moritz</dc:contributor>'), 'opf: eigener Text als Kapitel + contributor');
+  ok(nav.indexOf('href="chapter_003.xhtml"') > nav.indexOf('href="chapter_002.xhtml"') && nav.includes('chapter_003.xhtml#intro-sec-1'), 'nav: eigener Text mit Unterpunkt');
   const ncx = asText('OEBPS/toc.ncx');
   ok(ncx.includes('<content src="introduction.xhtml"/>') && (ncx.match(/<docAuthor>/g) || []).length === 2, 'ncx: Einleitung + zwei docAuthor');
 

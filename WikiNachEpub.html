@@ -130,6 +130,8 @@ a { color: var(--accent); }
 label { display: flex; flex-direction: column; gap: 4px; font-weight: 550; font-size: 13px; }
 label.check, label.radio { flex-direction: row; align-items: flex-start; gap: 8px; font-weight: 400; cursor: pointer; }
 label.check input, label.radio input { margin-top: 3px; }
+label.check.sub-option { margin-left: 26px; }
+label.check.disabled { opacity: .55; cursor: default; }
 label .hint, .hint { font-weight: 400; color: var(--muted); font-size: 12px; }
 input[type=text], input[type=search], input[type=url], input:not([type]), textarea, select {
   font: inherit; color: var(--text);
@@ -359,6 +361,21 @@ dialog.intro-dialog[open] { display: flex; flex-direction: column; }
 .intro-body textarea.intro-text { min-height: 14em; }
 .intro-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--border); }
 .book-list li.intro-item { background: var(--accent-soft); }
+.book-list li.selected { background: var(--accent-soft); }
+.book-list li.text-item .text-mark { color: var(--accent); display: flex; }
+.book-list li.text-item .intro-info { color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.book-list input.sel { margin: 0; flex: none; }
+.book-list input.pos { width: 3.4em; min-width: 0; padding: 1px 3px; font-size: 12px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; border: 1px solid transparent; background: transparent; border-radius: 4px; -moz-appearance: textfield; appearance: textfield; }
+.book-list input.pos::-webkit-inner-spin-button, .book-list input.pos::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.book-list input.pos:hover, .book-list input.pos:focus { border-color: var(--border); background: var(--surface); color: inherit; }
+.book-selbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 6px; font-size: 12.5px; }
+.book-selbar label.sel-all { gap: 6px; align-items: center; }
+.book-selbar label.sel-all input { margin: 0; }
+.book-selbar .sel-count { color: var(--muted); }
+.book-selbar .sel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.book-selbar .sel-actions[hidden] { display: none; }
+.book-selbar .sel-move { display: inline-flex; align-items: center; gap: 4px; }
+.book-selbar .sel-move input { width: 4.2em; padding: 2px 4px; }
 .book-list li.intro-item .intro-mark { color: var(--accent); display: flex; min-width: 46px; justify-content: center; }
 .book-list li.intro-item .intro-info { color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .book-list li.intro-item.intro-empty { background: var(--surface); }
@@ -560,6 +577,7 @@ dialog.help-dialog[open] { display: flex; flex-direction: column; }
         <div class="toolbar">
           <button type="button" class="btn small" id="btnProjectOpen" data-i18n-title="proj.openTitle" title="Projekt öffnen (.wikinachepub.json)"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg> <span data-i18n="proj.open">Öffnen</span></button>
           <button type="button" class="btn small" id="btnProjectSave" data-i18n-title="proj.saveTitle" title="Projekt speichern"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg> <span data-i18n="proj.save">Speichern</span></button>
+          <button type="button" class="btn small" id="btnAddText" data-i18n-title="text.addTitle" title="Eigenen Text als Kapitel hinzufügen"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> <span data-i18n="text.add">Eigener Text</span></button>
           <button type="button" class="btn small" id="btnBookSort" data-i18n-title="book.sortTitle" title="Alphabetisch sortieren"><svg class="icon" aria-hidden="true"><use href="#i-sort"/></svg> A–Z</button>
           <button type="button" class="btn small" id="btnBookRetry" data-i18n-title="book.retryTitle" title="Fehlgeschlagene Artikel erneut laden"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg> <span data-i18n="book.retry">Erneut laden</span></button>
           <button type="button" class="btn small" id="btnBookClear" data-i18n-title="book.clearTitle" title="Alle Artikel entfernen"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg> <span data-i18n="book.clear">Leeren</span></button>
@@ -574,8 +592,20 @@ dialog.help-dialog[open] { display: flex; flex-direction: column; }
           <button type="button" class="btn small" id="btnRestoreDiscard" data-i18n="proj.restore.discard">Verwerfen</button>
         </span>
       </div>
+      <div class="book-selbar" id="bookSelBar" hidden>
+        <label class="check sel-all"><input type="checkbox" id="bookSelAll"> <span data-i18n="book.selAll">Alle</span></label>
+        <span class="sel-count" id="bookSelCount"></span>
+        <span class="sel-actions" id="bookSelActions" hidden>
+          <button type="button" class="btn ghost small icon-only" id="btnSelUp" data-i18n-aria="book.selUp" data-i18n-title="book.selUp" aria-label="Auswahl nach oben" title="Auswahl nach oben"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button>
+          <button type="button" class="btn ghost small icon-only" id="btnSelDown" data-i18n-aria="book.selDown" data-i18n-title="book.selDown" aria-label="Auswahl nach unten" title="Auswahl nach unten"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
+          <span class="sel-move"><span data-i18n="book.selMoveTo">an Position</span> <input type="number" id="bookSelPos" min="1" step="1" data-i18n-aria="book.posLabel" aria-label="Position"> <button type="button" class="btn small" id="btnSelMove" data-i18n="book.selMove">Verschieben</button></span>
+          <button type="button" class="btn small" id="btnSelSort" data-i18n-title="book.selSortTitle" title="Auswahl alphabetisch sortieren und als Block zusammenfassen"><svg class="icon" aria-hidden="true"><use href="#i-sort"/></svg> A–Z</button>
+          <button type="button" class="btn small" id="btnSelRemove" data-i18n-title="book.selRemoveTitle" title="Ausgewählte Einträge entfernen"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg> <span data-i18n="book.remove">Entfernen</span></button>
+          <button type="button" class="btn ghost small" id="btnSelClear" data-i18n="book.selClear">Auswahl aufheben</button>
+        </span>
+      </div>
       <ol class="book-list" id="bookList"><li class="empty">Noch keine Artikel im Buch.</li></ol>
-      <span class="hint" data-i18n="book.hint">Reihenfolge per Drag &amp; Drop oder mit den Pfeil-Buttons ändern.</span>
+      <span class="hint" data-i18n="book.hint">Reihenfolge per Drag &amp; Drop, mit den Pfeil-Buttons oder durch Eingabe der Positionsnummer ändern. Mit den Kästchen mehrere Einträge auswählen (Umschalt-Klick für einen Bereich) und gemeinsam verschieben oder sortieren.</span>
     </div>
 
     <div class="card">
@@ -590,6 +620,7 @@ dialog.help-dialog[open] { display: flex; flex-direction: column; }
           <legend data-i18n="scope.legend">Inhaltsumfang</legend>
           <label class="radio"><input type="radio" name="scope" value="article" checked> <span><span data-i18n="scope.article">Nur Artikel</span><br><span class="hint" data-i18n="scope.articleHint">ohne Einzelnachweise, Literatur, Weblinks, Siehe auch, Fußnoten</span></span></label>
           <label class="radio"><input type="radio" name="scope" value="sources"> <span><span data-i18n="scope.sources">Artikel und Quellen</span><br><span class="hint" data-i18n="scope.sourcesHint">mit Einzelnachweisen und funktionierenden Fußnoten-Sprungmarken</span></span></label>
+          <label class="check sub-option"><input type="checkbox" id="dropWeblinks"> <span><span data-i18n="scope.dropWeblinks">Weblinks-Abschnitt entfernen</span><br><span class="hint" data-i18n="scope.dropWeblinksHint">nur der Abschnitt „Weblinks“ entfällt; Einzelnachweise und Literatur bleiben</span></span></label>
         </fieldset>
       </div>
 
@@ -782,16 +813,16 @@ dialog.help-dialog[open] { display: flex; flex-direction: column; }
 <dialog id="introDialog" class="intro-dialog" aria-labelledby="introDialogTitle">
   <div class="help-head">
     <h2 id="introDialogTitle" data-i18n="intro.dialogTitle">Einleitung bearbeiten</h2>
-    <button type="button" class="help-btn" data-help="sec-4-1" data-i18n-aria="help.context" aria-label="Hilfe zu diesem Bereich">?</button>
+    <button type="button" class="help-btn" id="introDialogHelp" data-help="sec-4-1" data-i18n-aria="help.context" aria-label="Hilfe zu diesem Bereich">?</button>
     <button type="button" class="btn small icon-only" id="btnIntroClose" data-i18n-aria="common.close" aria-label="Schließen"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
   </div>
   <div class="intro-body">
-    <p class="hint flush" data-i18n="intro.hint">Eigener Text, der als Seite „Einleitung“ vor dem ersten Kapitel erscheint. Leer lassen, wenn das Buch keine Einleitung haben soll.</p>
+    <p class="hint flush" id="introDialogHint" data-i18n="intro.hint">Eigener Text, der als Seite „Einleitung“ vor dem ersten Kapitel erscheint. Leer lassen, wenn das Buch keine Einleitung haben soll.</p>
     <label><span data-i18n="intro.heading">Überschrift</span> <input type="text" id="introTitle" data-intro="title" maxlength="200"></label>
     <label class="intro-text-label"><span data-i18n="intro.text">Text</span> <textarea id="introText" class="intro-text" data-intro="text" rows="14"></textarea></label>
     <span class="hint" data-i18n="intro.formatHint">Leerzeile = neuer Absatz · ## Zwischenüberschrift · - Aufzählung · 1. Nummerierung · **fett** · *kursiv*</span>
-    <label><span data-i18n="intro.author">Autor der Einleitung (optional)</span> <input type="text" id="introAuthor" data-intro="author" maxlength="200" autocomplete="name"></label>
-    <span class="hint" data-i18n="intro.authorHint">Wird als Autor der Einleitung in den Buch-Metadaten und – sofern Quellen angegeben werden – im Anhang „Quellen und Lizenzen“ genannt.</span>
+    <label><span id="introAuthorLabel" data-i18n="intro.author">Autor der Einleitung (optional)</span> <input type="text" id="introAuthor" data-intro="author" maxlength="200" autocomplete="name"></label>
+    <span class="hint" id="introAuthorHint" data-i18n="intro.authorHint">Wird als Autor der Einleitung in den Buch-Metadaten und – sofern Quellen angegeben werden – im Anhang „Quellen und Lizenzen“ genannt.</span>
   </div>
   <div class="intro-foot">
     <button type="button" class="btn" id="btnIntroPreview"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg> <span data-i18n="preview.btn">Vorschau</span></button>
@@ -1350,7 +1381,9 @@ Apache License
 <ul><li>Trage die gewünschte Anzahl ein (Vorgabe 100) und klicke den Button. WikiNachEpub wählt dann so viele Artikel zufällig aus.</li><li>Sie wirkt auf die gefilterte Liste. Begriffsklärungsseiten und Artikel, die schon im Buch sind, bleiben außen vor.</li><li>Ein weiterer Klick würfelt eine neue Auswahl.</li><li>Mit dem Filter kannst du die Zufallsauswahl vorher auf ein Thema eingrenzen.</li></ul>
 <h2 id="help-sec-4">4. Das Buch kuratieren</h2>
 <p>Unter <strong>Buch-Inhalt</strong> steht das spätere Inhaltsverzeichnis.</p>
-<ul><li><strong>Reihenfolge ändern:</strong> per Drag &amp; Drop am Griff ⋮⋮ oder mit den Pfeil-Buttons.</li><li><strong>Entfernen:</strong> mit ✕. <strong>A–Z</strong> sortiert alphabetisch, <strong>Leeren</strong> entfernt alle Artikel.</li><li><strong>Status:</strong> „wartet“ und „lädt …“ zeigen den Ladefortschritt. „Fehler“ zeigt beim Überfahren mit der Maus den Grund. <strong>Erneut laden</strong> versucht fehlgeschlagene Artikel noch einmal.</li><li>Neben jedem Artikel steht seine (geschätzte) Größe im E-Book.</li><li><strong>„breite Tabelle“:</strong> Dieser Hinweis erscheint, wenn ein Kapitel Tabellen mit 5 oder mehr Spalten enthält, die auf E-Readern schwer lesbar sein können. Ein Klick öffnet die Kapitelvorschau. Abhilfe schafft die Option <strong>Tabellen → Lesefreundlich</strong> (Abschnitt 5.7).</li></ul>
+<ul><li><strong>Reihenfolge ändern:</strong> per Drag &amp; Drop am Griff ⋮⋮, mit den Pfeil-Buttons oder über die <strong>Positionsnummer</strong>: Klicke auf die Nummer vor dem Eintrag, tippe die gewünschte Position ein (z. B. <code>12</code>) und drücke Enter. Der Eintrag springt direkt an diese Stelle; Escape bricht ab.</li><li><strong>Mehrere Einträge gemeinsam bearbeiten:</strong> Mit dem Kästchen am Zeilenanfang wählst du Einträge aus, mit Umschalt-Klick einen ganzen Bereich, mit <strong>Alle</strong> über der Liste alles. Sobald etwas ausgewählt ist, erscheint über der Liste eine Leiste mit:<ul><li><strong>▲ / ▼:</strong> die Auswahl als Block um einen Platz verschieben,</li><li><strong>an Position … Verschieben:</strong> die Auswahl als zusammenhängenden Block ab der angegebenen Position einfügen,</li><li><strong>A–Z:</strong> die Auswahl alphabetisch sortieren und als Block ab der Position ihres ersten Eintrags zusammenfassen (Beispiel: Ausgewählt sind die Plätze 3, 7 und 12 – danach stehen die drei sortiert auf den Plätzen 3 bis 5),</li><li><strong>Entfernen</strong> und <strong>Auswahl aufheben</strong>.</li></ul></li></ul>
+<p>Auch die Positionsnummer und Drag &amp; Drop wirken auf die ganze Auswahl, wenn der bewegte Eintrag ausgewählt ist. Die Auswahl selbst wird nicht gespeichert.</p>
+<ul><li><strong>Entfernen:</strong> mit ✕. <strong>A–Z</strong> in der Kopfzeile sortiert das ganze Buch alphabetisch, <strong>Leeren</strong> entfernt alle Einträge.</li><li><strong>Eigener Text:</strong> fügt ein selbst geschriebenes Kapitel hinzu (Abschnitt 4.2).</li><li><strong>Status:</strong> „wartet“ und „lädt …“ zeigen den Ladefortschritt. „Fehler“ zeigt beim Überfahren mit der Maus den Grund. <strong>Erneut laden</strong> versucht fehlgeschlagene Artikel noch einmal.</li><li>Neben jedem Artikel steht seine (geschätzte) Größe im E-Book.</li><li><strong>„breite Tabelle“:</strong> Dieser Hinweis erscheint, wenn ein Kapitel Tabellen mit 5 oder mehr Spalten enthält, die auf E-Readern schwer lesbar sein können. Ein Klick öffnet die Kapitelvorschau. Abhilfe schafft die Option <strong>Tabellen → Lesefreundlich</strong> (Abschnitt 5.7).</li></ul>
 <p>Artikel werden im Hintergrund geladen, sobald sie im Buch sind.</p>
 <p><strong>Kapitelvorschau:</strong> Das Auge 👁 neben einem Artikel öffnet eine Vorschau des Kapitels, so wie es mit den aktuellen Einstellungen und dem CSS des gewählten Presets ins E-Book kommt. Mit den Pfeilen (oder ← →) blätterst du durch alle Kapitel. Bilder stammen in der Vorschau direkt von Wikipedia, und Formeln werden als MathML angezeigt; im E-Book sind sie je nach Preset skaliert bzw. Bilder.</p>
 <p><strong>Projekt speichern und öffnen:</strong> Mit <strong>Speichern</strong> und <strong>Öffnen</strong> sicherst du die Zusammenstellung als Projektdatei bzw. lädst sie wieder (siehe Kapitel 12).</p>
@@ -1362,6 +1395,12 @@ Apache License
 <p>Einfache Formatierung ist möglich:</p>
 <table><thead><tr><th>Eingabe</th><th>Ergebnis</th></tr></thead><tbody><tr><td>Leerzeile</td><td>neuer Absatz</td></tr><tr><td>einfacher Zeilenumbruch</td><td>Zeilenumbruch im Absatz</td></tr><tr><td><code>## Titel</code></td><td>Zwischenüberschrift (erscheint im Inhaltsverzeichnis)</td></tr><tr><td><code>### Titel</code></td><td>kleinere Zwischenüberschrift</td></tr><tr><td><code>- Punkt</code> oder <code>* Punkt</code></td><td>Aufzählung</td></tr><tr><td><code>1. Punkt</code></td><td>nummerierte Liste</td></tr><tr><td><code>**fett**</code>, <code>*kursiv*</code></td><td><strong>fett</strong>, <em>kursiv</em></td></tr></tbody></table>
 <p>Andere Zeichen, auch HTML, werden unverändert als Text übernommen. Die Einleitung wird im Projekt gespeichert und kann rückgängig gemacht werden.</p>
+<h3 id="help-sec-4-2">4.2 Eigene Texte</h3>
+<p>Zusätzlich zur Einleitung kannst du beliebig viele <strong>eigene Kapitel</strong> schreiben, etwa Zwischenbemerkungen, Überleitungen zwischen Themenblöcken oder ein Nachwort. Anders als die Einleitung lassen sie sich <strong>frei positionieren</strong>.</p>
+<ul><li><strong>Eigener Text</strong> in der Kopfzeile des Buch-Inhalts legt einen neuen Text am Ende der Liste an und öffnet den Editor. Schließt du ihn, ohne etwas einzugeben, wird der leere Eintrag wieder verworfen.</li><li>Im Buch-Inhalt erscheint der Text als Zeile mit der Kennzeichnung <strong>„Eigener Text“</strong>, Überschrift, Wortzahl und Autor. <strong>✎</strong> öffnet den Editor, <strong>👁</strong> die Vorschau, ✕ entfernt den Text.</li><li>Die Position änderst du wie bei Artikeln: per Drag &amp; Drop, mit den Pfeilen, über die Positionsnummer oder als Teil einer Auswahl. <strong>A–Z</strong> sortiert eigene Texte nach ihrer Überschrift mit ein.</li></ul>
+<p>Der Editor hat dieselben Felder und dieselbe Formatierung wie die Einleitung (Abschnitt 4.1):</p>
+<ul><li><strong>Überschrift:</strong> wird zum Kapiteltitel im Inhaltsverzeichnis; ohne Eingabe heißt das Kapitel „Eigener Text“.</li><li><strong>Text:</strong> Ein Text mit leerem Textfeld erscheint nicht im E-Book. <code>##</code>-Zwischenüberschriften stehen im Inhaltsverzeichnis.</li><li><strong>Autor (optional):</strong> steht im Kapitel unter der Überschrift und wird in den Buch-Metadaten als Mitwirkender geführt. Bei den Namensnennungs-Modi mit Quellen listet der Anhang „Quellen und Lizenzen“ alle eigenen Texte im Abschnitt „Eigene Texte“ mit dem Hinweis, dass sie nicht Teil der Wikipedia-Inhalte sind.</li></ul>
+<p>Eigene Texte werden im Projekt gespeichert (Kapitel 12) und lassen sich wie alle Änderungen rückgängig machen.</p>
 <h2 id="help-sec-5">5. Zielgerät und Inhalt</h2>
 <h3 id="help-sec-5-1">5.1 Ziel-Reader (Preset)</h3>
 <p>Jedes Preset passt Formeln, Tabellen, Layout und die empfohlene Bildqualität an:</p>
@@ -1369,7 +1408,7 @@ Apache License
 <p>Wenn du das Preset wechselst, stellt WikiNachEpub die empfohlene Bildqualität ein. Du kannst sie danach frei ändern.</p>
 <p>Links im Text, Bearbeitungshinweise und Namensnennung findest du unter <strong>Weitere Optionen</strong>. Der Bereich ist eingeklappt und zeigt die aktuelle Wahl als Kurzfassung. Ein Klick klappt ihn auf, und der Zustand wird gemerkt.</p>
 <h3 id="help-sec-5-2">5.2 Inhaltsumfang</h3>
-<ul><li><strong>Nur Artikel</strong> (Standard): Entfernt Einzelnachweise, Anmerkungen, Literatur, Weblinks, „Siehe auch“ und alle Fußnotenzeichen.</li><li><strong>Artikel und Quellen</strong>: Behält Einzelnachweise und Literatur. Die Fußnoten sind im E-Book anklickbar, auch der Rücksprung funktioniert.</li></ul>
+<ul><li><strong>Nur Artikel</strong> (Standard): Entfernt Einzelnachweise, Anmerkungen, Literatur, Weblinks, „Siehe auch“ und alle Fußnotenzeichen.</li><li><strong>Artikel und Quellen</strong>: Behält Einzelnachweise und Literatur. Die Fußnoten sind im E-Book anklickbar, auch der Rücksprung funktioniert.<ul><li><strong>Weblinks-Abschnitt entfernen:</strong> Nur bei „Artikel und Quellen“ wählbar. Entfernt ausschließlich den Abschnitt „Weblinks“ (bzw. „External links“, „Liens externes“ usw.). Einzelnachweise, Anmerkungen und Literatur bleiben erhalten, ebenso gemischte Abschnitte wie „Literatur und Weblinks“, damit keine Literaturangaben verloren gehen.</li></ul></li></ul>
 <h3 id="help-sec-5-3">5.3 Bearbeitungs- und Navigationshinweise</h3>
 <p>Normalerweise werden entfernt:</p>
 <ul><li>„[Bearbeiten]“-Links</li><li>Navigationsleisten</li><li>Schwesterprojekt-Boxen</li><li>Wartungs- und Begriffsklärungshinweise</li><li>Normdaten</li></ul>
@@ -1420,7 +1459,7 @@ Apache License
 <table><thead><tr><th>Problem</th><th>Lösung</th></tr></thead><tbody><tr><td>„Ungültiger Sprachcode“</td><td>Bei „Andere …“ einen Wikipedia-Code wie <code>fr</code> oder <code>zh-yue</code> eingeben</td></tr><tr><td>Kategorie nicht gefunden</td><td>Name prüfen. Der Kategoriename muss zur gewählten Sprache passen, am einfachsten die URL einfügen.</td></tr><tr><td>Formeln erscheinen als Text</td><td>Der Browser kann Formeln nicht als Bild rendern (meldet das Protokoll). Firefox oder Chrome verwenden oder das Preset „Apple Books“/„Desktop“ (MathML) wählen.</td></tr><tr><td>E-Book zu groß</td><td>Bildqualität senken (Stufe 1–2 genügt für E-Ink) oder Artikel entfernen</td></tr><tr><td>Kindle</td><td>Die Datei über „Send to Kindle“ (App oder Web) übertragen. Amazon konvertiert EPUB automatisch.</td></tr><tr><td>Desktop-App startet nicht (macOS, „nicht geöffnet“)</td><td><strong>Systemeinstellungen → Datenschutz &amp; Sicherheit → Dennoch öffnen</strong> (siehe Kapitel 1)</td></tr><tr><td>macOS meldet „beschädigt“</td><td>Im Terminal <code>xattr -dr com.apple.quarantine /Applications/WikiNachEpub.app</code> ausführen (siehe Kapitel 1)</td></tr><tr><td>Desktop-App: Warnung unter Windows</td><td><strong>Weitere Informationen → Trotzdem ausführen</strong> (siehe Kapitel 1)</td></tr></tbody></table>
 <h2 id="help-sec-12">12. Projekte speichern, öffnen und austauschen</h2>
 <p>Eine <strong>Projektdatei</strong> (<code>….wikinachepub.json</code>) enthält deine Zusammenstellung:</p>
-<ul><li>die Artikel in ihrer Reihenfolge</li><li>die Einstellungen (Preset, Umfang, Links, Bildqualität, Namensnennung)</li><li>das Cover samt Gestaltung</li><li>die Metadaten</li></ul>
+<ul><li>die Artikel in ihrer Reihenfolge</li><li>die Einleitung und deine eigenen Texte samt Position</li><li>die Einstellungen (Preset, Umfang, Links, Bildqualität, Namensnennung)</li><li>das Cover samt Gestaltung</li><li>die Metadaten</li></ul>
 <p>Artikeltexte und Bilder enthält sie nicht. Sie ist deshalb klein, lässt sich gut <strong>weitergeben</strong> und lädt beim Öffnen immer den aktuellen Stand von Wikipedia.</p>
 <ul><li><strong>Speichern</strong> (Bereich Buch-Inhalt): speichert die Projektdatei. In der Desktop-App wählst du den Speicherort im Dialog.</li><li><strong>Öffnen</strong>: lädt eine Projektdatei. Ist dein Buch nicht leer, fragt WikiNachEpub nach; das Öffnen lässt sich mit <strong>Rückgängig</strong> zurücknehmen. Die Artikel werden danach von Wikipedia geladen und das Cover über die Dateinamen der Bilder wiederhergestellt.</li><li><strong>Automatisches Sichern:</strong> WikiNachEpub merkt sich die aktuelle Zusammenstellung im Browser bzw. in der App. Beim nächsten Start erscheint der Hinweis „Letzte Sitzung vom …“ mit <strong>Wiederherstellen</strong> oder <strong>Verwerfen</strong>.</li><li><strong>Ältere und neuere Versionen:</strong><ul><li>Projektdateien neuerer WikiNachEpub-Versionen mit derselben Hauptversion des Formats lassen sich öffnen. Unbekannte Angaben werden ignoriert, aber beim Speichern beibehalten.</li><li>Ungültige Einträge werden übersprungen und im Protokoll gemeldet.</li></ul></li><li><strong>Für Fortgeschrittene:</strong> Das Format ist offen dokumentiert, siehe <code>docs/PROJECT_FORMAT.md</code> im Projekt. So lassen sich Projektdateien z. B. mit einem Skript erzeugen. Eine Minimaldatei braucht nur <code>format</code>, <code>formatVersion</code> und eine Artikelliste.</li></ul>
 <h2 id="help-sec-13">13. Haftungsausschluss</h2>
@@ -1481,7 +1520,9 @@ Apache License
 <ul><li>Enter the number you want (default 100) and click the button. WikiNachEpub then selects that many articles at random.</li><li>It applies to the filtered list. Disambiguation pages and articles already in the book are left out.</li><li>Clicking again rolls a new selection.</li><li>You can use the filter first to narrow the random pick down to a topic.</li></ul>
 <h2 id="help-sec-4">4. Curating the book</h2>
 <p><strong>Book contents</strong> is the future table of contents.</p>
-<ul><li><strong>Reorder:</strong> drag the ⋮⋮ handle or use the arrow buttons.</li><li><strong>Remove:</strong> click ✕. <strong>A–Z</strong> sorts alphabetically, <strong>Clear</strong> removes all articles.</li><li><strong>Status:</strong> "waiting" and "loading …" show progress. Hover "Error" to see the reason. <strong>Reload</strong> retries failed articles.</li><li>Each article shows its (estimated) size in the e-book.</li><li><strong>“wide table”:</strong> this badge appears when a chapter contains tables with 5 or more columns that may be hard to read on e-readers. Click it to open the chapter preview. The option <strong>Tables → Reader-friendly</strong> helps (section 5.7).</li></ul>
+<ul><li><strong>Reorder:</strong> drag the ⋮⋮ handle, use the arrow buttons or type a <strong>position number</strong>: click the number in front of the entry, type the desired position (e.g. <code>12</code>) and press Enter. The entry jumps straight to that place; Escape cancels.</li><li><strong>Working on several entries at once:</strong> the check box at the start of a row selects an entry, shift-click selects a whole range, <strong>All</strong> above the list selects everything. As soon as something is selected, a bar above the list offers:<ul><li><strong>▲ / ▼:</strong> move the selection one place as a block,</li><li><strong>to position … Move:</strong> insert the selection as a contiguous block at the given position,</li><li><strong>A–Z:</strong> sort the selection alphabetically and group it as a block at the position of its first entry (example: positions 3, 7 and 12 are selected – afterwards the three are sorted on positions 3 to 5),</li><li><strong>Remove</strong> and <strong>Clear selection</strong>.</li></ul></li></ul>
+<p>The position number and drag &amp; drop also move the whole selection when the entry you move is selected. The selection itself is not saved.</p>
+<ul><li><strong>Remove:</strong> click ✕. <strong>A–Z</strong> in the header sorts the whole book alphabetically, <strong>Clear</strong> removes all entries.</li><li><strong>Custom text:</strong> adds a chapter you write yourself (section 4.2).</li><li><strong>Status:</strong> "waiting" and "loading …" show progress. Hover "Error" to see the reason. <strong>Reload</strong> retries failed articles.</li><li>Each article shows its (estimated) size in the e-book.</li><li><strong>“wide table”:</strong> this badge appears when a chapter contains tables with 5 or more columns that may be hard to read on e-readers. Click it to open the chapter preview. The option <strong>Tables → Reader-friendly</strong> helps (section 5.7).</li></ul>
 <p>Articles load in the background as soon as they are in the book.</p>
 <p><strong>Chapter preview:</strong> the eye 👁 next to an article opens a preview of the chapter as it will appear in the e-book with the current settings and the selected preset's CSS. Use the arrows (or ← →) to page through all chapters. In the preview, images come directly from Wikipedia and formulas are shown as MathML; in the e-book they are scaled or turned into images depending on the preset.</p>
 <p><strong>Saving and opening projects:</strong> <strong>Save</strong> and <strong>Open</strong> store the compilation as a project file or load it again (see chapter 12).</p>
@@ -1493,6 +1534,12 @@ Apache License
 <p>Simple formatting is supported:</p>
 <table><thead><tr><th>Input</th><th>Result</th></tr></thead><tbody><tr><td>blank line</td><td>new paragraph</td></tr><tr><td>single line break</td><td>line break within the paragraph</td></tr><tr><td><code>## Title</code></td><td>subheading (listed in the table of contents)</td></tr><tr><td><code>### Title</code></td><td>smaller subheading</td></tr><tr><td><code>- item</code> or <code>* item</code></td><td>bullet list</td></tr><tr><td><code>1. item</code></td><td>numbered list</td></tr><tr><td><code>**bold**</code>, <code>*italic*</code></td><td><strong>bold</strong>, <em>italic</em></td></tr></tbody></table>
 <p>All other characters, including HTML, are kept as plain text. The introduction is saved in the project and can be undone.</p>
+<h3 id="help-sec-4-2">4.2 Custom texts</h3>
+<p>In addition to the introduction you can write any number of <strong>chapters of your own</strong>, such as interludes, transitions between topics or an afterword. Unlike the introduction, they can be <strong>placed anywhere</strong>.</p>
+<ul><li><strong>Custom text</strong> in the header of Book contents adds a new text at the end of the list and opens the editor. If you close it without entering anything, the empty entry is discarded.</li><li>In Book contents the text appears as a row marked <strong>“Custom text”</strong> with heading, word count and author. <strong>✎</strong> opens the editor, <strong>👁</strong> the preview, ✕ removes the text.</li><li>You change its position just like an article's: by drag &amp; drop, with the arrows, by position number or as part of a selection. <strong>A–Z</strong> sorts custom texts by their heading along with the articles.</li></ul>
+<p>The editor has the same fields and formatting as the introduction (section 4.1):</p>
+<ul><li><strong>Heading:</strong> becomes the chapter title in the table of contents; if left empty, the chapter is called “Custom text”.</li><li><strong>Text:</strong> a text with an empty text field does not appear in the e-book. <code>##</code> subheadings are listed in the table of contents.</li><li><strong>Author (optional):</strong> shown in the chapter below the heading and listed as a contributor in the book metadata. With the attribution modes that include sources, the “Sources and Licenses” appendix lists all custom texts in a “Custom texts” section, noting that they are not part of the Wikipedia content.</li></ul>
+<p>Custom texts are saved in the project (chapter 12) and, like all changes, can be undone.</p>
 <h2 id="help-sec-5">5. Target device and content</h2>
 <h3 id="help-sec-5-1">5.1 Target reader (preset)</h3>
 <p>Each preset adjusts formulas, tables, layout and the recommended image quality:</p>
@@ -1500,7 +1547,7 @@ Apache License
 <p>Switching the preset sets its recommended image quality. You can change it freely afterwards.</p>
 <p>Links in text, editing notices and attribution are under <strong>More options</strong>. The section is collapsed and shows the current choices in short form. A click expands it, and the state is remembered.</p>
 <h3 id="help-sec-5-2">5.2 Content scope</h3>
-<ul><li><strong>Article only</strong> (default): removes references, notes, bibliography, external links, "See also" and all footnote markers.</li><li><strong>Article and sources</strong>: keeps references and bibliography. Footnotes are clickable in the e-book, including the jump back.</li></ul>
+<ul><li><strong>Article only</strong> (default): removes references, notes, bibliography, external links, "See also" and all footnote markers.</li><li><strong>Article and sources</strong>: keeps references and bibliography. Footnotes are clickable in the e-book, including the jump back.<ul><li><strong>Remove external links section:</strong> only available with “Article and sources”. Removes just the “External links” section (or “Weblinks”, “Liens externes” etc.). References, notes and bibliography stay, as do combined sections such as “Literatur und Weblinks” (bibliography and links), so no bibliography is lost.</li></ul></li></ul>
 <h3 id="help-sec-5-3">5.3 Editing and navigation elements</h3>
 <p>By default these are removed:</p>
 <ul><li>"[edit]" links</li><li>navigation boxes</li><li>sister-project boxes</li><li>maintenance and disambiguation notices</li><li>authority control</li></ul>
@@ -1551,7 +1598,7 @@ Apache License
 <table><thead><tr><th>Problem</th><th>Solution</th></tr></thead><tbody><tr><td>"Invalid language code"</td><td>Under <strong>Other …</strong>, enter a Wikipedia code such as <code>fr</code> or <code>zh-yue</code></td></tr><tr><td>Category not found</td><td>Check the name. It must match the selected language; pasting the URL is easiest.</td></tr><tr><td>Formulas appear as text</td><td>Your browser cannot render formulas as images (the log says so). Use Firefox or Chrome, or choose the Apple Books/Desktop preset (MathML).</td></tr><tr><td>E-book too large</td><td>Lower the image quality (level 1–2 is enough for e-ink) or remove articles</td></tr><tr><td>Kindle</td><td>Transfer the file with "Send to Kindle" (app or web). Amazon converts EPUB automatically.</td></tr><tr><td>Desktop app does not start (macOS, “Not Opened”)</td><td><strong>System Settings → Privacy &amp; Security → Open Anyway</strong> (see chapter 1)</td></tr><tr><td>macOS says the app “is damaged”</td><td>Run <code>xattr -dr com.apple.quarantine /Applications/WikiNachEpub.app</code> in Terminal (see chapter 1)</td></tr><tr><td>Desktop app: warning on Windows</td><td><strong>More info → Run anyway</strong> (see chapter 1)</td></tr></tbody></table>
 <h2 id="help-sec-12">12. Saving, opening and sharing projects</h2>
 <p>A <strong>project file</strong> (<code>….wikinachepub.json</code>) contains your compilation:</p>
-<ul><li>the articles in their order</li><li>the settings (preset, scope, links, image quality, attribution)</li><li>the cover including its design</li><li>the metadata</li></ul>
+<ul><li>the articles in their order</li><li>the introduction and your custom texts including their positions</li><li>the settings (preset, scope, links, image quality, attribution)</li><li>the cover including its design</li><li>the metadata</li></ul>
 <p>It contains no article text and no images. It is therefore small, easy to <strong>share</strong>, and always loads the current state of Wikipedia when opened.</p>
 <ul><li><strong>Save</strong> (book contents section): stores the project file. In the desktop app you choose the location in a dialog.</li><li><strong>Open</strong>: loads a project file. If your book is not empty, WikiNachEpub asks first; opening can be reverted with <strong>Undo</strong>. Afterwards the articles are loaded from Wikipedia and the cover is restored from the image file names.</li><li><strong>Automatic backup:</strong> WikiNachEpub remembers the current compilation in the browser or app. On the next start, “Last session from …” appears with <strong>Restore</strong> or <strong>Discard</strong>.</li><li><strong>Older and newer versions:</strong><ul><li>Project files from newer WikiNachEpub versions with the same major format version can be opened. Unknown entries are ignored but kept when saving.</li><li>Invalid entries are skipped and reported in the log.</li></ul></li><li><strong>For advanced users:</strong> the format is openly documented in <code>docs/PROJECT_FORMAT.md</code> in the project, so project files can, for example, be generated by a script. A minimal file only needs <code>format</code>, <code>formatVersion</code> and a list of articles.</li></ul>
 <h2 id="help-sec-13">13. Disclaimer</h2>
@@ -1670,6 +1717,7 @@ const DEFAULT_OPTIONS = Object.freeze({
   preset: 'generic',
   scope: 'article',      // 'article' | 'sources'
   keepUi: false,
+  dropWeblinks: false,   // nur bei scope 'sources': Abschnitt „Weblinks“ entfernen
   linkMode: 'none',      // 'none' | 'smart' | 'online'
   imageLevel: 3,
   attribution: 'full',   // 'full' | 'end' | 'private'
@@ -1706,6 +1754,9 @@ const BOOK_TEXTS = Object.freeze({
     introBy: (a) => `Die Einleitung wurde von ${a} verfasst. Sie ist nicht Teil der Wikipedia-Inhalte und steht nicht automatisch unter der Lizenz CC BY-SA.`,
     introAnon: 'Die Einleitung wurde von der Herausgeberin bzw. dem Herausgeber dieser Zusammenstellung verfasst. Sie ist nicht Teil der Wikipedia-Inhalte.',
     rightsIntro: (a) => `Einleitung: ${a}.`,
+    customTexts: 'Eigene Texte', customText: 'Eigener Text',
+    customTextsNote: 'Die folgenden Kapitel wurden von der Herausgeberin bzw. dem Herausgeber dieser Zusammenstellung oder den genannten Personen verfasst. Sie sind nicht Teil der Wikipedia-Inhalte und stehen nicht automatisch unter der Lizenz CC BY-SA.',
+    rightsTexts: (a) => `Eigene Texte: ${a}.`,
     tableOmitted: 'Tabelle ausgelassen',
   },
   en: {
@@ -1732,6 +1783,9 @@ const BOOK_TEXTS = Object.freeze({
     introBy: (a) => `The introduction was written by ${a}. It is not part of the Wikipedia content and is not automatically licensed under CC BY-SA.`,
     introAnon: 'The introduction was written by the editor of this compilation. It is not part of the Wikipedia content.',
     rightsIntro: (a) => `Introduction: ${a}.`,
+    customTexts: 'Custom texts', customText: 'Custom text',
+    customTextsNote: 'The following chapters were written by the editor of this compilation or by the persons named. They are not part of the Wikipedia content and are not automatically licensed under CC BY-SA.',
+    rightsTexts: (a) => `Custom texts: ${a}.`,
     tableOmitted: 'Table omitted',
   },
 });
@@ -1785,8 +1839,16 @@ const UI_TEXTS = {
     'book.title': 'Buch-Inhalt', 'book.count': (p) => `(${p.n} Kapitel)`,
     'book.sortTitle': 'Alphabetisch sortieren', 'book.retry': 'Erneut laden', 'book.retryTitle': 'Fehlgeschlagene Artikel erneut laden',
     'book.clear': 'Leeren', 'book.clearTitle': 'Alle Artikel entfernen',
-    'book.empty': 'Noch keine Artikel im Buch. Füge links Artikel hinzu.', 'book.hint': 'Reihenfolge per Drag & Drop oder mit den Pfeil-Buttons ändern.',
-    'book.drag': 'Ziehen zum Verschieben', 'book.up': 'Nach oben', 'book.down': 'Nach unten', 'book.remove': 'Entfernen',
+    'book.empty': 'Noch keine Artikel im Buch. Füge links Artikel hinzu.', 'book.hint': 'Reihenfolge per Drag & Drop, mit den Pfeil-Buttons oder durch Eingabe der Positionsnummer ändern. Mit den Kästchen mehrere Einträge auswählen (Umschalt-Klick für einen Bereich) und gemeinsam verschieben oder sortieren.',
+    'book.drag': 'Ziehen zum Verschieben',
+    'book.select': 'Auswählen', 'book.selAll': 'Alle', 'book.selCount': '{n} ausgewählt', 'book.selUp': 'Auswahl nach oben', 'book.selDown': 'Auswahl nach unten',
+    'book.selMoveTo': 'an Position', 'book.selMove': 'Verschieben', 'book.selSortTitle': 'Auswahl alphabetisch sortieren und als Block zusammenfassen',
+    'book.selRemoveTitle': 'Ausgewählte Einträge entfernen', 'book.selClear': 'Auswahl aufheben', 'book.posLabel': 'Position (Nummer eingeben zum Verschieben)',
+    'text.add': 'Eigener Text', 'text.addTitle': 'Eigenen Text als Kapitel hinzufügen', 'text.badge': 'Eigener Text', 'text.untitled': 'Eigener Text (ohne Überschrift)',
+    'text.empty': 'leer – wird nicht exportiert', 'text.edit': 'Text bearbeiten', 'text.dialogTitle': 'Eigenen Text bearbeiten',
+    'text.hint': 'Eigener Text, der als Kapitel an seiner Position in der Buchliste erscheint. Die Position lässt sich wie bei Artikeln ändern.',
+    'text.author': 'Autor (optional)', 'text.authorHint': 'Wird unter der Überschrift, in den Buch-Metadaten und – sofern Quellen angegeben werden – im Anhang „Quellen und Lizenzen“ genannt.',
+    'book.up': 'Nach oben', 'book.down': 'Nach unten', 'book.remove': 'Entfernen',
     'book.redirectFrom': ' (Weiterleitung von „{from}“)',
     'book.warning': 'Das Buch enthält {n} Artikel (mehr als {max}). Laden und Export dauern entsprechend lange.',
     'status.loading': 'lädt …', 'status.error': 'Fehler', 'status.waiting': 'wartet',
@@ -1794,6 +1856,7 @@ const UI_TEXTS = {
     'opt.title': 'Zielgerät & Inhalt', 'opt.preset': 'Ziel-Reader (Preset)',
     'scope.legend': 'Inhaltsumfang', 'scope.article': 'Nur Artikel', 'scope.articleHint': 'ohne Einzelnachweise, Literatur, Weblinks, Siehe auch, Fußnoten',
     'scope.sources': 'Artikel und Quellen', 'scope.sourcesHint': 'mit Einzelnachweisen und funktionierenden Fußnoten-Sprungmarken',
+    'scope.dropWeblinks': 'Weblinks-Abschnitt entfernen', 'scope.dropWeblinksHint': 'nur der Abschnitt „Weblinks“ entfällt; Einzelnachweise und Literatur bleiben',
     'links.legend': 'Links im Text', 'links.none': 'Deaktiviert', 'links.noneHint': 'Links werden zu normalem Text',
     'links.smart': 'Smart Links', 'links.smartHint': 'nur Verweise auf Artikel in diesem Buch',
     'links.online': 'Online-Links', 'links.onlineHint': 'alle Links zu Wikipedia bleiben erhalten',
@@ -1835,7 +1898,7 @@ const UI_TEXTS = {
     'intro.hint': 'Eigener Text, der als Seite „Einleitung“ vor dem ersten Kapitel erscheint. Leer lassen, wenn das Buch keine Einleitung haben soll.',
     'intro.formatHint': 'Leerzeile = neuer Absatz · ## Zwischenüberschrift · - Aufzählung · 1. Nummerierung · **fett** · *kursiv*',
     'intro.authorHint': 'Wird als Autor der Einleitung in den Buch-Metadaten und – sofern Quellen angegeben werden – im Anhang „Quellen und Lizenzen“ genannt.',
-    'intro.summary': '{n} Wörter', 'hist.intro': 'Einleitung geändert',
+    'intro.summary': '{n} Wörter', 'hist.intro': 'Einleitung geändert', 'hist.text': 'eigener Text geändert',
     'preview.counterIntro': 'Einleitung',
     'intro.add': 'Einleitung hinzufügen', 'intro.edit': 'Einleitung bearbeiten', 'intro.dialogTitle': 'Einleitung bearbeiten', 'intro.done': 'Fertig',
     'intro.rowTitle': 'Eigener Text vor dem ersten Kapitel – erscheint im E-Book als Seite „Einleitung“',
@@ -1985,6 +2048,7 @@ const UI_TEXTS = {
     'proj.err.read': 'Die Datei konnte nicht gelesen werden: {msg}',
     'proj.warn.newerMinor': 'Das Projekt stammt aus einer neueren WikiNachEpub-Version (Format {version}). Unbekannte Angaben werden ignoriert, beim Speichern aber erhalten.',
     'proj.warn.badArticle': 'Ungültiger Artikeleintrag übersprungen: {entry}',
+    'proj.warn.badText': 'Ungültiger eigener Text übersprungen: {entry}',
     'proj.warn.badOption': 'Unbekannter Wert „{value}“ für Option „{name}“ – Standardwert verwendet.',
     'proj.warn.badCover': 'Cover-Angaben unvollständig – Cover nicht übernommen.',
     'proj.restore.text': 'Letzte Sitzung vom {date}: „{title}“, {n} Artikel.', 'proj.restore.ok': 'Wiederherstellen', 'proj.restore.discard': 'Verwerfen',
@@ -2033,8 +2097,16 @@ const UI_TEXTS = {
     'book.title': 'Book contents', 'book.count': (p) => `(${p.n} chapter${p.n === '1' ? '' : 's'})`,
     'book.sortTitle': 'Sort alphabetically', 'book.retry': 'Reload', 'book.retryTitle': 'Reload failed articles',
     'book.clear': 'Clear', 'book.clearTitle': 'Remove all articles',
-    'book.empty': 'No articles in the book yet. Add articles on the left.', 'book.hint': 'Change the order by drag & drop or with the arrow buttons.',
-    'book.drag': 'Drag to move', 'book.up': 'Move up', 'book.down': 'Move down', 'book.remove': 'Remove',
+    'book.empty': 'No articles in the book yet. Add articles on the left.', 'book.hint': 'Change the order by drag & drop, with the arrow buttons or by typing the position number. Use the check boxes to select several entries (shift-click for a range) and move or sort them together.',
+    'book.drag': 'Drag to move',
+    'book.select': 'Select', 'book.selAll': 'All', 'book.selCount': '{n} selected', 'book.selUp': 'Move selection up', 'book.selDown': 'Move selection down',
+    'book.selMoveTo': 'to position', 'book.selMove': 'Move', 'book.selSortTitle': 'Sort the selection alphabetically and group it as a block',
+    'book.selRemoveTitle': 'Remove selected entries', 'book.selClear': 'Clear selection', 'book.posLabel': 'Position (enter a number to move)',
+    'text.add': 'Custom text', 'text.addTitle': 'Add your own text as a chapter', 'text.badge': 'Custom text', 'text.untitled': 'Custom text (no heading)',
+    'text.empty': 'empty – not exported', 'text.edit': 'Edit text', 'text.dialogTitle': 'Edit custom text',
+    'text.hint': 'Your own text, shown as a chapter at its position in the book list. Its position can be changed just like an article’s.',
+    'text.author': 'Author (optional)', 'text.authorHint': 'Named below the heading, in the book metadata and – if sources are included – in the “Sources and Licenses” appendix.',
+    'book.up': 'Move up', 'book.down': 'Move down', 'book.remove': 'Remove',
     'book.redirectFrom': ' (redirect from “{from}”)',
     'book.warning': 'The book contains {n} articles (more than {max}). Loading and export will take correspondingly long.',
     'status.loading': 'loading …', 'status.error': 'Error', 'status.waiting': 'waiting',
@@ -2042,6 +2114,7 @@ const UI_TEXTS = {
     'opt.title': 'Target device & content', 'opt.preset': 'Target reader (preset)',
     'scope.legend': 'Content scope', 'scope.article': 'Article only', 'scope.articleHint': 'without references, bibliography, external links, see also, footnotes',
     'scope.sources': 'Article and sources', 'scope.sourcesHint': 'with references and working footnote jump links',
+    'scope.dropWeblinks': 'Remove external links section', 'scope.dropWeblinksHint': 'only the “External links” section is dropped; references and bibliography stay',
     'links.legend': 'Links in text', 'links.none': 'Off', 'links.noneHint': 'links become plain text',
     'links.smart': 'Smart links', 'links.smartHint': 'only links to articles in this book',
     'links.online': 'Online links', 'links.onlineHint': 'all links to Wikipedia are kept',
@@ -2083,7 +2156,7 @@ const UI_TEXTS = {
     'intro.hint': 'Your own text, shown as an “Introduction” page before the first chapter. Leave empty if the book should have no introduction.',
     'intro.formatHint': 'Blank line = new paragraph · ## subheading · - bullet list · 1. numbered list · **bold** · *italic*',
     'intro.authorHint': 'Named as author of the introduction in the book metadata and – if sources are included – in the “Sources and Licenses” appendix.',
-    'intro.summary': '{n} words', 'hist.intro': 'introduction changed',
+    'intro.summary': '{n} words', 'hist.intro': 'introduction changed', 'hist.text': 'custom text changed',
     'preview.counterIntro': 'Introduction',
     'intro.add': 'Add introduction', 'intro.edit': 'Edit introduction', 'intro.dialogTitle': 'Edit introduction', 'intro.done': 'Done',
     'intro.rowTitle': 'Your own text before the first chapter – appears in the e-book as the “Introduction” page',
@@ -2233,6 +2306,7 @@ const UI_TEXTS = {
     'proj.err.read': 'The file could not be read: {msg}',
     'proj.warn.newerMinor': 'The project comes from a newer WikiNachEpub version (format {version}). Unknown entries are ignored but kept when saving.',
     'proj.warn.badArticle': 'Invalid article entry skipped: {entry}',
+    'proj.warn.badText': 'Invalid custom text skipped: {entry}',
     'proj.warn.badOption': 'Unknown value “{value}” for option “{name}” – default used.',
     'proj.warn.badCover': 'Incomplete cover data – cover not restored.',
     'proj.restore.text': 'Last session from {date}: “{title}”, {n} articles.', 'proj.restore.ok': 'Restore', 'proj.restore.discard': 'Discard',
@@ -2551,7 +2625,10 @@ class LruCache {
 
 /**
  * Zentraler Anwendungszustand (nur In-Memory; keine Binärdaten im localStorage).
- * Events: 'candidates', 'book', 'article' (key), 'options', 'cover', 'metadata', 'sources'
+ * Events: 'candidates', 'book', 'article' (key), 'options', 'cover', 'metadata', 'sources', 'intro', 'texts'
+ *
+ * `book` ist die Kapitelreihenfolge. Sie enthält Artikelschlüssel („lang:Titel“) und
+ * Schlüssel eigener Texte („@text:n“, siehe `texts`), die frei zwischen den Artikeln stehen.
  */
 class Store extends Emitter {
   constructor() {
@@ -2569,6 +2646,9 @@ class Store extends Emitter {
     this.metaDirty = new Set();
     /** Einleitungstext (Mini-Markdown) mit optionaler Überschrift und Autor. */
     this.intro = Store.emptyIntro();
+    /** Eigene Texte (Mini-Markdown wie die Einleitung), frei in `book` positionierbar: key → {key, title, text, author}. */
+    this.texts = new Map();
+    this.textSeq = 0;
     /** Unbekannte Felder geladener Projektdateien (Round-Trip, siehe ProjectFormat). */
     this.projectExtras = ProjectFormat.emptyExtras();
   }
@@ -2581,9 +2661,59 @@ class Store extends Emitter {
     this.emit('intro', field);
   }
 
+  /* ---- Eigene Texte ---- */
+  static get TEXT_PREFIX() { return '@text:'; }
+  static isTextKey(k) { return typeof k === 'string' && k.startsWith(Store.TEXT_PREFIX); }
+  hasEntry(k) { return Store.isTextKey(k) ? this.texts.has(k) : this.articles.has(k); }
+  /** Buchinhalt in Reihenfolge: [{key, kind: 'article'|'text', item}] */
+  bookEntries() {
+    const out = [];
+    for (const key of this.book) {
+      if (Store.isTextKey(key)) { const it = this.texts.get(key); if (it) out.push({ key, kind: 'text', item: it }); }
+      else { const it = this.articles.get(key); if (it) out.push({ key, kind: 'article', item: it }); }
+    }
+    return out;
+  }
+  bookTexts() { return this.book.filter(Store.isTextKey).map((k) => this.texts.get(k)).filter(Boolean); }
+  newTextKey() {
+    let k;
+    do { k = Store.TEXT_PREFIX + (++this.textSeq); } while (this.texts.has(k));
+    return k;
+  }
+  /** Legt einen eigenen Text an (Standard: am Buchende) und liefert seinen Schlüssel. */
+  addText(fields = {}, pos = this.book.length) {
+    const key = this.newTextKey();
+    const it = { key, title: String(fields.title || ''), text: String(fields.text || ''), author: String(fields.author || '') };
+    this.texts.set(key, it);
+    this.book.splice(Math.max(0, Math.min(this.book.length, pos)), 0, key);
+    this.emit('texts', key);
+    this.emit('book');
+    return key;
+  }
+  updateText(key, field, value) {
+    const it = this.texts.get(key);
+    if (!it || !['title', 'text', 'author'].includes(field) || it[field] === value) return;
+    this.texts.set(key, { ...it, [field]: String(value) });
+    this.emit('texts', key);
+  }
+  /** Anzeigetitel und Sprache eines Buch-Eintrags (für Sortierung und Anzeige). */
+  entryTitle(key) {
+    if (Store.isTextKey(key)) { const it = this.texts.get(key); return it ? (it.title || '') : ''; }
+    const a = this.articles.get(key);
+    return a ? (a.displayTitle || a.title) : '';
+  }
+  entryLang(key) {
+    const a = this.articles.get(key);
+    return a ? a.lang : this.primaryLang();
+  }
+  compareEntries(a, b) {
+    return this.entryTitle(a).localeCompare(this.entryTitle(b), this.entryLang(a), { sensitivity: 'base' });
+  }
+
   /** Stellt eine Momentaufnahme der Änderungshistorie wieder her. */
   restoreSnapshot(snap) {
-    this.book = snap.book.filter((k) => this.articles.has(k));
+    this.texts = new Map((snap.texts || []).map((x) => [x.key, { ...x }]));
+    this.book = snap.book.filter((k) => this.hasEntry(k));
     this.options = { ...snap.options };
     this.cover = snap.cover;
     this.metadata = { ...snap.metadata };
@@ -2596,6 +2726,7 @@ class Store extends Emitter {
     this.emit('metadata', 'restore');
     this.emit('sources');
     this.emit('intro', '*');
+    this.emit('texts', '*');
   }
   /** Übernimmt ein geprüftes Projekt (ProjectFormat.parse) als neues Buch. */
   applyProject(p) {
@@ -2603,6 +2734,13 @@ class Store extends Emitter {
     for (const a of p.articles) {
       const rec = this.ensureArticle(a.lang, a.title, a.displayTitle ? { displayTitle: a.displayTitle } : {});
       if (!keys.includes(rec.key)) keys.push(rec.key);
+    }
+    // Eigene Texte an ihre Positionen in der Gesamtreihenfolge einsortieren (aufsteigend, damit Positionen stimmen)
+    this.texts = new Map();
+    for (const tx of [...(p.texts || [])].sort((x, y) => x.position - y.position)) {
+      const key = this.newTextKey();
+      this.texts.set(key, { key, title: tx.title || '', text: tx.text || '', author: tx.author || '', ...(tx.extra ? { extra: tx.extra } : {}) });
+      keys.splice(Math.max(0, Math.min(keys.length, tx.position)), 0, key);
     }
     this.book = keys;
     this.options = { ...p.options };
@@ -2618,6 +2756,7 @@ class Store extends Emitter {
     this.emit('metadata', 'project');
     this.emit('sources');
     this.emit('intro', '*');
+    this.emit('texts', '*');
   }
 
   /* ---- Artikel ---- */
@@ -2712,11 +2851,18 @@ class Store extends Emitter {
     return added;
   }
   removeFromBook(key) {
-    const i = this.book.indexOf(key);
-    if (i < 0) return;
-    this.book.splice(i, 1);
-    if (this.cover && this.cover.articleKey === key) this.setCover(null);
-    if (!this.book.length) this.sources = [];
+    this.removeKeysFromBook([key]);
+  }
+  /** Entfernt mehrere Einträge auf einmal (eigene Texte werden dabei gelöscht). */
+  removeKeysFromBook(keys) {
+    const drop = new Set(keys.filter((k) => this.book.includes(k)));
+    if (!drop.size) return;
+    this.book = this.book.filter((k) => !drop.has(k));
+    let textsChanged = false;
+    for (const k of drop) if (Store.isTextKey(k)) { this.texts.delete(k); textsChanged = true; }
+    if (this.cover && drop.has(this.cover.articleKey)) this.setCover(null);
+    if (!this.book.some((k) => !Store.isTextKey(k))) this.sources = [];
+    if (textsChanged) this.emit('texts', '*');
     this.emit('book');
   }
   moveInBook(from, to) {
@@ -2725,16 +2871,42 @@ class Store extends Emitter {
     this.book.splice(to, 0, k);
     this.emit('book');
   }
+  /**
+   * Verschiebt die Einträge keys als zusammenhängenden Block (in ihrer bisherigen
+   * Reihenfolge) an die Position pos der Liste ohne diese Einträge (0-basiert, wird begrenzt).
+   */
+  moveKeysTo(keys, pos, order = null) {
+    const sel = new Set(keys.filter((k) => this.book.includes(k)));
+    if (!sel.size) return false;
+    const block = order ? order.filter((k) => sel.has(k)) : this.book.filter((k) => sel.has(k));
+    const rest = this.book.filter((k) => !sel.has(k));
+    const at = Math.max(0, Math.min(rest.length, Math.round(Number(pos) || 0)));
+    const next = [...rest.slice(0, at), ...block, ...rest.slice(at)];
+    if (next.join('\n') === this.book.join('\n')) return false;
+    this.book = next;
+    this.emit('book');
+    return true;
+  }
+  /** Verschiebt die Auswahl als Block um delta Plätze (Ausgangspunkt: ihr erster Eintrag). */
+  moveKeysBy(keys, delta) {
+    const idx = keys.map((k) => this.book.indexOf(k)).filter((i) => i >= 0);
+    if (!idx.length) return false;
+    return this.moveKeysTo(keys, Math.min(...idx) + delta);
+  }
+  /** Sortiert die Auswahl A–Z und setzt sie als Block an die Position ihres ersten Eintrags. */
+  sortKeysAsBlock(keys) {
+    const idx = keys.map((k) => this.book.indexOf(k)).filter((i) => i >= 0);
+    if (!idx.length) return false;
+    const sorted = this.book.filter((k) => keys.includes(k)).sort((a, b) => this.compareEntries(a, b));
+    return this.moveKeysTo(sorted, Math.min(...idx), sorted);
+  }
   sortBook() {
-    this.book.sort((a, b) => {
-      const A = this.articles.get(a);
-      const B = this.articles.get(b);
-      return (A.displayTitle || A.title).localeCompare(B.displayTitle || B.title, A.lang, { sensitivity: 'base' });
-    });
+    this.book.sort((a, b) => this.compareEntries(a, b));
     this.emit('book');
   }
   clearBook() {
     this.book = [];
+    if (this.texts.size) { this.texts = new Map(); this.emit('texts', '*'); }
     this.sources = [];
     this.setCover(null);
     this.emit('book');
@@ -2797,7 +2969,8 @@ class Store extends Emitter {
   primaryLang() {
     const counts = new Map();
     for (const a of this.bookArticles()) counts.set(a.lang, (counts.get(a.lang) || 0) + 1);
-    let best = this.book.length ? this.articles.get(this.book[0]).lang : 'de';
+    const first = this.bookArticles()[0];
+    let best = first ? first.lang : 'de';
     let max = 0;
     for (const [l, c] of counts) if (c > max) { max = c; best = l; }
     return best;
@@ -2867,13 +3040,14 @@ const ProjectFormat = {
   /** Frühere Kennung (Formatversion 1.x, als das Programm „wiki2epub“ hieß) – wird weiterhin gelesen. */
   LEGACY_FORMATS: ['wiki2epub-project'],
   MAJOR: 2,
-  MINOR: 0,
+  MINOR: 1,
   FILE_SUFFIX: '.wikinachepub.json',
   MIME: 'application/json',
   SOURCE_TYPES: ['category', 'base', 'manual'],
   META_FIELDS: ['title', 'creator', 'publisher', 'languages', 'description', 'date', 'identifier'],
-  KNOWN_TOP: ['format', 'formatVersion', 'generator', 'createdAt', 'modifiedAt', 'title', 'articles', 'sources', 'options', 'metadata', 'introduction', 'cover', 'extensions'],
+  KNOWN_TOP: ['format', 'formatVersion', 'generator', 'createdAt', 'modifiedAt', 'title', 'articles', 'sources', 'options', 'metadata', 'introduction', 'texts', 'cover', 'extensions'],
   INTRO_FIELDS: ['title', 'text', 'author'],
+  TEXT_FIELDS: ['title', 'text', 'author', 'position'],
 
   isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); },
   /** Felder eines Objekts, die nicht in known stehen (für Round-Trip). */
@@ -2918,6 +3092,7 @@ const ProjectFormat = {
       options: { ...ex.options, ...store.options },
       metadata: { ...ex.metadata, fields, manualFields: [...store.metaDirty].filter((f) => ProjectFormat.META_FIELDS.includes(f)) },
       introduction: undefined, // nur geschrieben, wenn vorhanden (undefined entfällt in JSON)
+      texts: undefined, // ab 2.1, nur geschrieben, wenn vorhanden
       cover: null,
       extensions: { ...ex.extensions },
     };
@@ -2926,6 +3101,19 @@ const ProjectFormat = {
       project.introduction = { ...ex.introduction };
       for (const f of ProjectFormat.INTRO_FIELDS) project.introduction[f] = String(intro[f] || '');
     } else delete project.introduction;
+    // Eigene Texte mit ihrer Position (0-basiert) in der Gesamtreihenfolge aus Artikeln und Texten
+    const texts = [];
+    store.book.forEach((k, position) => {
+      if (!Store.isTextKey(k)) return;
+      const tx = store.texts.get(k);
+      if (!tx) return;
+      const o = { ...(tx.extra || {}), title: tx.title || '', text: tx.text || '' };
+      if (tx.author) o.author = tx.author;
+      o.position = position;
+      texts.push(o);
+    });
+    if (texts.length) project.texts = texts;
+    else delete project.texts;
     const c = store.cover;
     if (c) {
       const a = store.articles.get(c.articleKey);
@@ -3018,6 +3206,23 @@ const ProjectFormat = {
       } else warnings.push(t('proj.warn.badOption', { name: 'introduction', value: String(data.introduction) }));
     }
 
+    // Eigene Texte (ab Format 2.1)
+    const texts = [];
+    if (data.texts != null) {
+      if (Array.isArray(data.texts)) {
+        for (const x of data.texts) {
+          const okObj = ProjectFormat.isObj(x);
+          const valid = okObj && typeof x.text === 'string' && (x.title == null || typeof x.title === 'string')
+            && (x.author == null || typeof x.author === 'string') && Number.isInteger(x.position) && x.position >= 0;
+          if (!valid || (!x.text.trim() && !String(x.title || '').trim())) { warnings.push(t('proj.warn.badText', { entry: JSON.stringify(x).slice(0, 80) })); continue; }
+          const extra = ProjectFormat.unknown(x, ProjectFormat.TEXT_FIELDS);
+          texts.push({ title: x.title || '', text: x.text, author: x.author || '', position: x.position, ...(Object.keys(extra).length ? { extra } : {}) });
+        }
+        // Reihenfolge nach Position (stabiles Sortieren)
+        texts.sort((x, y) => x.position - y.position);
+      } else warnings.push(t('proj.warn.badOption', { name: 'texts', value: String(data.texts) }));
+    }
+
     // Quellen
     const sources = [];
     for (const s of Array.isArray(data.sources) ? data.sources : []) {
@@ -3057,7 +3262,7 @@ const ProjectFormat = {
     return {
       project: {
         title: typeof data.title === 'string' ? data.title : '',
-        articles, options, metadata: fields, manual, sources, cover, intro, extras: ex,
+        articles, texts, options, metadata: fields, manual, sources, cover, intro, extras: ex,
         generator: ProjectFormat.isObj(data.generator) ? data.generator : null,
       },
       warnings,
@@ -3081,7 +3286,7 @@ class History extends Emitter {
     this.restoring = false;
     this.current = this.snapshot();
     this.schedule = Util.debounce(() => this.commit(), delay);
-    for (const ev of ['book', 'options', 'cover', 'metadata', 'sources', 'intro']) {
+    for (const ev of ['book', 'options', 'cover', 'metadata', 'sources', 'intro', 'texts']) {
       store.on(ev, (payload) => {
         if (this.restoring || (ev === 'metadata' && payload === '*')) return;
         this.schedule();
@@ -3093,6 +3298,7 @@ class History extends Emitter {
     return {
       book: [...s.book], options: { ...s.options }, cover: s.cover, metadata: { ...s.metadata },
       metaDirty: [...s.metaDirty], sources: s.sources.map((x) => ({ ...x })), intro: { ...s.intro },
+      texts: [...s.texts.values()].map((x) => ({ ...x })),
     };
   }
   sig(snap) {
@@ -3164,6 +3370,7 @@ class History extends Emitter {
     if (a.cover !== b.cover) return t('hist.cover');
     if (JSON.stringify(a.metadata) !== JSON.stringify(b.metadata) || a.metaDirty.join() !== b.metaDirty.join()) return t('hist.meta');
     if (JSON.stringify(a.intro || {}) !== JSON.stringify(b.intro || {})) return t('hist.intro');
+    if (JSON.stringify(a.texts || []) !== JSON.stringify(b.texts || [])) return t('hist.text');
     return t('hist.other');
   }
 }
@@ -3752,6 +3959,12 @@ const EXCLUDED_SECTIONS = new Set([
   'ссылки', 'см. также',
 ]);
 
+/** Reine Weblinks-Abschnitte (mehrsprachig) für die Option „Weblinks-Abschnitt entfernen“. Mischabschnitte wie „Literatur und Weblinks“ bleiben. */
+const WEBLINK_SECTIONS = new Set([
+  'weblinks', 'external links', 'liens externes', 'enlaces externos', 'collegamenti esterni', 'ligações externas',
+  'links externos', 'externe links', 'externa länkar', 'linki zewnętrzne', 'ссылки',
+]);
+
 /**
  * Bereitet das HTML aus action=parse für das E-Book auf. Arbeitet auf einem per
  * DOMParser erzeugten Dokument und liefert wohlgeformtes XHTML über XhtmlWriter.
@@ -3800,7 +4013,7 @@ class ContentSanitizer {
     this.normalizeLegacyMath(root);
     this.removeAlways(root, stats);
     if (!options.keepUi) this.removeUi(root, stats);
-    this.filterSections(root, options.scope);
+    this.filterSections(root, options);
     if (options.scope === 'article') this.removeReferences(root);
     this.normalizeFigures(doc, root);
     this.processImages(doc, root, ctx, addRef, stats);
@@ -3877,20 +4090,30 @@ class ContentSanitizer {
     }
     return { level: Number(h.tagName[1]), text: text.trim() };
   }
+  normSectionTitle(text) {
+    return text.toLowerCase().replace(/[\s ]+/g, ' ').replace(/[:.\s]+$/, '').trim();
+  }
+  isWeblinkSection(text) {
+    return WEBLINK_SECTIONS.has(this.normSectionTitle(text));
+  }
   isExcludedSection(text) {
-    const n = text.toLowerCase().replace(/[\s ]+/g, ' ').replace(/[:.\s]+$/, '').trim();
+    const n = this.normSectionTitle(text);
     if (EXCLUDED_SECTIONS.has(n)) return true;
     const parts = n.split(/\s+(?:und|and|&|et|y|e|en|och|i|и)\s+|\s*[,/]\s*/).filter(Boolean);
     return parts.length > 1 && parts.every((p) => EXCLUDED_SECTIONS.has(p));
   }
-  filterSections(root, scope) {
-    if (scope === 'sources') return;
+  filterSections(root, options) {
+    const opts = typeof options === 'string' ? { scope: options } : (options || {});
+    let match;
+    if (opts.scope !== 'sources') match = (text) => this.isExcludedSection(text);
+    else if (opts.dropWeblinks) match = (text) => this.isWeblinkSection(text);
+    else return;
     let removing = 0;
     for (const el of Array.from(root.children)) {
       const h = this.headingInfo(el);
       if (h) {
         if (removing && h.level <= removing) removing = 0;
-        if (!removing && this.isExcludedSection(h.text)) removing = h.level;
+        if (!removing && match(h.text)) removing = h.level;
       }
       if (removing) el.remove();
     }
@@ -5319,7 +5542,8 @@ table.infobox td, table.infobox th { text-align: left; }
 .tl-img img { max-width: 60%; height: auto; }
 .tl-group { font-family: sans-serif; font-weight: bold; margin: 1em 0 0.3em 0; page-break-after: avoid; }
 .table-omitted { font-style: italic; font-size: 0.9em; color: #555555; }
-.introduction h2 { font-size: 1.15em; }
+.introduction h2, .custom-text h2 { font-size: 1.15em; }
+.text-author { font-style: italic; margin-top: -0.4em; margin-bottom: 1.2em; }
 .references, .reflist { font-size: 0.82em; }
 ol.references { padding-left: 2em; }
 .mw-cite-backlink { margin-right: 0.3em; }
@@ -5427,17 +5651,18 @@ const IntroText = {
     flushPara(); flushList();
     return { html: out.join('\n') + (out.length ? '\n' : ''), headings };
   },
-  /** Eigene Seite introduction.xhtml. */
-  page({ lang, title, text }) {
+  /** Eigene Seite (introduction.xhtml bzw. Kapitel eines eigenen Textes mit bodyClass 'custom-text' und optionalem Autor). */
+  page({ lang, title, text, author = '', bodyClass = 'introduction' }) {
     const { html, headings } = IntroText.toXhtml(text);
-    const body = `<h1 class="chapter-title" id="chapter-title">${Util.escapeXml(title)}</h1>\n${html}`;
-    return { xhtml: EpubBuilder.xhtmlPage({ lang, title, bodyClass: 'introduction', body }), headings };
+    const by = String(author || '').trim() ? `<p class="text-author">${Util.escapeXml(String(author).trim())}</p>\n` : '';
+    const body = `<h1 class="chapter-title" id="chapter-title">${Util.escapeXml(title)}</h1>\n${by}${html}`;
+    return { xhtml: EpubBuilder.xhtmlPage({ lang, title, bodyClass, body }), headings };
   },
 };
 
 /** Anhang „Quellen und Lizenzen“ (reines String-Templating). */
 const Attribution = {
-  build({ lang, mode, texts: T, articles, images, generatedAt, iconHref, intro = null }) {
+  build({ lang, mode, texts: T, articles, images, generatedAt, iconHref, intro = null, customTexts = [] }) {
     const e = Util.escapeXml;
     const date = Util.formatDateLong(generatedAt, lang);
     const link = (url) => `<a href="${e(url)}">${e(url)}</a>`;
@@ -5445,6 +5670,11 @@ const Attribution = {
     body += `<p>${e(T.licenseIntro).replace(/https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0\/(deed\.de)?/, (u) => link(Util.decodeEntities(u)))}</p>\n`;
     body += `<p>${e(T.changes)}</p>\n`;
     if (intro) body += `<h2 id="sources-intro">${e(T.introduction)}</h2>\n<p>${e(intro.author ? T.introBy(intro.author) : T.introAnon)}</p>\n`;
+    if (customTexts.length) {
+      body += `<h2 id="sources-texts">${e(T.customTexts)}</h2>\n<p>${e(T.customTextsNote)}</p>\n<ul class="sources">\n`;
+      for (const c of customTexts) body += `<li><span class="src-title">${e(c.title)}</span>${c.author ? ' – ' + e(c.author) : ''}</li>\n`;
+      body += '</ul>\n';
+    }
     body += `<h2 id="sources-articles">${e(T.articles)}</h2>\n<ol class="sources">\n`;
     for (const a of articles) {
       const base = `https://${a.lang}.wikipedia.org/w/index.php?title=${Util.encodeTitle(a.title)}`;
@@ -5579,6 +5809,7 @@ class EpubBuilder {
       x += `    <dc:creator id="creator">${e(m.creator)}</dc:creator>\n`;
       x += '    <meta refines="#creator" property="role" scheme="marc:relators">aut</meta>\n';
     }
+    for (const c of m.textAuthors || []) x += `    <dc:contributor>${e(c)}</dc:contributor>\n`;
     for (const l of langs) x += `    <dc:language>${e(l)}</dc:language>\n`;
     if (m.publisher) x += `    <dc:publisher>${e(m.publisher)}</dc:publisher>\n`;
     if (m.description) x += `    <dc:description>${e(m.description)}</dc:description>\n`;
@@ -5757,9 +5988,14 @@ const Planner = {
     if (ref.kind === 'math') return { href: 'images/math_0000.png', style: 'width:0.000em;vertical-align:-0.000em' };
     return { href: 'images/img_0000.jpg' };
   },
+  /** Kapitelfolge: Buch-Einträge (Artikel und eigene Texte) in Reihenfolge; Texte ohne Inhalt entfallen. */
+  chapterEntries(store, { readyOnly = false } = {}) {
+    return store.bookEntries().filter((en) => en.kind === 'text' ? !!String(en.item.text || '').trim() : (!readyOnly || en.item.status === 'ready'));
+  },
   bookHrefMap(store, aliases) {
-    const arts = store.bookArticles();
-    const map = new Map(arts.map((a, i) => [a.key, Planner.chapterHref(i, arts.length)]));
+    const entries = Planner.chapterEntries(store);
+    const map = new Map();
+    entries.forEach((en, i) => { if (en.kind === 'article') map.set(en.key, Planner.chapterHref(i, entries.length)); });
     if (aliases) for (const [alias, key] of aliases) if (map.has(key) && !map.has(alias)) map.set(alias, map.get(key));
     return map;
   },
@@ -5802,7 +6038,7 @@ class SizeEstimator extends Emitter {
   optionsSig() {
     const o = this.store.options;
     const p = Planner.effectivePreset(o);
-    let sig = [o.scope, o.keepUi, o.linkMode, o.imageLevel > 0 ? 1 : 0, p.math, p.semantic, p.tables].join('|');
+    let sig = [o.scope, o.scope === 'sources' && o.dropWeblinks ? 1 : 0, o.keepUi, o.linkMode, o.imageLevel > 0 ? 1 : 0, p.math, p.semantic, p.tables].join('|');
     if (o.linkMode === 'smart') sig += '|' + Util.hash([...this.store.book].sort().join('\n'));
     return sig;
   }
@@ -5895,6 +6131,16 @@ class SizeEstimator extends Emitter {
     const refs = new Map();
     const perArticle = new Map();
     for (const key of store.book) {
+      if (Store.isTextKey(key)) {
+        const tx = store.texts.get(key);
+        if (!tx || !String(tx.text || '').trim()) { chaptersExact++; continue; }
+        const comp = Util.utf8Length(tx.text) * 0.45 + 600;
+        chaptersExact++;
+        headings += 1 + (String(tx.text).match(/^\s*#{1,2}\s/gm) || []).length;
+        perArticle.set(key, { bytes: comp, exact: true });
+        text += comp + chapterOverhead;
+        continue;
+      }
       const a = store.articles.get(key);
       if (!a) continue;
       const c = this.cache.get(key);
@@ -6134,12 +6380,14 @@ class ExportService {
     const level = o.imageLevel;
 
     const { ready, skipped } = await this.ensureLoaded(signal, progress);
-    if (!ready.length) throw new Error(t('err.noArticles'));
+    const entries = Planner.chapterEntries(store, { readyOnly: true });
+    if (!entries.length) throw new Error(t('err.noArticles'));
 
     let aliases = null;
-    if (o.linkMode === 'smart') aliases = await this.loadAliases(ready, signal, progress);
-    const n = ready.length;
-    const hrefMap = new Map(ready.map((a, i) => [a.key, Planner.chapterHref(i, n)]));
+    if (o.linkMode === 'smart' && ready.length) aliases = await this.loadAliases(ready, signal, progress);
+    const n = entries.length;
+    const hrefMap = new Map();
+    entries.forEach((en, i) => { if (en.kind === 'article') hrefMap.set(en.key, Planner.chapterHref(i, n)); });
     if (aliases) for (const [alias, key] of aliases) if (hrefMap.has(key) && !hrefMap.has(alias)) hrefMap.set(alias, hrefMap.get(key));
 
     const list = await this.collectRefs(ready, hrefMap, signal, progress);
@@ -6162,6 +6410,7 @@ class ExportService {
     const md = store.metadata;
     const languages = String(md.languages || '').split(/[,;\s]+/).map((s) => s.trim().toLowerCase()).filter((s) => Util.isValidLang(s));
     if (!languages.length) languages.push(...new Set(ready.map((a) => a.lang)));
+    if (!languages.length) languages.push(store.primaryLang());
     const lang = languages[0];
     const T = bookTexts(lang);
 
@@ -6202,10 +6451,20 @@ class ExportService {
 
     const chapters = [];
     let mathFallback = 0;
-    for (let i = 0; i < ready.length; i++) {
+    const textChapters = [];
+    for (let i = 0; i < entries.length; i++) {
       Util.throwIfAborted(signal);
-      const a = ready[i];
       progress(t('prog.chapter', { i: i + 1, n }), (i + 1) / n);
+      if (entries[i].kind === 'text') {
+        const tx = entries[i].item;
+        const title = String(tx.title || '').trim() || T.customText;
+        const author = String(tx.author || '').trim();
+        const pg = IntroText.page({ lang, title, text: tx.text, author, bodyClass: 'custom-text' });
+        chapters.push({ id: Planner.chapterId(i, n), href: Planner.chapterHref(i, n), title, lang, xhtml: pg.xhtml, hasMathML: false, headings: pg.headings });
+        textChapters.push({ title, author });
+        continue;
+      }
+      const a = entries[i].item;
       const ctx = Planner.context(store, a, { resolveImage: (ref) => hrefByRef.get(ref.id) || null, hrefMap });
       const res = this.sanitizer.process(a.html, ctx);
       mathFallback += res.stats.mathFallback;
@@ -6252,12 +6511,14 @@ class ExportService {
         xhtml: Attribution.build({
           lang, mode: o.attribution, texts: T, generatedAt: new Date(), iconHref,
           intro: intro ? { author: introAuthor } : null,
+          customTexts: textChapters,
           articles: ready.map((a) => ({ title: a.title, displayTitle: a.displayTitle, lang: a.lang, revid: a.revid, retrievedAt: a.loadedAt })),
           images: credits,
         }),
       };
     }
 
+    const textAuthors = [...new Set(textChapters.map((c) => c.author).filter(Boolean))];
     let identifier = String(md.identifier || '').trim() || 'urn:uuid:' + Util.uuid();
     if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(identifier)) identifier = 'urn:uuid:' + identifier;
     const meta = {
@@ -6268,8 +6529,10 @@ class ExportService {
       publisher: String(md.publisher || '').trim(),
       description: String(md.description || '').trim(),
       date: String(md.date || '').trim(),
-      rights: (o.attribution === 'private' ? T.rightsPrivate : T.rightsOpen) + (intro && introAuthor ? ' ' + T.rightsIntro(introAuthor) : ''),
+      rights: (o.attribution === 'private' ? T.rightsPrivate : T.rightsOpen) + (intro && introAuthor ? ' ' + T.rightsIntro(introAuthor) : '')
+        + (textAuthors.length ? ' ' + T.rightsTexts(textAuthors.join(', ')) : ''),
       introAuthor: intro ? introAuthor : '',
+      textAuthors: textAuthors.filter((a) => a !== (intro ? introAuthor : '')),
       modified: Util.isoSeconds(),
     };
 
@@ -6515,6 +6778,7 @@ class UIController {
     s.on('cover', () => { this.renderCoverState(); this.renderCoverPreview(); this.app.estimator.schedule(); });
     s.on('metadata', () => { this.renderMeta(); this.renderIntro(); this.scheduleCoverPreview(); });
     s.on('intro', () => { this.renderIntro(); this.app.estimator.schedule(); });
+    s.on('texts', (key) => { if (key !== '*') this.updateTextItem(key); this.renderIntro(); this.app.estimator.schedule(); });
     this.app.estimator.on('size', (r) => this.renderSize(r));
     this.app.queue.onRetry = ({ status, delay, attempt }) => {
       const now = Date.now();
@@ -6982,7 +7246,11 @@ class UIController {
   /* ---------------------------------------------------------------- Buch */
   initBook() {
     const list = this.$('bookList');
+    this.bookSelection = new Set();
+    this.bookSelAnchor = null;
     list.addEventListener('click', (e) => {
+      const cb = e.target.closest('input.sel');
+      if (cb) { this.toggleBookSelection(cb.closest('li').dataset.key, cb.checked, e.shiftKey); return; }
       const btn = e.target.closest('button[data-act]');
       if (!btn) return;
       if (btn.dataset.act === 'intro-edit') { this.openIntroDialog(); return; }
@@ -6993,11 +7261,28 @@ class UIController {
       else if (btn.dataset.act === 'down') this.store.moveInBook(i, i + 1);
       else if (btn.dataset.act === 'remove') this.store.removeFromBook(key);
       else if (btn.dataset.act === 'preview') { this.openPreview(key); return; }
+      else if (btn.dataset.act === 'text-edit') { this.openIntroDialog(key); return; }
       const again = this.bookItems.get(key);
       if (again && btn.dataset.act !== 'remove') {
         const b = again.querySelector(`button[data-act="${btn.dataset.act}"]`);
         if (b && !b.disabled) b.focus();
       }
+    });
+    // Positionsnummer: Eingabe + Enter (oder Verlassen des Feldes) verschiebt Eintrag bzw. Auswahl
+    list.addEventListener('change', (e) => {
+      const inp = e.target.closest('input.pos');
+      if (inp) this.commitBookPosition(inp);
+    });
+    list.addEventListener('keydown', (e) => {
+      const inp = e.target.closest('input.pos');
+      if (!inp) return;
+      if (e.key === 'Enter') { e.preventDefault(); this.commitBookPosition(inp); }
+      else if (e.key === 'Escape') { inp.value = String(this.store.book.indexOf(inp.closest('li').dataset.key) + 1); inp.blur(); }
+    });
+    // Eingabefelder in ziehbaren Zeilen: Ziehen beim Klick ins Feld aussetzen (sonst lässt sich z. B. in Firefox nicht markieren)
+    list.addEventListener('pointerdown', (e) => {
+      const li = e.target.closest('li[data-key]');
+      if (li) li.draggable = !e.target.closest('input');
     });
     let dragKey = null;
     const clearMarks = () => list.querySelectorAll('.drop-before, .drop-after').forEach((x) => x.classList.remove('drop-before', 'drop-after'));
@@ -7033,13 +7318,20 @@ class UIController {
       e.preventDefault();
       const after = li.classList.contains('drop-after');
       clearMarks();
-      const from = this.store.book.indexOf(dragKey);
-      let to = this.store.book.indexOf(li.dataset.key);
+      const book = this.store.book;
+      // Gezogene ausgewählte Zeile → die ganze Auswahl wandert als Block
+      const keys = this.bookSelection.has(dragKey) ? book.filter((k) => this.bookSelection.has(k)) : [dragKey];
+      if (keys.includes(li.dataset.key)) return;
+      const rest = book.filter((k) => !keys.includes(k));
+      let to = rest.indexOf(li.dataset.key);
       if (after) to++;
-      if (from < to) to--;
-      this.store.moveInBook(from, to);
+      this.store.moveKeysTo(keys, to);
     });
     this.$('btnBookSort').addEventListener('click', () => this.store.sortBook());
+    this.$('btnAddText').addEventListener('click', () => {
+      const key = this.store.addText({});
+      this.openIntroDialog(key);
+    });
     this.$('btnBookClear').addEventListener('click', async () => {
       if (!this.store.book.length) return;
       if (await Dialogs.confirm({ title: t('dlg.clearBook.title'), message: t('dlg.clearBook.msg', { n: this.store.book.length }), ok: t('dlg.clearBook.ok'), danger: true })) this.store.clearBook();
@@ -7049,6 +7341,82 @@ class UIController {
       for (const a of this.store.bookArticles()) if (a.status === 'error') { this.store.updateArticle(a.key, { status: 'new', error: '' }); n++; }
       if (n) { this.logger.info(t('log.reloading', { n })); this.scheduleLoad(); }
     });
+    // Gruppenaktionen für die Auswahl
+    const selected = () => this.store.book.filter((k) => this.bookSelection.has(k));
+    this.$('bookSelAll').addEventListener('change', (e) => {
+      this.bookSelection = e.target.checked ? new Set(this.store.book) : new Set();
+      this.renderBookSelection();
+    });
+    this.$('btnSelUp').addEventListener('click', () => this.store.moveKeysBy(selected(), -1));
+    this.$('btnSelDown').addEventListener('click', () => this.store.moveKeysBy(selected(), 1));
+    const moveSel = () => {
+      const inp = this.$('bookSelPos');
+      const p = Number(inp.value);
+      if (!Number.isInteger(p) || p < 1) { inp.focus(); return; }
+      this.store.moveKeysTo(selected(), p - 1);
+    };
+    this.$('btnSelMove').addEventListener('click', moveSel);
+    this.$('bookSelPos').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); moveSel(); } });
+    this.$('btnSelSort').addEventListener('click', () => this.store.sortKeysAsBlock(selected()));
+    this.$('btnSelRemove').addEventListener('click', () => this.store.removeKeysFromBook(selected()));
+    this.$('btnSelClear').addEventListener('click', () => { this.bookSelection.clear(); this.renderBookSelection(); });
+  }
+  /** Auswahl per Kästchen; mit Umschalt wird der Bereich ab dem letzten Klick gesetzt. */
+  toggleBookSelection(key, on, range) {
+    const book = this.store.book;
+    if (range && this.bookSelAnchor && book.includes(this.bookSelAnchor)) {
+      const a = book.indexOf(this.bookSelAnchor);
+      const b = book.indexOf(key);
+      for (let i = Math.min(a, b); i <= Math.max(a, b); i++) {
+        if (on) this.bookSelection.add(book[i]); else this.bookSelection.delete(book[i]);
+      }
+    } else if (on) this.bookSelection.add(key);
+    else this.bookSelection.delete(key);
+    this.bookSelAnchor = key;
+    this.renderBookSelection();
+  }
+  renderBookSelection() {
+    const book = this.store.book;
+    for (const k of [...this.bookSelection]) if (!book.includes(k)) this.bookSelection.delete(k);
+    const n = this.bookSelection.size;
+    for (const [key, li] of this.bookItems) {
+      const on = this.bookSelection.has(key);
+      li.classList.toggle('selected', on);
+      const cb = li.querySelector('input.sel');
+      if (cb) cb.checked = on;
+    }
+    this.$('bookSelBar').hidden = book.length < 2;
+    const all = this.$('bookSelAll');
+    all.checked = n > 0 && n === book.length;
+    all.indeterminate = n > 0 && n < book.length;
+    this.$('bookSelCount').textContent = n ? t('book.selCount', { n: this.num(n) }) : '';
+    this.$('bookSelActions').hidden = !n;
+    const pos = this.$('bookSelPos');
+    pos.max = String(Math.max(1, book.length - n + 1));
+    if (n) {
+      const idx = book.map((k, i) => (this.bookSelection.has(k) ? i : -1)).filter((i) => i >= 0);
+      const first = idx[0];
+      const contiguous = idx[idx.length - 1] - first === n - 1;
+      this.$('btnSelUp').disabled = contiguous && first === 0;
+      this.$('btnSelDown').disabled = contiguous && first + n === book.length;
+    }
+  }
+  /** Übernimmt die eingegebene Positionsnummer einer Zeile. */
+  commitBookPosition(inp) {
+    const key = inp.closest('li').dataset.key;
+    const book = this.store.book;
+    const cur = book.indexOf(key);
+    if (cur < 0) return;
+    const p = Number(inp.value);
+    if (!Number.isInteger(p) || p < 1 || String(inp.value).trim() === '') { inp.value = String(cur + 1); return; }
+    const keys = this.bookSelection.has(key) ? book.filter((k) => this.bookSelection.has(k)) : [key];
+    // Zielposition ist die gewünschte Nummer des angefassten Eintrags; die Auswahl folgt als Block.
+    const offset = keys.indexOf(key);
+    const moved = this.store.moveKeysTo(keys, p - 1 - offset);
+    if (!moved) { inp.value = String(cur + 1); return; }
+    const again = this.bookItems.get(key);
+    const ni = again && again.querySelector('input.pos');
+    if (ni) { ni.focus(); ni.select(); again.scrollIntoView({ block: 'nearest' }); }
   }
 
   statusBadge(a) {
@@ -7062,40 +7430,64 @@ class UIController {
 
   renderBook() {
     const list = this.$('bookList');
-    const arts = this.store.bookArticles();
+    const entries = this.store.bookEntries();
+    const n = entries.length;
     this.bookItems.clear();
-    this.$('bookCount').textContent = arts.length ? t('book.count', { n: this.num(arts.length) }) : '';
+    this.$('bookCount').textContent = n ? t('book.count', { n: this.num(n) }) : '';
     const frag = document.createDocumentFragment();
     this.introItem = document.createElement('li');
     this.fillIntroItem(this.introItem);
     frag.appendChild(this.introItem);
-    if (!arts.length) {
+    if (!n) {
       const li = document.createElement('li');
       li.className = 'empty';
       li.textContent = t('book.empty');
       frag.appendChild(li);
     }
-    arts.forEach((a, i) => {
+    const btn = (act, label, icon, disabled = false) => `<button type="button" class="btn ghost small icon-only" data-act="${act}" aria-label="${this.esc(label)}" title="${this.esc(label)}"${disabled ? ' disabled' : ''}>${this.icon(icon)}</button>`;
+    entries.forEach((en, i) => {
       const li = document.createElement('li');
       li.draggable = true;
-      li.dataset.key = a.key;
-      li.innerHTML = `<span class="handle" title="${this.esc(t('book.drag'))}">${this.icon('grip')}</span>`
-        + `<span class="num">${i + 1}</span>`
-        + `<span class="grow"><span class="lang">${this.esc(a.lang)}</span><span class="title"></span><span class="st"></span><span class="hints"></span></span>`
-        + '<span class="size"></span>'
-        + '<span class="actions">'
-        + `<button type="button" class="btn ghost small icon-only" data-act="preview" aria-label="${this.esc(t('preview.btn'))}" title="${this.esc(t('preview.btn'))}">${this.icon('eye')}</button>`
-        + `<button type="button" class="btn ghost small icon-only" data-act="up" aria-label="${this.esc(t('book.up'))}"${i === 0 ? ' disabled' : ''}>${this.icon('up')}</button>`
-        + `<button type="button" class="btn ghost small icon-only" data-act="down" aria-label="${this.esc(t('book.down'))}"${i === arts.length - 1 ? ' disabled' : ''}>${this.icon('down')}</button>`
-        + `<button type="button" class="btn ghost small icon-only" data-act="remove" aria-label="${this.esc(t('book.remove'))}">${this.icon('x')}</button>`
-        + '</span>';
-      this.bookItems.set(a.key, li);
-      this.fillBookItem(li, a);
+      li.dataset.key = en.key;
+      const head = `<input type="checkbox" class="sel" aria-label="${this.esc(t('book.select'))}" title="${this.esc(t('book.select'))}">`
+        + `<span class="handle" title="${this.esc(t('book.drag'))}">${this.icon('grip')}</span>`
+        + `<input type="number" class="pos" min="1" max="${n}" step="1" value="${i + 1}" aria-label="${this.esc(t('book.posLabel'))}" title="${this.esc(t('book.posLabel'))}">`;
+      const move = btn('up', t('book.up'), 'up', i === 0) + btn('down', t('book.down'), 'down', i === n - 1) + btn('remove', t('book.remove'), 'x');
+      if (en.kind === 'text') {
+        li.className = 'text-item';
+        li.innerHTML = head
+          + `<span class="grow"><span class="text-mark" aria-hidden="true">${this.icon('edit')}</span><span class="badge">${this.esc(t('text.badge'))}</span><span class="title"></span><span class="intro-info"></span></span>`
+          + '<span class="size"></span>'
+          + '<span class="actions">' + btn('preview', t('preview.btn'), 'eye') + btn('text-edit', t('text.edit'), 'edit') + move + '</span>';
+        this.bookItems.set(en.key, li);
+        this.fillTextItem(li, en.item);
+      } else {
+        li.innerHTML = head
+          + `<span class="grow"><span class="lang">${this.esc(en.item.lang)}</span><span class="title"></span><span class="st"></span><span class="hints"></span></span>`
+          + '<span class="size"></span>'
+          + '<span class="actions">' + btn('preview', t('preview.btn'), 'eye') + move + '</span>';
+        this.bookItems.set(en.key, li);
+        this.fillBookItem(li, en.item);
+      }
       frag.appendChild(li);
     });
     list.replaceChildren(frag);
+    this.renderBookSelection();
     this.renderBookWarning();
     this.renderSizesInBook(this.app.estimator.last);
+  }
+  fillTextItem(li, tx) {
+    const text = String(tx.text || '').trim();
+    const el = li.querySelector('.title');
+    el.textContent = String(tx.title || '').trim() || t('text.untitled');
+    const info = text ? t('intro.summary', { n: this.num(text.split(/\s+/).length) }) + (String(tx.author || '').trim() ? ' · ' + tx.author.trim() : '') : t('text.empty');
+    li.querySelector('.intro-info').textContent = info;
+    li.classList.toggle('text-empty', !text);
+  }
+  updateTextItem(key) {
+    const li = this.bookItems.get(key);
+    const tx = this.store.texts.get(key);
+    if (li && tx) this.fillTextItem(li, tx);
   }
   fillBookItem(li, a) {
     const el = li.querySelector('.title');
@@ -7177,6 +7569,7 @@ class UIController {
       }
     }
     this.$('keepUi').addEventListener('change', (e) => this.store.setOption('keepUi', e.target.checked));
+    this.$('dropWeblinks').addEventListener('change', (e) => this.store.setOption('dropWeblinks', e.target.checked));
     this.$('tablesSelect').addEventListener('change', (e) => this.store.setOption('tables', e.target.value));
     this.$('qualityRange').addEventListener('input', (e) => this.store.setOption('imageLevel', Number(e.target.value)));
   }
@@ -7194,6 +7587,9 @@ class UIController {
       for (const r of document.querySelectorAll(`input[name="${name}"]`)) r.checked = r.value === o[name];
     }
     this.$('keepUi').checked = o.keepUi;
+    this.$('dropWeblinks').checked = !!o.dropWeblinks;
+    this.$('dropWeblinks').disabled = o.scope !== 'sources';
+    this.$('dropWeblinks').closest('label').classList.toggle('disabled', o.scope !== 'sources');
     this.$('tablesSelect').value = o.tables || 'preset';
     this.$('tablesHint').textContent = t(`tables.hint.${o.tables || 'preset'}`, { mode: t(`tables.mode.${p.tables}`) });
     this.$('qualityRange').value = String(o.imageLevel);
@@ -7372,27 +7768,52 @@ class UIController {
   }
 
   /* ---------------------------------------------------------------- Einleitung */
+  /** Der Texteditor bearbeitet die Einleitung (editTarget null) oder einen eigenen Text (editTarget = Schlüssel). */
   initIntro() {
+    this.editTarget = null;
     for (const el of document.querySelectorAll('[data-intro]')) {
-      el.addEventListener('input', () => this.store.setIntro(el.dataset.intro, el.value));
+      el.addEventListener('input', () => {
+        if (this.editTarget) this.store.updateText(this.editTarget, el.dataset.intro, el.value);
+        else this.store.setIntro(el.dataset.intro, el.value);
+      });
     }
     const dlg = this.$('introDialog');
-    const close = () => { if (dlg.open) dlg.close(); };
+    // Ein neu angelegter, gänzlich leerer eigener Text wird beim Schließen wieder entfernt. Synchron beim
+    // Schließen über die Buttons; das close-Ereignis (Escape) dient als Rückfall – Firefox stellt es verzögert zu.
+    const dropFresh = () => {
+      const key = this.freshTextKey;
+      this.freshTextKey = null;
+      const tx = key && this.store.texts.get(key);
+      if (tx && !tx.title.trim() && !tx.text.trim() && !tx.author.trim()) this.store.removeFromBook(key);
+    };
+    const close = () => { dropFresh(); if (dlg.open) dlg.close(); };
+    dlg.addEventListener('close', () => { if (!dlg.open) dropFresh(); });
     this.$('btnIntroClose').addEventListener('click', close);
     this.$('btnIntroDone').addEventListener('click', close);
     this.$('btnIntroPreview').addEventListener('click', () => {
+      const key = this.editTarget;
       close();
-      if (this.store.hasIntro()) this.openPreview(UIController.INTRO_KEY);
+      if (key) { if (this.store.texts.has(key)) this.openPreview(key); }
+      else if (this.store.hasIntro()) this.openPreview(UIController.INTRO_KEY);
     });
     dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
   }
   renderIntro() {
-    const intro = this.store.intro;
+    const isText = !!(this.editTarget && this.store.texts.has(this.editTarget));
+    const src = isText ? this.store.texts.get(this.editTarget) : this.store.intro;
     for (const el of document.querySelectorAll('[data-intro]')) {
-      const v = intro[el.dataset.intro] || '';
+      const v = src[el.dataset.intro] || '';
       if (document.activeElement !== el && el.value !== v) el.value = v;
     }
-    this.$('introTitle').placeholder = bookTexts(this.store.primaryLang()).introduction;
+    const T = bookTexts(this.store.primaryLang());
+    this.$('introTitle').placeholder = isText ? T.customText : T.introduction;
+    for (const [id, introKey, textKey] of [['introDialogTitle', 'intro.dialogTitle', 'text.dialogTitle'], ['introDialogHint', 'intro.hint', 'text.hint'],
+      ['introAuthorLabel', 'intro.author', 'text.author'], ['introAuthorHint', 'intro.authorHint', 'text.authorHint']]) {
+      const el = this.$(id);
+      el.dataset.i18n = isText ? textKey : introKey;
+      el.textContent = t(el.dataset.i18n);
+    }
+    this.$('introDialogHelp').dataset.help = isText ? 'sec-4-2' : 'sec-4-1';
     if (this.introItem) this.fillIntroItem(this.introItem);
   }
   /** Feste erste Zeile der Buchliste: Einleitung mit Vorschau und Bearbeiten bzw. „+ Einleitung hinzufügen“. */
@@ -7416,11 +7837,16 @@ class UIController {
     li.querySelector('.intro-info').textContent = info;
     li.title = t('intro.rowTitle');
   }
-  openIntroDialog() {
+  openIntroDialog(textKey = null) {
     const dlg = this.$('introDialog');
+    const cur = textKey ? this.store.texts.get(textKey) : null;
+    const isNew = !!cur && !cur.text.trim() && !cur.title.trim() && !cur.author.trim();
+    this.editTarget = textKey && this.store.texts.has(textKey) ? textKey : null;
+    this.freshTextKey = isNew ? textKey : null;
+    for (const el of document.querySelectorAll('[data-intro]')) el.value = '';
     this.renderIntro();
     if (!dlg.open) { if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', ''); }
-    this.$('introText').focus();
+    (this.editTarget && !this.store.texts.get(this.editTarget).title ? this.$('introTitle') : this.$('introText')).focus();
   }
 
   /* ---------------------------------------------------------------- Export */
@@ -7723,7 +8149,7 @@ class UIController {
       e.preventDefault();
       const href = a.getAttribute('href');
       const m = href.match(/^chapter_(\d+)\.xhtml/);
-      if (m) { const key = this.store.book[Number(m[1]) - 1]; if (key) this.openPreview(key); return; }
+      if (m) { const en = Planner.chapterEntries(this.store)[Number(m[1]) - 1]; if (en) this.openPreview(en.key); return; }
       if (href.startsWith('#')) { const el = root.getElementById(href.slice(1)); if (el) el.scrollIntoView(); return; }
       if (/^https?:/.test(href)) Platform.openUrl(href).catch(() => {});
     });
@@ -7767,8 +8193,9 @@ class UIController {
   async openPreview(key) {
     const dlg = this.$('previewDialog');
     const isIntro = key === UIController.INTRO_KEY;
-    const a = isIntro ? null : this.store.articles.get(key);
-    if (!isIntro && !a) return;
+    const tx = Store.isTextKey(key) ? this.store.texts.get(key) : null;
+    const a = isIntro || tx ? null : this.store.articles.get(key);
+    if (!isIntro && !a && !tx) return;
     if (isIntro && !this.store.hasIntro()) return;
     this.previewKey = key;
     const seq = ++this.previewSeq;
@@ -7777,7 +8204,8 @@ class UIController {
     const n = order.length;
     const lang = this.store.primaryLang();
     const introTitle = String(this.store.intro.title || '').trim() || bookTexts(lang).introduction;
-    this.$('previewTitle').textContent = isIntro ? introTitle : (a.displayTitle || a.title);
+    const textTitle = tx ? (String(tx.title || '').trim() || bookTexts(lang).customText) : '';
+    this.$('previewTitle').textContent = isIntro ? introTitle : tx ? textTitle : (a.displayTitle || a.title);
     const bi = this.store.book.indexOf(key);
     this.$('previewCounter').textContent = isIntro
       ? t('preview.counterIntro', { n: this.store.book.length })
@@ -7791,6 +8219,11 @@ class UIController {
     if (!dlg.open) { if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', ''); }
     if (isIntro) {
       this.renderPreviewXhtml(root, IntroText.page({ lang, title: introTitle, text: this.store.intro.text }).xhtml, 'introduction');
+      host.scrollTop = 0;
+      return;
+    }
+    if (tx) {
+      this.renderPreviewXhtml(root, IntroText.page({ lang, title: textTitle, text: tx.text, author: tx.author, bodyClass: 'custom-text' }).xhtml, 'custom-text');
       host.scrollTop = 0;
       return;
     }

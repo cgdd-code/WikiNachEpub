@@ -6,6 +6,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 ## [Unreleased]
 
 ### Hinzugefügt
+- **Weblinks-Abschnitt entfernen:** Neue Option unter „Artikel und Quellen“. Sie entfernt nur reine Weblinks-Abschnitte („Weblinks“, „External links“ u. a.); Einzelnachweise, Literatur und Mischabschnitte wie „Literatur und Weblinks“ bleiben.
+- **Position per Nummer:** Im Buch-Inhalt lässt sich die Positionsnummer eines Eintrags direkt überschreiben; Enter verschiebt ihn an diese Stelle.
+- **Mehrfachauswahl im Buch-Inhalt:** Kästchen je Zeile (Umschalt-Klick für Bereiche, „Alle“). Die Auswahl lässt sich gemeinsam um einen Platz oder an eine Position verschieben, alphabetisch als Block sortieren (ab der Position ihres ersten Eintrags) und entfernen; Drag & Drop und Positionsnummer bewegen die ganze Auswahl.
+- **Eigene Texte:** Zusätzlich zur Einleitung lassen sich beliebig viele selbst geschriebene Kapitel anlegen und frei zwischen den Artikeln positionieren (gleicher Editor und gleiche Formatierung wie die Einleitung, Autor unter der Überschrift, in den Metadaten als Mitwirkender und im Quellenanhang).
+- **Projektformat 2.1:** neues optionales Feld `texts` (eigene Texte mit Position) und Option `dropWeblinks`. Dateien im Format 2.0 bleiben unverändert lesbar.
 - **Projektseite auf GitHub Pages:** zweisprachige Landing Page (Deutsch/Englisch umschaltbar) unter <https://cgdd-code.github.io/WikiNachEpub/> mit Beispielablauf „Städtereise Rom“ (eigenes Vorwort, einzelne Artikel, Auswahl aus einer Kategorie), Funktionsübersicht und ehrlichen Hinweisen. Screenshots mit Wikipedia-Bildern tragen direkt einen Bildnachweis mit Lizenz und Link auf die Nachweisseite; im Footer steht ein Markenhinweis (Wikipedia, Kindle, Kobo, Tolino, PocketBook, Apple Books u. a.). Die App selbst ist dort direkt unter `/app/` startbar. Veröffentlicht wird per Workflow `pages.yml` bei Änderungen auf `main`.
 - `tools/make_screenshot.py`: Optionen `--scenario`, `--out-dir` und `--color-scheme` für Szenarien mit mehreren Ausschnitt-Aufnahmen (`tools/landing_scenario.js`).
 - `tools/screenshot_credits.py --landing`: Bildnachweise der Landing-Page-Screenshots als `site/credits.html`.

@@ -5,6 +5,16 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 
 ## [Unreleased]
 
+### Hinzugefügt
+- **KI-Zusammenstellung:** Neuer Button mit Zauberstab in der Kopfzeile. Ein Assistent führt in fünf Schritten (Vorlage → Angaben → Optionen → Prompt → Antwort importieren) zu einem Prompt für einen KI-Assistenten nach Wahl. Die KI liefert eine Projektdatei, die sich direkt einfügen und importieren lässt (auch mit Codeblock oder Begleittext; Import mit Rückgängig). WikiNachEpub selbst ruft keine KI auf.
+  - Drei Vorlagen: **Reiseführer** (Reiseziel, Artikelzahl, Interessen, Art der Reise, Gliederung), **Themenheft** (Thema, Artikelzahl, Zielgruppe, Aspekte, Ausschlüsse), **Geburtstags- oder Jubiläumsbuch** (Datum, Anlass, Name, Fokus, Region, Artikelzahl).
+  - Der Prompt erscheint in der Sprache der Oberfläche und ist vor dem Kopieren editierbar. Er verlangt nur existierende Artikel mit exakten Titeln, keine Begriffsklärungen, keine Dubletten und genau einen JSON-Block; optional schreibt die KI ein Vorwort.
+  - Die Formatdefinition lässt sich in kompakter Form in den Prompt einbetten (Standard) oder nur verlinken.
+  - Titel, die die KI nicht prüfen konnte (`extensions["x-ai"].unverified`), erscheinen nach dem Import als Warnung im Protokoll.
+
+### Geändert
+- Benutzerhandbuch: neues Kapitel 13 „KI-Zusammenstellung“; der Haftungsausschluss ist jetzt Kapitel 14.
+
 ## [2.2.0] – 2026-12-08
 
 ### Hinzugefügt

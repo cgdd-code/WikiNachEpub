@@ -133,7 +133,7 @@ label.check input, label.radio input { margin-top: 3px; }
 label.check.sub-option { margin-left: 26px; }
 label.check.disabled { opacity: .55; cursor: default; }
 label .hint, .hint { font-weight: 400; color: var(--muted); font-size: 12px; }
-input[type=text], input[type=search], input[type=url], input:not([type]), textarea, select {
+input[type=text], input[type=search], input[type=url], input:not([type]), textarea, select, .ai-fields input {
   font: inherit; color: var(--text);
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -360,6 +360,22 @@ dialog.intro-dialog[open] { display: flex; flex-direction: column; }
 .intro-body { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; overflow: auto; flex: 1; min-height: 0; }
 .intro-body textarea.intro-text { min-height: 14em; }
 .intro-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--border); }
+/* KI-Zusammenstellung */
+#aiDialogTitle { display: flex; align-items: center; gap: 8px; }
+#aiDialogTitle .icon { width: 20px; height: 20px; color: var(--accent); }
+.ai-step { display: flex; flex-direction: column; gap: 10px; }
+.ai-templates { display: grid; gap: 8px; }
+.ai-tpl { display: flex; flex-direction: row; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; font-weight: 400; }
+.ai-tpl:hover { border-color: var(--accent); }
+.ai-tpl:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.ai-tpl input { margin-top: 3px; }
+.ai-tpl strong { display: block; font-weight: 650; }
+.ai-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+.ai-fields .wide { grid-column: 1 / -1; }
+@media (max-width: 560px) { .ai-fields { grid-template-columns: 1fr; } .header-ai .lbl { display: none; } }
+textarea.ai-text { font-family: var(--mono); font-size: 12px; min-height: 16em; }
+.ai-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.intro-foot .grow { flex: 1; }
 .book-list li.intro-item { background: var(--accent-soft); }
 .book-list li.selected { background: var(--accent-soft); }
 .book-list li.text-item .text-mark { color: var(--accent); display: flex; }
@@ -437,6 +453,8 @@ dialog.help-dialog[open] { display: flex; flex-direction: column; }
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+  <symbol id="i-wand" viewBox="0 0 24 24"><path d="M4 20L14.5 9.5"/><path d="M13 8l3 3"/><path d="M18 2.5v4M16 4.5h4"/><path d="M8 3.5v3M6.5 5h3"/><path d="M19.5 12.5v3M18 14h3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
   <symbol id="i-calc" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h8"/></symbol>
 </svg>
 
@@ -460,6 +478,9 @@ dialog.help-dialog[open] { display: flex; flex-direction: column; }
       <button type="button" data-ui-lang="de" aria-pressed="true" lang="de">DE</button>
       <button type="button" data-ui-lang="en" aria-pressed="false" lang="en">EN</button>
     </div>
+    <button type="button" class="btn ghost small header-ai" id="btnAi" data-i18n-title="ai.btnTitle" title="Prompt für einen KI-Assistenten erzeugen, der ein Buch zusammenstellt, und dessen Antwort importieren">
+      <svg class="icon" aria-hidden="true"><use href="#i-wand"/></svg> <span class="lbl" data-i18n="ai.btn">KI-Zusammenstellung</span>
+    </button>
     <button type="button" class="btn ghost small" id="btnHelp" data-i18n-title="header.helpTitle" title="Hilfe öffnen (F1)">
       <svg class="icon" aria-hidden="true"><use href="#i-help"/></svg> <span data-i18n="header.help">Hilfe</span>
     </button>
@@ -827,6 +848,52 @@ dialog.help-dialog[open] { display: flex; flex-direction: column; }
   <div class="intro-foot">
     <button type="button" class="btn" id="btnIntroPreview"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg> <span data-i18n="preview.btn">Vorschau</span></button>
     <button type="button" class="btn primary" id="btnIntroDone" data-i18n="intro.done">Fertig</button>
+  </div>
+</dialog>
+
+<dialog id="aiDialog" class="intro-dialog ai-dialog" aria-labelledby="aiDialogTitle">
+  <div class="help-head">
+    <h2 id="aiDialogTitle"><svg class="icon" aria-hidden="true"><use href="#i-wand"/></svg> <span data-i18n="ai.title">KI-Zusammenstellung</span></h2>
+    <span class="muted small" id="aiStepInfo"></span>
+    <button type="button" class="help-btn" data-help="sec-13" data-i18n-aria="help.context" aria-label="Hilfe zu diesem Bereich">?</button>
+    <button type="button" class="btn small icon-only" id="btnAiClose" data-i18n-aria="common.close" aria-label="Schließen"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="intro-body ai-body">
+    <section class="ai-step" data-ai-step="1">
+      <p class="hint flush" data-i18n="ai.s1.hint"></p>
+      <div class="ai-templates" id="aiTemplates" role="radiogroup" data-i18n-aria="ai.step.1" aria-label="Vorlage"></div>
+    </section>
+    <section class="ai-step" data-ai-step="2" hidden>
+      <p class="hint flush" id="aiTplDesc"></p>
+      <div class="ai-fields" id="aiFields"></div>
+      <span class="hint" data-i18n="ai.s2.hint"></span>
+    </section>
+    <section class="ai-step" data-ai-step="3" hidden>
+      <label><span data-i18n="ai.s3.wikiLang">Wikipedia-Sprachversion (Sprachcode)</span> <input type="text" id="aiWikiLang" maxlength="16" autocomplete="off" spellcheck="false"></label>
+      <span class="hint" data-i18n="ai.s3.wikiLangHint"></span>
+      <label class="check"><input type="checkbox" id="aiWithIntro"> <span><span data-i18n="ai.s3.intro"></span><br><span class="hint" data-i18n="ai.s3.introHint"></span></span></label>
+      <label class="check"><input type="checkbox" id="aiEmbed" checked> <span><span data-i18n="ai.s3.embed"></span><br><span class="hint" data-i18n="ai.s3.embedHint"></span></span></label>
+    </section>
+    <section class="ai-step" data-ai-step="4" hidden>
+      <p class="hint flush" data-i18n="ai.s4.hint"></p>
+      <textarea id="aiPrompt" class="ai-text" rows="16" spellcheck="false" data-i18n-aria="ai.step.4" aria-label="Prompt"></textarea>
+      <div class="ai-row">
+        <button type="button" class="btn primary" id="btnAiCopy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> <span id="aiCopyLabel" data-i18n="ai.copy">Kopieren</span></button>
+        <button type="button" class="btn ghost small" id="btnAiRegenerate" data-i18n-title="ai.regenerateTitle" title=""><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg> <span data-i18n="ai.regenerate">Neu erzeugen</span></button>
+        <span class="muted small" id="aiPromptInfo"></span>
+      </div>
+    </section>
+    <section class="ai-step" data-ai-step="5" hidden>
+      <p class="hint flush" data-i18n="ai.s5.hint"></p>
+      <textarea id="aiResponse" class="ai-text" rows="14" spellcheck="false" data-i18n-placeholder="ai.s5.ph" placeholder="" data-i18n-aria="ai.step.5" aria-label="Antwort"></textarea>
+    </section>
+    <div class="alert danger" id="aiError" role="alert" hidden></div>
+  </div>
+  <div class="intro-foot">
+    <button type="button" class="btn" id="btnAiBack"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg> <span data-i18n="ai.back">Zurück</span></button>
+    <span class="grow"></span>
+    <button type="button" class="btn primary" id="btnAiNext"><span data-i18n="ai.next">Weiter</span> <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
+    <button type="button" class="btn primary" id="btnAiImport" hidden><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> <span data-i18n="ai.import">Importieren</span></button>
   </div>
 </dialog>
 
@@ -1330,7 +1397,7 @@ Apache License
 <template id="help-de" lang="de">
 <p><em>English version: <a href="#help:en">USER_GUIDE.md</a></em></p>
 <blockquote><p>⚠️ <strong>Hinweis: Dieses Projekt ist „Vibecode“.</strong> Quellcode, Tests und Dokumentation wurden überwiegend von einer KI (Anthropic Claude) nach den Vorgaben und Rückmeldungen des Projektinhabers erzeugt. Es gibt automatisierte Tests (Unit- und End-to-End-Tests mit einer EPUB-Strukturprüfung; das offizielle EPUBCheck wird vor Releases von Hand ausgeführt), aber <strong>kein unabhängiges menschliches Code-Review und kein Sicherheitsaudit</strong>. Die Nutzung erfolgt auf eigenes Risiko und ohne Gewähr (siehe MIT-Lizenz). Hinweise auf Fehler sind willkommen: https://github.com/cgdd-code/WikiNachEpub</p></blockquote>
-<p>WikiNachEpub macht aus Wikipedia-Artikeln, ganzen Kategorien oder den Links eines Listenartikels ein E-Book im Format <strong>EPUB 3.3</strong>. Die Anwendung läuft vollständig in deinem Browser. Es gibt keinen Server, keine Anmeldung, kein Konto, kein Tracking und keine Installation. Deine Auswahl verlässt den Rechner nur in Form von Anfragen an Wikipedia und Wikimedia Commons. Projekte und die automatische Sicherung bleiben lokal. WikiNachEpub ist <strong>freie Software</strong> unter der MIT-Lizenz: kostenlos, quelloffen, frei nutzbar, veränderbar und weitergebbar. Bitte beachte den <strong>Haftungsausschluss</strong> in Kapitel 13.</p>
+<p>WikiNachEpub macht aus Wikipedia-Artikeln, ganzen Kategorien oder den Links eines Listenartikels ein E-Book im Format <strong>EPUB 3.3</strong>. Die Anwendung läuft vollständig in deinem Browser. Es gibt keinen Server, keine Anmeldung, kein Konto, kein Tracking und keine Installation. Deine Auswahl verlässt den Rechner nur in Form von Anfragen an Wikipedia und Wikimedia Commons. Projekte und die automatische Sicherung bleiben lokal. WikiNachEpub ist <strong>freie Software</strong> unter der MIT-Lizenz: kostenlos, quelloffen, frei nutzbar, veränderbar und weitergebbar. Bitte beachte den <strong>Haftungsausschluss</strong> in Kapitel 14.</p>
 <hr>
 <h2 id="help-sec-1">1. Starten</h2>
 <ol><li>Öffne die Datei <code>WikiNachEpub.html</code> per Doppelklick in einem aktuellen Browser:<ul><li>Chrome oder Edge ab Version 103</li><li>Firefox ab Version 113</li><li>Safari ab Version 16.4</li></ul></li><li>Für den Abruf der Artikel und Bilder ist eine Internetverbindung nötig.</li></ol>
@@ -1351,7 +1418,7 @@ Apache License
 <h3 id="help-erster-start-unter-windows">Erster Start unter Windows</h3>
 <p>Auch unter Windows ist die App nicht kostenpflichtig signiert. Beim ersten Start erscheint „Der Computer wurde durch Windows geschützt“. Klicke auf <strong>Weitere Informationen → Trotzdem ausführen</strong>.</p>
 <h2 id="help-sec-2">2. Aufbau der Oberfläche</h2>
-<table><thead><tr><th>Bereich</th><th>Inhalt</th></tr></thead><tbody><tr><td><strong>Kopfzeile</strong></td><td>Voraussichtliche Größe des E-Books (immer sichtbar, Klick springt zum Export), <strong>Rückgängig ↶ / Wiederholen ↷</strong>, Sprachumschalter <strong>DE/EN</strong>, <strong>Hilfe</strong> und das <strong>Protokoll</strong> mit Zähler für Warnungen und Fehler</td></tr><tr><td><strong>Fortschrittsleiste</strong></td><td>Erscheint bei laufenden Vorgängen, z. B. „Lade Artikel 8/25 …“ oder „Skaliere Bild 14/42 …“. Daneben steht der Button <strong>Abbrechen</strong>.</td></tr><tr><td><strong>Linke Spalte</strong></td><td>Quellen importieren und gefundene Artikel auswählen</td></tr><tr><td><strong>Rechte Spalte</strong></td><td>Buch-Inhalt (mit Einleitung), Zielgerät und Inhaltsoptionen, Cover, Metadaten, Export</td></tr><tr><td><strong>Fußzeile</strong></td><td>Version, Link zur Projektseite auf GitHub (https://github.com/cgdd-code/WikiNachEpub), Lizenz und der Vibecode-Hinweis (öffnet diese Hilfe)</td></tr></tbody></table>
+<table><thead><tr><th>Bereich</th><th>Inhalt</th></tr></thead><tbody><tr><td><strong>Kopfzeile</strong></td><td>Voraussichtliche Größe des E-Books (immer sichtbar, Klick springt zum Export), <strong>Rückgängig ↶ / Wiederholen ↷</strong>, Sprachumschalter <strong>DE/EN</strong>, <strong>KI-Zusammenstellung</strong> (Kapitel 13), <strong>Hilfe</strong> und das <strong>Protokoll</strong> mit Zähler für Warnungen und Fehler</td></tr><tr><td><strong>Fortschrittsleiste</strong></td><td>Erscheint bei laufenden Vorgängen, z. B. „Lade Artikel 8/25 …“ oder „Skaliere Bild 14/42 …“. Daneben steht der Button <strong>Abbrechen</strong>.</td></tr><tr><td><strong>Linke Spalte</strong></td><td>Quellen importieren und gefundene Artikel auswählen</td></tr><tr><td><strong>Rechte Spalte</strong></td><td>Buch-Inhalt (mit Einleitung), Zielgerät und Inhaltsoptionen, Cover, Metadaten, Export</td></tr><tr><td><strong>Fußzeile</strong></td><td>Version, Link zur Projektseite auf GitHub (https://github.com/cgdd-code/WikiNachEpub), Lizenz und der Vibecode-Hinweis (öffnet diese Hilfe)</td></tr></tbody></table>
 <h3 id="help-r-ckg-ngig-und-wiederholen">Rückgängig und Wiederholen</h3>
 <p>Jede Änderung am Buch lässt sich schrittweise zurücknehmen:</p>
 <ul><li>Artikel hinzufügen oder entfernen, Reihenfolge ändern</li><li>Einstellungen, Cover, Metadaten</li><li>ein geöffnetes Projekt</li></ul>
@@ -1462,14 +1529,23 @@ Apache License
 <ul><li>die Artikel in ihrer Reihenfolge</li><li>die Einleitung und deine eigenen Texte samt Position</li><li>die Einstellungen (Preset, Umfang, Links, Bildqualität, Namensnennung)</li><li>das Cover samt Gestaltung</li><li>die Metadaten</li></ul>
 <p>Artikeltexte und Bilder enthält sie nicht. Sie ist deshalb klein, lässt sich gut <strong>weitergeben</strong> und lädt beim Öffnen immer den aktuellen Stand von Wikipedia.</p>
 <ul><li><strong>Speichern</strong> (Bereich Buch-Inhalt): speichert die Projektdatei. In der Desktop-App wählst du den Speicherort im Dialog.</li><li><strong>Öffnen</strong>: lädt eine Projektdatei. Ist dein Buch nicht leer, fragt WikiNachEpub nach; das Öffnen lässt sich mit <strong>Rückgängig</strong> zurücknehmen. Die Artikel werden danach von Wikipedia geladen und das Cover über die Dateinamen der Bilder wiederhergestellt.</li><li><strong>Automatisches Sichern:</strong> WikiNachEpub merkt sich die aktuelle Zusammenstellung im Browser bzw. in der App. Beim nächsten Start erscheint der Hinweis „Letzte Sitzung vom …“ mit <strong>Wiederherstellen</strong> oder <strong>Verwerfen</strong>.</li><li><strong>Ältere und neuere Versionen:</strong><ul><li>Projektdateien neuerer WikiNachEpub-Versionen mit derselben Hauptversion des Formats lassen sich öffnen. Unbekannte Angaben werden ignoriert, aber beim Speichern beibehalten.</li><li>Ungültige Einträge werden übersprungen und im Protokoll gemeldet.</li></ul></li><li><strong>Für Fortgeschrittene:</strong> Das Format ist offen dokumentiert, siehe <code>docs/PROJECT_FORMAT.md</code> im Projekt. So lassen sich Projektdateien z. B. mit einem Skript erzeugen. Eine Minimaldatei braucht nur <code>format</code>, <code>formatVersion</code> und eine Artikelliste.</li></ul>
-<h2 id="help-sec-13">13. Haftungsausschluss</h2>
+<h2 id="help-sec-13">13. KI-Zusammenstellung</h2>
+<p>Mit <strong>KI-Zusammenstellung</strong> (Zauberstab in der Kopfzeile) lässt du dir ein Buch von einem KI-Assistenten deiner Wahl zusammenstellen, z. B. ChatGPT, Claude, Gemini oder Le Chat. WikiNachEpub selbst ruft dabei keine KI auf: Es erzeugt einen ausgefeilten <strong>Prompt</strong>, den du in die KI kopierst. Die KI antwortet mit einer Projektdatei (JSON), die du wieder in WikiNachEpub importierst.</p>
+<p>Es gibt drei Vorlagen:</p>
+<table><thead><tr><th>Vorlage</th><th>Angaben</th></tr></thead><tbody><tr><td><strong>Reiseführer</strong></td><td>Reiseziel, Artikelzahl, besondere Interessen (z. B. Architektur, Kulinarik), Art der Reise, Gliederung (nach Themen, nach Orten oder als Route)</td></tr><tr><td><strong>Themenheft</strong></td><td>Thema, Artikelzahl, Zielgruppe (Einsteiger, Laien, Vorwissen), besondere Aspekte, was nicht hinein soll</td></tr><tr><td><strong>Geburtstags- oder Jubiläumsbuch</strong></td><td>Datum, Anlass, für wen (Name), besonderer Fokus, Region, Artikelzahl. Die KI sucht den Jahres- und Kalendertag-Artikel, Ereignisse, Kultur und Erfindungen des Jahres und Persönlichkeiten, die am selben Tag geboren sind.</td></tr></tbody></table>
+<p>Ein Assistent führt in fünf Schritten durch den Ablauf:</p>
+<ol><li><strong>Vorlage:</strong> Wähle eine der Vorlagen aus der Tabelle oben.</li><li><strong>Angaben:</strong> Fülle die Felder der Vorlage aus. Pflichtfelder sind mit * markiert. WikiNachEpub merkt sich deine Eingaben je Vorlage.</li><li><strong>Optionen:</strong><ul><li><strong>Wikipedia-Sprachversion</strong>, aus der die KI die Artikel wählen soll (vorbelegt mit der Sprache aus „Quellen importieren“).</li><li><strong>Vorwort von der KI schreiben lassen:</strong> Die KI schreibt eine kurze Einleitung.</li><li><strong>Formatdefinition in den Prompt einbetten</strong> (empfohlen): Der Prompt enthält dann eine kompakte Beschreibung des Projektformats samt Beispiel. Ohne Haken steht nur ein Link darauf im Prompt. Das genügt nur KIs, die Webseiten lesen können.</li></ul></li><li><strong>Prompt:</strong> Der Prompt erscheint in der Sprache der Oberfläche (Deutsch oder Englisch). Du kannst ihn hier noch verfeinern. <strong>Kopieren</strong> legt ihn in die Zwischenablage. <strong>Neu erzeugen</strong> baut ihn aus deinen Angaben neu auf; eigene Änderungen gehen dabei verloren.</li><li><strong>Antwort importieren:</strong> Füge die Antwort der KI ein, gern komplett mit Begleittext. WikiNachEpub sucht das JSON heraus (auch aus einem Codeblock) und lädt es wie <strong>Öffnen</strong> (Kapitel 12): Ist dein Buch nicht leer, fragt WikiNachEpub nach, und der Import lässt sich mit <strong>Rückgängig</strong> zurücknehmen. Alternativ speicherst du die Antwort als <code>.json</code>-Datei und öffnest sie im Buch-Inhalt.</li></ol>
+<p><strong>Was der Prompt von der KI verlangt:</strong> nur existierende Artikel mit exaktem Titel, keine Begriffsklärungs-, Kategorie- oder Portalseiten, keine Dubletten, ausführliche Artikel statt Stubs, eine sinnvolle Kapitelreihenfolge und genau einen JSON-Block. KIs mit Websuche sollen jeden Artikel kurz öffnen und prüfen. Titel, die die KI nicht prüfen konnte, trägt sie in <code>extensions</code> → <code>x-ai</code> → <code>unverified</code> ein; WikiNachEpub zeigt sie nach dem Import als Warnung im Protokoll.</p>
+<p><strong>Bitte beachten:</strong></p>
+<ul><li><strong>Ergebnis prüfen.</strong> KIs irren sich. Artikel, die es nicht gibt, meldet das Protokoll nach dem Laden als Fehler. Prüfe die Auswahl und ein von der KI geschriebenes Vorwort vor dem Export.</li><li><strong>Datenschutz.</strong> Alles, was du im Assistenten eingibst (z. B. ein Name beim Jubiläumsbuch), wird Teil des Prompts und geht an den KI-Anbieter, bei dem du ihn einfügst. Es gelten dessen Bedingungen.</li><li>Eine direkte Anbindung an KI-Dienste per API-Schlüssel ist für eine spätere Version geplant.</li></ul>
+<h2 id="help-sec-14">14. Haftungsausschluss</h2>
 <p>WikiNachEpub wird unentgeltlich und <strong>„wie besehen“ („as is“)</strong> zur Verfügung gestellt, ohne jede ausdrückliche oder stillschweigende Gewährleistung. Das gilt insbesondere für Fehlerfreiheit, Vollständigkeit, Verfügbarkeit, die Eignung für einen bestimmten Zweck sowie für die Richtigkeit, Vollständigkeit und Aktualität der von Wikipedia abgerufenen Inhalte.</p>
 <ul><li><strong>Nutzung auf eigenes Risiko.</strong> Die Nutzung der Software und der damit erzeugten Dateien erfolgt auf eigene Verantwortung. Sichere wichtige Daten vor der Nutzung.</li><li><strong>Keine Haftung.</strong> Soweit gesetzlich zulässig, ist jede Haftung der Urheber und Mitwirkenden für Schäden jeglicher Art ausgeschlossen, die aus der Nutzung oder Nichtnutzbarkeit der Software entstehen. Das umfasst insbesondere Datenverlust, fehlerhafte oder unvollständige E-Books, Schäden an Geräten oder Programmen, entgangenen Gewinn und Folgeschäden.</li><li><strong>Unberührt bleibt</strong> die Haftung, die gesetzlich nicht ausgeschlossen werden kann. Dazu gehören Vorsatz und grobe Fahrlässigkeit, die Verletzung von Leben, Körper oder Gesundheit sowie eine zwingende Haftung nach dem Produkthaftungsgesetz.</li><li><strong>Inhalte und Rechte Dritter.</strong> Die Inhalte stammen von Wikipedia und Wikimedia Commons und unterliegen deren Lizenzen (Texte: CC BY-SA 4.0; Bilder: jeweilige Lizenz der Datei). Für die Einhaltung dieser Lizenzen ist verantwortlich, wer erzeugte E-Books nutzt oder weitergibt. Das gilt besonders für die Namensnennung, wenn die Option „Privat“ gewählt wurde. Ebenso gelten die Nutzungsbedingungen der Wikimedia Foundation.</li><li><strong>Kein Zusammenhang mit Wikipedia.</strong> WikiNachEpub ist ein unabhängiges Projekt und steht in keiner Verbindung zur Wikimedia Foundation. „Wikipedia“ ist eine Marke der Wikimedia Foundation.</li><li>Maßgeblich ist der Lizenztext in <a href="https://github.com/cgdd-code/WikiNachEpub/blob/main/LICENSE">LICENSE</a>. Dieser Haftungsausschluss erläutert und ergänzt ihn. Sollte eine Bestimmung unwirksam sein, bleiben die übrigen wirksam.</li></ul>
 </template>
 <template id="help-en" lang="en">
 <p><em>Deutsche Fassung: <a href="#help:de">BENUTZERHANDBUCH.md</a></em></p>
 <blockquote><p>⚠️ <strong>Note: this project is “vibecode”.</strong> The source code, tests and documentation were largely generated by an AI (Anthropic Claude) following the instructions and feedback of the project owner. There are automated tests (unit and end-to-end tests with an EPUB structure check; the official EPUBCheck is run manually before releases), but <strong>no independent human code review and no security audit</strong>. Use at your own risk and without warranty (see the MIT licence). Bug reports are welcome: https://github.com/cgdd-code/WikiNachEpub</p></blockquote>
-<p>WikiNachEpub turns Wikipedia articles, whole categories or the links of a list article into an <strong>EPUB 3.3</strong> e-book. It runs entirely in your browser. There is no server, no sign-up, no account, no tracking and nothing to install. Your selection only leaves your computer as requests to Wikipedia and Wikimedia Commons. Projects and the automatic backup stay on your computer. WikiNachEpub is <strong>free software</strong> under the MIT licence: free of charge, open source, free to use, modify and share. Please note the <strong>disclaimer</strong> in chapter 13.</p>
+<p>WikiNachEpub turns Wikipedia articles, whole categories or the links of a list article into an <strong>EPUB 3.3</strong> e-book. It runs entirely in your browser. There is no server, no sign-up, no account, no tracking and nothing to install. Your selection only leaves your computer as requests to Wikipedia and Wikimedia Commons. Projects and the automatic backup stay on your computer. WikiNachEpub is <strong>free software</strong> under the MIT licence: free of charge, open source, free to use, modify and share. Please note the <strong>disclaimer</strong> in chapter 14.</p>
 <hr>
 <h2 id="help-sec-1">1. Getting started</h2>
 <ol><li>Double-click <code>WikiNachEpub.html</code> to open it in a current browser:<ul><li>Chrome or Edge 103 or later</li><li>Firefox 113 or later</li><li>Safari 16.4 or later</li></ul></li><li>You need an internet connection to fetch articles and images.</li></ol>
@@ -1490,7 +1566,7 @@ Apache License
 <h3 id="help-first-launch-on-windows">First launch on Windows</h3>
 <p>On Windows, too, the app is not commercially signed. On first launch, "Windows protected your PC" appears. Click <strong>More info → Run anyway</strong>.</p>
 <h2 id="help-sec-2">2. Screen layout</h2>
-<table><thead><tr><th>Area</th><th>Contents</th></tr></thead><tbody><tr><td><strong>Header</strong></td><td>Expected e-book size (always visible; click it to jump to the export), <strong>Undo ↶ / Redo ↷</strong>, the <strong>DE/EN</strong> language switch, <strong>Help</strong> and the <strong>Log</strong> with a counter for warnings and errors</td></tr><tr><td><strong>Progress bar</strong></td><td>Appears while a task runs, e.g. "Loading article 8/25 …" or "Scaling image 14/42 …". Next to it is the <strong>Cancel</strong> button.</td></tr><tr><td><strong>Left column</strong></td><td>Import sources and pick articles</td></tr><tr><td><strong>Right column</strong></td><td>Book contents (with introduction), target device and content options, cover, metadata, export</td></tr><tr><td><strong>Footer</strong></td><td>Version, link to the project page on GitHub (https://github.com/cgdd-code/WikiNachEpub), licence and the vibecode notice (opens this help)</td></tr></tbody></table>
+<table><thead><tr><th>Area</th><th>Contents</th></tr></thead><tbody><tr><td><strong>Header</strong></td><td>Expected e-book size (always visible; click it to jump to the export), <strong>Undo ↶ / Redo ↷</strong>, the <strong>DE/EN</strong> language switch, <strong>AI compilation</strong> (chapter 13), <strong>Help</strong> and the <strong>Log</strong> with a counter for warnings and errors</td></tr><tr><td><strong>Progress bar</strong></td><td>Appears while a task runs, e.g. "Loading article 8/25 …" or "Scaling image 14/42 …". Next to it is the <strong>Cancel</strong> button.</td></tr><tr><td><strong>Left column</strong></td><td>Import sources and pick articles</td></tr><tr><td><strong>Right column</strong></td><td>Book contents (with introduction), target device and content options, cover, metadata, export</td></tr><tr><td><strong>Footer</strong></td><td>Version, link to the project page on GitHub (https://github.com/cgdd-code/WikiNachEpub), licence and the vibecode notice (opens this help)</td></tr></tbody></table>
 <h3 id="help-undo-and-redo">Undo and redo</h3>
 <p>Every change to the book can be reverted step by step:</p>
 <ul><li>adding or removing articles, changing the order</li><li>settings, cover, metadata</li><li>an opened project</li></ul>
@@ -1601,7 +1677,16 @@ Apache License
 <ul><li>the articles in their order</li><li>the introduction and your custom texts including their positions</li><li>the settings (preset, scope, links, image quality, attribution)</li><li>the cover including its design</li><li>the metadata</li></ul>
 <p>It contains no article text and no images. It is therefore small, easy to <strong>share</strong>, and always loads the current state of Wikipedia when opened.</p>
 <ul><li><strong>Save</strong> (book contents section): stores the project file. In the desktop app you choose the location in a dialog.</li><li><strong>Open</strong>: loads a project file. If your book is not empty, WikiNachEpub asks first; opening can be reverted with <strong>Undo</strong>. Afterwards the articles are loaded from Wikipedia and the cover is restored from the image file names.</li><li><strong>Automatic backup:</strong> WikiNachEpub remembers the current compilation in the browser or app. On the next start, “Last session from …” appears with <strong>Restore</strong> or <strong>Discard</strong>.</li><li><strong>Older and newer versions:</strong><ul><li>Project files from newer WikiNachEpub versions with the same major format version can be opened. Unknown entries are ignored but kept when saving.</li><li>Invalid entries are skipped and reported in the log.</li></ul></li><li><strong>For advanced users:</strong> the format is openly documented in <code>docs/PROJECT_FORMAT.md</code> in the project, so project files can, for example, be generated by a script. A minimal file only needs <code>format</code>, <code>formatVersion</code> and a list of articles.</li></ul>
-<h2 id="help-sec-13">13. Disclaimer</h2>
+<h2 id="help-sec-13">13. AI compilation</h2>
+<p>With <strong>AI compilation</strong> (magic wand in the header) you let an AI assistant of your choice compile a book, e.g. ChatGPT, Claude, Gemini or Le Chat. WikiNachEpub itself does not call any AI: it creates a carefully designed <strong>prompt</strong> that you copy into the AI. The AI answers with a project file (JSON) that you import back into WikiNachEpub.</p>
+<p>There are three templates:</p>
+<table><thead><tr><th>Template</th><th>Details</th></tr></thead><tbody><tr><td><strong>Travel guide</strong></td><td>Destination, number of articles, special interests (e.g. architecture, food), type of trip, structure (by theme, by place or as a route)</td></tr><tr><td><strong>Topical reader</strong></td><td>Topic, number of articles, audience (beginners, general readers, prior knowledge), particular aspects, what to leave out</td></tr><tr><td><strong>Birthday or anniversary book</strong></td><td>Date, occasion, for whom (name), special focus, region, number of articles. The AI looks for the year and calendar day articles, events, culture and inventions of the year and people born on the same day.</td></tr></tbody></table>
+<p>A wizard guides you through five steps:</p>
+<ol><li><strong>Template:</strong> Choose one of the templates from the table above.</li><li><strong>Details:</strong> Fill in the template's fields. Required fields are marked *. WikiNachEpub remembers your input for each template.</li><li><strong>Options:</strong><ul><li><strong>Wikipedia language edition</strong> the AI should pick articles from (preset to the language from "Import sources").</li><li><strong>Let the AI write a preface:</strong> the AI writes a short introduction.</li><li><strong>Embed the format definition in the prompt</strong> (recommended): the prompt then contains a compact description of the project format with an example. Without it, the prompt only links to it, which is enough only for AIs that can read web pages.</li></ul></li><li><strong>Prompt:</strong> The prompt appears in the interface language (German or English). You can still refine it here. <strong>Copy</strong> puts it on the clipboard. <strong>Regenerate</strong> rebuilds it from your details; your own edits are lost.</li><li><strong>Import answer:</strong> Paste the AI's answer, including any accompanying text. WikiNachEpub picks out the JSON (also from a code block) and loads it like <strong>Open</strong> (chapter 12): if your book is not empty, WikiNachEpub asks first, and the import can be reverted with <strong>Undo</strong>. Alternatively, save the answer as a <code>.json</code> file and open it in the book contents.</li></ol>
+<p><strong>What the prompt asks of the AI:</strong> only existing articles with exact titles, no disambiguation, category or portal pages, no duplicates, detailed articles rather than stubs, a sensible chapter order and exactly one JSON block. AIs with web search should briefly open and check each article. Titles the AI could not check go into <code>extensions</code> → <code>x-ai</code> → <code>unverified</code>; WikiNachEpub shows them as a warning in the log after the import.</p>
+<p><strong>Please note:</strong></p>
+<ul><li><strong>Check the result.</strong> AIs make mistakes. Articles that do not exist are reported as errors in the log after loading. Check the selection and any preface written by the AI before exporting.</li><li><strong>Privacy.</strong> Everything you enter in the wizard (e.g. a name for the anniversary book) becomes part of the prompt and goes to the AI provider you paste it into. Their terms apply.</li><li>A direct connection to AI services with an API key is planned for a later version.</li></ul>
+<h2 id="help-sec-14">14. Disclaimer</h2>
 <p>WikiNachEpub is provided free of charge and <strong>“as is”</strong>, without warranty of any kind, express or implied, including but not limited to freedom from errors, completeness, availability, fitness for a particular purpose, and the accuracy, completeness or currency of content retrieved from Wikipedia.</p>
 <ul><li><strong>Use at your own risk.</strong> You use the software and the files it creates on your own responsibility. Back up important data.</li><li><strong>No liability.</strong> To the maximum extent permitted by applicable law, the authors and contributors shall not be liable for any damages of any kind arising from the use of or inability to use the software. This includes, in particular, data loss, faulty or incomplete e-books, damage to devices or software, lost profits and consequential damages.</li><li><strong>Not affected</strong> is liability that cannot be excluded by law, such as for intent and gross negligence, for injury to life, body or health, and mandatory product liability.</li><li><strong>Third-party content and rights.</strong> Content comes from Wikipedia and Wikimedia Commons and is subject to their licences (text: CC BY-SA 4.0; images: the licence of each file). Whoever uses or shares the generated e-books is responsible for complying with these licences, especially attribution when the “Private” option was chosen. The Wikimedia Foundation’s Terms of Use also apply.</li><li><strong>Not affiliated with Wikipedia.</strong> WikiNachEpub is an independent project and is not affiliated with the Wikimedia Foundation. “Wikipedia” is a trademark of the Wikimedia Foundation.</li><li>The licence text in <a href="https://github.com/cgdd-code/WikiNachEpub/blob/main/LICENSE">LICENSE</a> prevails. This disclaimer explains and supplements it. If any provision is held invalid, the remaining provisions remain in effect.</li></ul>
 </template>
@@ -2052,6 +2137,53 @@ const UI_TEXTS = {
     'proj.warn.badOption': 'Unbekannter Wert „{value}“ für Option „{name}“ – Standardwert verwendet.',
     'proj.warn.badCover': 'Cover-Angaben unvollständig – Cover nicht übernommen.',
     'proj.restore.text': 'Letzte Sitzung vom {date}: „{title}“, {n} Artikel.', 'proj.restore.ok': 'Wiederherstellen', 'proj.restore.discard': 'Verwerfen',
+    'ai.btn': 'KI-Zusammenstellung', 'ai.btnTitle': 'Prompt für einen KI-Assistenten erzeugen, der ein Buch zusammenstellt, und dessen Antwort importieren',
+    'ai.title': 'KI-Zusammenstellung', 'ai.stepInfo': 'Schritt {i} von {n}: {name}',
+    'ai.step.1': 'Vorlage', 'ai.step.2': 'Angaben', 'ai.step.3': 'Optionen', 'ai.step.4': 'Prompt', 'ai.step.5': 'Antwort importieren',
+    'ai.s1.hint': 'WikiNachEpub erzeugt einen Prompt für einen KI-Assistenten nach Wahl (z. B. ChatGPT, Claude, Gemini, Le Chat). Die KI schlägt damit passende Wikipedia-Artikel vor und liefert eine Projektdatei, die sich hier importieren lässt. Vorlage wählen:',
+    'ai.s2.hint': 'Mit * markierte Angaben sind Pflicht. Alle Eingaben werden Teil des Prompts und gehen an die KI.',
+    'ai.s3.wikiLang': 'Wikipedia-Sprachversion (Sprachcode)', 'ai.s3.wikiLangHint': 'Aus dieser Sprachversion soll die KI die Artikel wählen, z. B. de, en, fr.',
+    'ai.s3.intro': 'Vorwort von der KI schreiben lassen', 'ai.s3.introHint': 'Die KI schreibt ein kurzes Vorwort, das als Einleitung ins Buch kommt. Bitte vor dem Export lesen.',
+    'ai.s3.embed': 'Formatdefinition in den Prompt einbetten', 'ai.s3.embedHint': 'Empfohlen. Ohne Haken enthält der Prompt nur einen Link auf die Formatbeschreibung – das reicht nur bei KIs, die Webseiten lesen können.',
+    'ai.s4.hint': 'Der Prompt lässt sich hier noch anpassen. Danach kopieren und in einen KI-Assistenten einfügen – am besten einen mit Websuche, damit er die Artikel prüfen kann.',
+    'ai.copy': 'Kopieren', 'ai.copied': 'Kopiert ✓', 'ai.copyFailed': 'Kopieren nicht möglich – bitte den Text markieren und mit Strg+C bzw. ⌘C kopieren.',
+    'ai.promptInfo': '{n} Zeichen', 'ai.regenerate': 'Neu erzeugen', 'ai.regenerateTitle': 'Prompt aus den Angaben neu erzeugen (eigene Änderungen gehen verloren)',
+    'ai.s5.hint': 'Die Antwort der KI hier einfügen – gern komplett mit Begleittext; WikiNachEpub sucht das JSON heraus. Alternativ die Antwort als .json-Datei speichern und im Buch-Inhalt mit „Öffnen“ laden.',
+    'ai.s5.ph': 'Antwort der KI hier einfügen …',
+    'ai.back': 'Zurück', 'ai.next': 'Weiter', 'ai.import': 'Importieren',
+    'ai.none': '– keine Angabe –',
+    'ai.err.noJson': 'In der Antwort wurde kein JSON-Objekt gefunden.',
+    'ai.err.noArticles': 'Die Antwort enthält keine gültigen Artikel.',
+    'ai.err.required': 'Bitte „{label}“ ausfüllen.', 'ai.err.number': '„{label}“ muss eine ganze Zahl von {min} bis {max} sein.',
+    'ai.err.date': 'Bitte für „{label}“ ein gültiges Datum angeben.', 'ai.err.option': 'Bitte für „{label}“ einen Eintrag wählen.',
+    'ai.err.wikiLang': 'Bitte einen gültigen Wikipedia-Sprachcode angeben (z. B. de, en, fr).',
+    'ai.imported': 'KI-Zusammenstellung importiert: {n} Artikel. Bitte die Auswahl prüfen.',
+    'ai.unverified': 'Die KI konnte {n} Titel nicht prüfen: {list}',
+    'ai.tpl.travel.name': 'Reiseführer', 'ai.tpl.travel.desc': 'Sehenswürdigkeiten, Geschichte und Kultur eines Reiseziels – auf Wunsch mit eigenem Schwerpunkt.',
+    'ai.tpl.travel.var.REISEZIEL': 'Reiseziel', 'ai.tpl.travel.hint.REISEZIEL': 'Stadt, Region oder Land, z. B. „Lissabon“ oder „Insel Rügen“',
+    'ai.tpl.travel.var.ARTIKELZAHL': 'Gewünschte Artikelzahl',
+    'ai.tpl.travel.var.INTERESSE': 'Besondere Interessen', 'ai.tpl.travel.hint.INTERESSE': 'z. B. Architektur, Kulinarik, Industriegeschichte, Fußball',
+    'ai.tpl.travel.var.REISEART': 'Art der Reise',
+    'ai.tpl.travel.opt.REISEART.city': 'Städtereise', 'ai.tpl.travel.opt.REISEART.tour': 'Rundreise', 'ai.tpl.travel.opt.REISEART.nature': 'Wander- und Naturreise',
+    'ai.tpl.travel.opt.REISEART.family': 'Familienurlaub mit Kindern', 'ai.tpl.travel.opt.REISEART.culture': 'Kultur- und Studienreise',
+    'ai.tpl.travel.var.GLIEDERUNG': 'Gliederung',
+    'ai.tpl.travel.opt.GLIEDERUNG.topics': 'Nach Themen', 'ai.tpl.travel.opt.GLIEDERUNG.places': 'Nach Orten bzw. Stadtteilen', 'ai.tpl.travel.opt.GLIEDERUNG.route': 'Als Route',
+    'ai.tpl.topic.name': 'Themenheft', 'ai.tpl.topic.desc': 'Ein Thema systematisch erschlossen: Überblick, Kernthemen und Vertiefungen.',
+    'ai.tpl.topic.var.THEMA': 'Thema', 'ai.tpl.topic.hint.THEMA': 'z. B. „Zwergplaneten“, „Bauhaus“, „Geschichte der Eisenbahn“',
+    'ai.tpl.topic.var.ARTIKELZAHL': 'Gewünschte Artikelzahl',
+    'ai.tpl.topic.var.NIVEAU': 'Zielgruppe',
+    'ai.tpl.topic.opt.NIVEAU.beginner': 'Einsteiger ohne Vorkenntnisse', 'ai.tpl.topic.opt.NIVEAU.lay': 'Interessierte Laien', 'ai.tpl.topic.opt.NIVEAU.advanced': 'Leser mit Vorwissen',
+    'ai.tpl.topic.var.ASPEKTE': 'Besondere Aspekte', 'ai.tpl.topic.hint.ASPEKTE': 'optional, z. B. „Geschichte, Technik, Kontroversen“',
+    'ai.tpl.topic.var.AUSSCHLUSS': 'Nicht aufnehmen', 'ai.tpl.topic.hint.AUSSCHLUSS': 'optional, z. B. „keine Biografien“',
+    'ai.tpl.anniversary.name': 'Geburtstags- oder Jubiläumsbuch', 'ai.tpl.anniversary.desc': 'Wie die Welt an einem besonderen Tag aussah: Ereignisse, Kultur, Erfindungen und Persönlichkeiten.',
+    'ai.tpl.anniversary.var.DATUM': 'Geburtstag bzw. Jubiläumsdatum', 'ai.tpl.anniversary.hint.DATUM': 'Das Datum des Ereignisses, z. B. der Geburtstag oder der Hochzeitstag',
+    'ai.tpl.anniversary.var.ANLASS': 'Anlass',
+    'ai.tpl.anniversary.opt.ANLASS.birthday': 'Geburtstag', 'ai.tpl.anniversary.opt.ANLASS.wedding': 'Hochzeitstag',
+    'ai.tpl.anniversary.opt.ANLASS.company': 'Firmen- oder Vereinsjubiläum', 'ai.tpl.anniversary.opt.ANLASS.other': 'Sonstiges Jubiläum',
+    'ai.tpl.anniversary.var.NAME': 'Für wen? (Name)', 'ai.tpl.anniversary.hint.NAME': 'optional, für Titel und Vorwort – wird an die KI übermittelt',
+    'ai.tpl.anniversary.var.FOKUS': 'Besonderer Fokus', 'ai.tpl.anniversary.hint.FOKUS': 'optional, z. B. „Musik“, „Raumfahrt“, „Fußball“',
+    'ai.tpl.anniversary.var.REGION': 'Region', 'ai.tpl.anniversary.hint.REGION': 'optional, z. B. „Deutschland“ oder „Hamburg“',
+    'ai.tpl.anniversary.var.ARTIKELZAHL': 'Gewünschte Artikelzahl',
     'preview.btn': 'Vorschau', 'preview.counter': 'Kapitel {i} von {n}', 'preview.prev': 'Vorheriges Kapitel', 'preview.next': 'Nächstes Kapitel',
     'preview.note': 'Vorschau mit den aktuellen Einstellungen und dem CSS des gewählten Presets. Bilder kommen direkt von Wikipedia (im E-Book skaliert), Formeln werden hier als MathML angezeigt.',
     'preview.loading': 'Kapitel wird vorbereitet …', 'preview.failed': 'Vorschau nicht möglich: {msg}',
@@ -2310,6 +2442,53 @@ const UI_TEXTS = {
     'proj.warn.badOption': 'Unknown value “{value}” for option “{name}” – default used.',
     'proj.warn.badCover': 'Incomplete cover data – cover not restored.',
     'proj.restore.text': 'Last session from {date}: “{title}”, {n} articles.', 'proj.restore.ok': 'Restore', 'proj.restore.discard': 'Discard',
+    'ai.btn': 'AI compilation', 'ai.btnTitle': 'Create a prompt for an AI assistant that compiles a book, and import its answer',
+    'ai.title': 'AI compilation', 'ai.stepInfo': 'Step {i} of {n}: {name}',
+    'ai.step.1': 'Template', 'ai.step.2': 'Details', 'ai.step.3': 'Options', 'ai.step.4': 'Prompt', 'ai.step.5': 'Import answer',
+    'ai.s1.hint': 'WikiNachEpub creates a prompt for an AI assistant of your choice (e.g. ChatGPT, Claude, Gemini, Le Chat). The AI uses it to suggest suitable Wikipedia articles and returns a project file that you import here. Choose a template:',
+    'ai.s2.hint': 'Fields marked * are required. Everything you enter here becomes part of the prompt and is sent to the AI.',
+    'ai.s3.wikiLang': 'Wikipedia language edition (language code)', 'ai.s3.wikiLangHint': 'The AI should pick articles from this language edition, e.g. en, de, fr.',
+    'ai.s3.intro': 'Let the AI write a preface', 'ai.s3.introHint': 'The AI writes a short preface that becomes the book’s introduction. Please read it before exporting.',
+    'ai.s3.embed': 'Embed the format definition in the prompt', 'ai.s3.embedHint': 'Recommended. Without it, the prompt only links to the format description – enough only for AIs that can read web pages.',
+    'ai.s4.hint': 'You can still adjust the prompt here. Then copy it into an AI assistant, ideally one with web search so it can check the articles.',
+    'ai.copy': 'Copy', 'ai.copied': 'Copied ✓', 'ai.copyFailed': 'Copying is not possible – please select the text and copy it with Ctrl+C or ⌘C.',
+    'ai.promptInfo': '{n} characters', 'ai.regenerate': 'Regenerate', 'ai.regenerateTitle': 'Create the prompt again from the details (your own edits are lost)',
+    'ai.s5.hint': 'Paste the AI’s answer here – including any accompanying text; WikiNachEpub picks out the JSON. Alternatively, save the answer as a .json file and use “Open” in the book contents.',
+    'ai.s5.ph': 'Paste the AI’s answer here …',
+    'ai.back': 'Back', 'ai.next': 'Next', 'ai.import': 'Import',
+    'ai.none': '– not specified –',
+    'ai.err.noJson': 'No JSON object was found in the answer.',
+    'ai.err.noArticles': 'The answer contains no valid articles.',
+    'ai.err.required': 'Please fill in “{label}”.', 'ai.err.number': '“{label}” must be a whole number from {min} to {max}.',
+    'ai.err.date': 'Please enter a valid date for “{label}”.', 'ai.err.option': 'Please choose an entry for “{label}”.',
+    'ai.err.wikiLang': 'Please enter a valid Wikipedia language code (e.g. en, de, fr).',
+    'ai.imported': 'AI compilation imported: {n} articles. Please check the selection.',
+    'ai.unverified': 'The AI could not check {n} title(s): {list}',
+    'ai.tpl.travel.name': 'Travel guide', 'ai.tpl.travel.desc': 'Sights, history and culture of a destination – with your own focus if you like.',
+    'ai.tpl.travel.var.REISEZIEL': 'Destination', 'ai.tpl.travel.hint.REISEZIEL': 'City, region or country, e.g. “Lisbon” or “Isle of Skye”',
+    'ai.tpl.travel.var.ARTIKELZAHL': 'Number of articles',
+    'ai.tpl.travel.var.INTERESSE': 'Special interests', 'ai.tpl.travel.hint.INTERESSE': 'e.g. architecture, food, industrial history, football',
+    'ai.tpl.travel.var.REISEART': 'Type of trip',
+    'ai.tpl.travel.opt.REISEART.city': 'City break', 'ai.tpl.travel.opt.REISEART.tour': 'Round trip', 'ai.tpl.travel.opt.REISEART.nature': 'Hiking and nature trip',
+    'ai.tpl.travel.opt.REISEART.family': 'Family holiday with children', 'ai.tpl.travel.opt.REISEART.culture': 'Cultural and educational trip',
+    'ai.tpl.travel.var.GLIEDERUNG': 'Structure',
+    'ai.tpl.travel.opt.GLIEDERUNG.topics': 'By theme', 'ai.tpl.travel.opt.GLIEDERUNG.places': 'By place or district', 'ai.tpl.travel.opt.GLIEDERUNG.route': 'As a route',
+    'ai.tpl.topic.name': 'Topical reader', 'ai.tpl.topic.desc': 'A topic explored systematically: overview, core topics and in-depth articles.',
+    'ai.tpl.topic.var.THEMA': 'Topic', 'ai.tpl.topic.hint.THEMA': 'e.g. “Dwarf planets”, “Bauhaus”, “History of the railway”',
+    'ai.tpl.topic.var.ARTIKELZAHL': 'Number of articles',
+    'ai.tpl.topic.var.NIVEAU': 'Audience',
+    'ai.tpl.topic.opt.NIVEAU.beginner': 'Beginners without prior knowledge', 'ai.tpl.topic.opt.NIVEAU.lay': 'Interested general readers', 'ai.tpl.topic.opt.NIVEAU.advanced': 'Readers with prior knowledge',
+    'ai.tpl.topic.var.ASPEKTE': 'Particular aspects', 'ai.tpl.topic.hint.ASPEKTE': 'optional, e.g. “history, technology, controversies”',
+    'ai.tpl.topic.var.AUSSCHLUSS': 'Leave out', 'ai.tpl.topic.hint.AUSSCHLUSS': 'optional, e.g. “no biographies”',
+    'ai.tpl.anniversary.name': 'Birthday or anniversary book', 'ai.tpl.anniversary.desc': 'What the world was like on a special day: events, culture, inventions and people.',
+    'ai.tpl.anniversary.var.DATUM': 'Birthday or anniversary date', 'ai.tpl.anniversary.hint.DATUM': 'The date of the event, e.g. the birthday or wedding day',
+    'ai.tpl.anniversary.var.ANLASS': 'Occasion',
+    'ai.tpl.anniversary.opt.ANLASS.birthday': 'Birthday', 'ai.tpl.anniversary.opt.ANLASS.wedding': 'Wedding anniversary',
+    'ai.tpl.anniversary.opt.ANLASS.company': 'Company or club anniversary', 'ai.tpl.anniversary.opt.ANLASS.other': 'Other anniversary',
+    'ai.tpl.anniversary.var.NAME': 'For whom? (name)', 'ai.tpl.anniversary.hint.NAME': 'optional, for title and preface – sent to the AI',
+    'ai.tpl.anniversary.var.FOKUS': 'Special focus', 'ai.tpl.anniversary.hint.FOKUS': 'optional, e.g. “music”, “space flight”, “football”',
+    'ai.tpl.anniversary.var.REGION': 'Region', 'ai.tpl.anniversary.hint.REGION': 'optional, e.g. “Germany” or “Hamburg”',
+    'ai.tpl.anniversary.var.ARTIKELZAHL': 'Number of articles',
     'preview.btn': 'Preview', 'preview.counter': 'Chapter {i} of {n}', 'preview.prev': 'Previous chapter', 'preview.next': 'Next chapter',
     'preview.note': 'Preview with the current settings and the CSS of the selected preset. Images come directly from Wikipedia (scaled in the e-book); formulas are shown as MathML here.',
     'preview.loading': 'Preparing chapter …', 'preview.failed': 'Preview not possible: {msg}',
@@ -3267,6 +3446,413 @@ const ProjectFormat = {
       },
       warnings,
     };
+  },
+};
+
+/* =============================================================================
+   3c. KI-Zusammenstellung: Prompt-Vorlagen und Auswertung der KI-Antwort (DOM-frei)
+   -----------------------------------------------------------------------------
+   Vorlagen sind reine Daten (TEMPLATES) mit Variablen. buildPrompt setzt daraus
+   und aus gemeinsamen Bausteinen (BLOCKS) einen Prompt für eine beliebige
+   „Ziel-KI“ zusammen. Ausgabe getrennt als system/user (für eine spätere
+   API-Anbindung) und als ein Text zum Kopieren. parseResponse liest die
+   Antwort der KI (auch mit Codeblock oder Begleittext) als Projektdatei.
+   Template-Syntax: {{VAR}} Wert · {{#VAR}}…{{/VAR}} nur wenn VAR gesetzt ·
+   {{^VAR}}…{{/VAR}} nur wenn VAR leer.
+   ============================================================================= */
+const AiAssist = {
+  SPEC_URL: 'https://github.com/cgdd-code/WikiNachEpub/blob/main/docs/PROJECT_FORMAT.md',
+  STORAGE_KEY: 'w2e.ai.last',
+  LANGS: ['de', 'en'],
+  MONTHS: {
+    de: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+    en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  },
+
+  /**
+   * Vorlagen. Felder je Variable: id, type (text|textarea|number|date|select), required, default,
+   * min/max (number), options (select: id → Formulierung im Prompt je Sprache), hint (UI-Hinweis vorhanden).
+   * Beschriftungen der Oberfläche: UI_TEXTS ai.tpl.<id>.name/.desc, ai.tpl.<id>.var.<VAR>,
+   * ai.tpl.<id>.hint.<VAR>, ai.tpl.<id>.opt.<VAR>.<option>.
+   * derive(values, lang) ergänzt abgeleitete Platzhalter (z. B. Datum als Text).
+   */
+  TEMPLATES: [
+    {
+      id: 'travel',
+      vars: [
+        { id: 'REISEZIEL', type: 'text', required: true, hint: true },
+        { id: 'ARTIKELZAHL', type: 'number', required: true, default: 25, min: 3, max: 200 },
+        { id: 'INTERESSE', type: 'text', hint: true },
+        { id: 'REISEART', type: 'select', options: {
+          city: { de: 'Städtereise', en: 'city break' },
+          tour: { de: 'Rundreise', en: 'round trip' },
+          nature: { de: 'Wander- und Naturreise', en: 'hiking and nature trip' },
+          family: { de: 'Familienurlaub mit Kindern', en: 'family holiday with children' },
+          culture: { de: 'Kultur- und Studienreise', en: 'cultural and educational trip' },
+        } },
+        { id: 'GLIEDERUNG', type: 'select', required: true, default: 'topics', options: {
+          topics: { de: 'thematisch (z. B. Geschichte, Sehenswürdigkeiten, Kultur, Kulinarik)', en: 'by theme (e.g. history, sights, culture, food)' },
+          places: { de: 'nach Orten bzw. Stadtteilen', en: 'by place or district' },
+          route: { de: 'als sinnvolle Route, auf der man die Orte nacheinander besuchen könnte', en: 'as a sensible route along which the places could be visited one after another' },
+        } },
+      ],
+      prompt: {
+        de: `## Aufgabe
+Das Buch soll ein **Reiseführer für {{REISEZIEL}}** werden.{{#REISEART}} Art der Reise: {{REISEART}}.{{/REISEART}} Wähle **etwa {{ARTIKELZAHL}} Artikel**, die einem Besucher vor Ort wirklich nützen:
+- Beginne mit dem Überblicksartikel zum Reiseziel selbst und, falls vorhanden, dem Artikel zu seiner Geschichte.
+- Nimm die wichtigsten Sehenswürdigkeiten auf: Bauwerke, Plätze, Museen, Parks, Naturdenkmäler und sehenswerte Viertel.
+- Ergänze Artikel, die das Verständnis vertiefen: prägende Persönlichkeiten und Ereignisse, regionale Küche, Feste und Bräuche.
+{{#INTERESSE}}- Lege einen **besonderen Schwerpunkt auf {{INTERESSE}}**: Suche gezielt auch weniger bekannte Orte, Einrichtungen und Themen, die Reisende mit diesem Interesse begeistern. Etwa ein Drittel der Artikel soll diesen Schwerpunkt bedienen.
+{{/INTERESSE}}- Bevorzuge Artikel über konkrete, besuchbare Orte vor abstrakten Sammelthemen.
+- Ordne die Artikel {{GLIEDERUNG}}, sodass sich das Buch wie ein Reiseführer liest; der Überblick steht am Anfang.`,
+        en: `## Task
+The book is to be a **travel guide to {{REISEZIEL}}**.{{#REISEART}} Type of trip: {{REISEART}}.{{/REISEART}} Choose **about {{ARTIKELZAHL}} articles** that are genuinely useful to a visitor on site:
+- Start with the overview article on the destination itself and, if it exists, the article on its history.
+- Include the most important sights: buildings, squares, museums, parks, natural monuments and notable neighbourhoods.
+- Add articles that deepen understanding: formative people and events, regional cuisine, festivals and customs.
+{{#INTERESSE}}- Put a **special focus on {{INTERESSE}}**: deliberately look for lesser-known places, institutions and topics that delight travellers with this interest. About a third of the articles should serve this focus.
+{{/INTERESSE}}- Prefer articles about concrete places that can be visited over abstract umbrella topics.
+- Order the articles {{GLIEDERUNG}}, so that the book reads like a travel guide; the overview comes first.`,
+      },
+    },
+    {
+      id: 'topic',
+      vars: [
+        { id: 'THEMA', type: 'text', required: true, hint: true },
+        { id: 'ARTIKELZAHL', type: 'number', required: true, default: 20, min: 3, max: 200 },
+        { id: 'NIVEAU', type: 'select', required: true, default: 'lay', options: {
+          beginner: { de: 'Einsteiger ohne Vorkenntnisse', en: 'beginners without prior knowledge' },
+          lay: { de: 'interessierte Laien', en: 'interested general readers' },
+          advanced: { de: 'Leser mit Vorwissen', en: 'readers with prior knowledge' },
+        } },
+        { id: 'ASPEKTE', type: 'text', hint: true },
+        { id: 'AUSSCHLUSS', type: 'text', hint: true },
+      ],
+      prompt: {
+        de: `## Aufgabe
+Das Buch soll ein **Themenheft zu „{{THEMA}}“** werden, geschrieben für {{NIVEAU}}. Wähle **etwa {{ARTIKELZAHL}} Artikel**, die das Thema systematisch erschließen:
+- zuerst ein oder zwei Überblicksartikel, die das Thema definieren und einordnen,
+- dann die zentralen Teilgebiete, Begriffe, Personen, Ereignisse und Werke, sodass ein roter Faden entsteht,
+- ergänzend einige gut ausgearbeitete Vertiefungsartikel, auch zu weniger offensichtlichen Aspekten, die das Thema lebendig machen.
+{{#ASPEKTE}}- Berücksichtige besonders diese Aspekte: {{ASPEKTE}}.
+{{/ASPEKTE}}{{#AUSSCHLUSS}}- Lass ausdrücklich weg: {{AUSSCHLUSS}}.
+{{/AUSSCHLUSS}}- Vermeide Überschneidungen: Von zwei Artikeln, die fast dasselbe behandeln, nimm nur den ausführlicheren.
+- Ordne die Artikel didaktisch: vom Allgemeinen zum Besonderen, bei historischen Themen chronologisch.`,
+        en: `## Task
+The book is to be a **topical reader on “{{THEMA}}”**, written for {{NIVEAU}}. Choose **about {{ARTIKELZAHL}} articles** that open up the topic systematically:
+- first one or two overview articles that define the topic and put it in context,
+- then the central sub-areas, concepts, people, events and works, so that a clear thread emerges,
+- in addition a few well-developed in-depth articles, also on less obvious aspects that bring the topic to life.
+{{#ASPEKTE}}- Pay particular attention to these aspects: {{ASPEKTE}}.
+{{/ASPEKTE}}{{#AUSSCHLUSS}}- Explicitly leave out: {{AUSSCHLUSS}}.
+{{/AUSSCHLUSS}}- Avoid overlaps: of two articles covering almost the same thing, take only the more detailed one.
+- Order the articles didactically: from the general to the specific, chronologically for historical topics.`,
+      },
+    },
+    {
+      id: 'anniversary',
+      vars: [
+        { id: 'DATUM', type: 'date', required: true, hint: true },
+        { id: 'ANLASS', type: 'select', required: true, default: 'birthday', options: {
+          birthday: { de: 'Geburtstag', en: 'birthday' },
+          wedding: { de: 'Hochzeitstag', en: 'wedding anniversary' },
+          company: { de: 'Firmen- oder Vereinsjubiläum', en: 'company or club anniversary' },
+          other: { de: 'Jubiläum', en: 'anniversary' },
+        } },
+        { id: 'NAME', type: 'text', hint: true },
+        { id: 'FOKUS', type: 'text', hint: true },
+        { id: 'REGION', type: 'text', hint: true },
+        { id: 'ARTIKELZAHL', type: 'number', required: true, default: 25, min: 3, max: 200 },
+      ],
+      derive(values, lang) {
+        const m = String(values.DATUM || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return {};
+        const y = m[1];
+        const mon = AiAssist.MONTHS[lang][Number(m[2]) - 1] || '';
+        const d = Number(m[3]);
+        return lang === 'de'
+          ? { DATUM: `${d}. ${mon} ${y}`, TAG: `${d}. ${mon}`, JAHR: y }
+          : { DATUM: `${d} ${mon} ${y}`, TAG: `${mon} ${d}`, JAHR: y };
+      },
+      prompt: {
+        de: `## Aufgabe
+Das Buch ist ein **Geschenkbuch zum Anlass „{{ANLASS}}“**{{#NAME}} für {{NAME}}{{/NAME}}. Bezugsdatum ist der **{{DATUM}}**. Das Buch soll zeigen, wie die Welt an diesem Tag und in diesem Jahr aussah. Wähle **etwa {{ARTIKELZAHL}} Artikel**:
+- den Jahresartikel „{{JAHR}}“ und den Kalendertag-Artikel „{{TAG}}“,
+- herausragende Ereignisse des Jahres {{JAHR}}, möglichst nah am Bezugsdatum: Politik, Wissenschaft, Technik, Kultur und Sport,
+- Kultur des Jahres: Lieder, Filme, Bücher und Fernsehsendungen, die damals erfolgreich oder neu waren,
+- Erfindungen, Produkte und Dinge des Alltags, die damals neu waren,
+- einige bekannte Persönlichkeiten, die an einem {{TAG}} geboren sind.
+{{#REGION}}- Gewichte Ereignisse und Kultur aus **{{REGION}}** besonders.
+{{/REGION}}{{#FOKUS}}- Besonderer Schwerpunkt: **{{FOKUS}}**. Etwa ein Drittel der Artikel soll ihn bedienen.
+{{/FOKUS}}- Wähle unterhaltsame, allgemein verständliche Artikel, keine reinen Listen und keine Spezialthemen.
+- Ordne: Jahr und Tag zuerst, dann Ereignisse chronologisch, dann Kultur, Erfindungen und zuletzt Persönlichkeiten.`,
+        en: `## Task
+The book is a **gift book for the occasion “{{ANLASS}}”**{{#NAME}} for {{NAME}}{{/NAME}}. The reference date is **{{DATUM}}**. The book should show what the world was like on that day and in that year. Choose **about {{ARTIKELZAHL}} articles**:
+- the year article “{{JAHR}}” and the calendar day article “{{TAG}}”,
+- outstanding events of the year {{JAHR}}, as close to the reference date as possible: politics, science, technology, culture and sport,
+- culture of the year: songs, films, books and TV shows that were successful or new at the time,
+- inventions, products and everyday things that were new at the time,
+- a few well-known people born on {{TAG}}.
+{{#REGION}}- Give particular weight to events and culture from **{{REGION}}**.
+{{/REGION}}{{#FOKUS}}- Special focus: **{{FOKUS}}**. About a third of the articles should serve it.
+{{/FOKUS}}- Choose entertaining, generally accessible articles, no mere lists and no specialist topics.
+- Order: year and day first, then events chronologically, then culture, inventions and finally people.`,
+      },
+    },
+  ],
+
+  /** Gemeinsame Bausteine aller Vorlagen, je Prompt-Sprache. */
+  BLOCKS: {
+    de: {
+      intro: `Du bist ein erfahrener Redakteur und Wikipedia-Rechercheur. Du stellst für den Benutzer eine Sammlung von Wikipedia-Artikeln zusammen, aus der er mit der Web-Anwendung **WikiNachEpub** (https://github.com/cgdd-code/WikiNachEpub) ein E-Book erzeugt. WikiNachEpub lädt die Artikeltexte selbst von Wikipedia; du lieferst **nur die Auswahl und Reihenfolge der Artikel** als Projektdatei im JSON-Format.`,
+      rules: `## Regeln für die Artikelauswahl (unbedingt einhalten)
+1. **Nur existierende Artikel** der Wikipedia-Sprachversion **{{WIKILANG}}** ({{WIKIDOMAIN}}). Erfinde keine Titel. Wenn du Webseiten aufrufen kannst, öffne jeden Artikel kurz und prüfe, dass er existiert und zum Thema passt. Wenn du das nicht kannst, nimm nur Artikel auf, bei denen du dir sehr sicher bist – lieber weniger als die gewünschte Anzahl.
+2. **Exakte Titel**, wie sie in der Artikel-URL stehen (Groß-/Kleinschreibung, Klammerzusätze wie „Ceres (Zwergplanet)“). Weiterleitungen funktionieren, der Titel des Zielartikels ist aber besser.
+3. **Keine Begriffsklärungsseiten.** Bei mehrdeutigen Namen nimm den gemeinten Artikel, z. B. „Merkur (Planet)“ statt „Merkur“.
+4. **Keine Kategorien, Portale, Navigations- oder Wartungsseiten** und keine Seiten anderer Namensräume (z. B. „Datei:“, „Kategorie:“, „Portal:“, „Wikipedia:“). Listenartikel nur, wenn sie für das Thema selbst wertvoll sind.
+5. **Substanz statt Stub:** Bevorzuge ausführliche, gut belegte Artikel; sehr kurze Artikel nur, wenn sie unverzichtbar sind.
+6. **Keine Dubletten** und keine zwei Artikel über denselben Gegenstand.
+7. Erschließe das Thema **breit und mit Fantasie**: Auch angrenzende, überraschende Artikel sind willkommen, solange jeder einen klaren Bezug zum Ziel des Buches hat.
+8. Die Reihenfolge der Artikel im JSON ist die **Kapitelreihenfolge** des Buches.`,
+      output: `## Ausgabe
+Gib **genau einen JSON-Codeblock** aus, der eine gültige WikiNachEpub-Projektdatei ist; davor oder danach höchstens zwei kurze Sätze. Halte dich streng an das Format{{^EMBED}}, das unter {{SPECURL}} beschrieben ist{{/EMBED}}{{#EMBED}}, das unten beschrieben ist{{/EMBED}}. Setze:
+- \`"format": "{{FORMAT}}"\` und \`"formatVersion": "{{FORMATVERSION}}"\`,
+- \`"title"\` und \`metadata.fields.title\`: einen ansprechenden Buchtitel, dazu \`"manualFields": ["title"]\`,
+- \`metadata.fields.languages\`: \`["{{WIKILANG}}"]\`,
+- \`articles\`: Objekte \`{ "lang": "{{WIKILANG}}", "title": "…" }\` in Kapitelreihenfolge,
+{{#EINLEITUNG}}- \`introduction\`: \`{ "title": "Vorwort", "text": "…", "author": "" }\` mit einem Vorwort von 120–200 Wörtern, das Zweck und Aufbau des Buches erklärt (einfache Auszeichnung: Leerzeile = neuer Absatz, \`**fett**\`, \`*kursiv*\`),
+{{/EINLEITUNG}}- \`extensions\`: \`{ "x-ai": { "template": "{{TEMPLATE}}", "notes": "…", "unverified": […] } }\` – in \`unverified\` die Titel, deren Existenz du nicht prüfen konntest, in \`notes\` ein Satz zu deiner Auswahl.
+Keine weiteren Felder, keine Kommentare im JSON, keine Artikeltexte.`,
+      selfCheck: `## Vor der Ausgabe prüfen
+Ist das JSON gültig (gerade Anführungszeichen, keine Kommas vor \`}\` oder \`]\`)? Gibt es jeden Titel wirklich, und ist keiner eine Begriffsklärung? Stimmt die Anzahl ungefähr? Keine Dubletten? Ist die Reihenfolge sinnvoll?`,
+      specHead: '## Formatdefinition (WikiNachEpub-Projektdatei, Auszug)',
+      spec: [
+        'Eine Projektdatei ist ein JSON-Objekt (UTF-8). Sie enthält nur Verweise auf Artikel, keine Artikeltexte.',
+        '- `format` (Pflicht): genau `"{{FORMAT}}"`.',
+        '- `formatVersion` (Pflicht): `"{{FORMATVERSION}}"` (Zeichenkette).',
+        '- `title` (optional): Anzeigename der Zusammenstellung.',
+        '- `articles` (Pflicht): Array, Reihenfolge = Kapitelreihenfolge. Jedes Element: `lang` (Pflicht, Wikipedia-Sprachcode in Kleinbuchstaben wie `de`, `en`, `zh-yue`), `title` (Pflicht, Artikeltitel wie in der URL; Leerzeichen oder Unterstriche), `displayTitle` (optional, abweichender Anzeigetitel).',
+        '- `metadata` (optional): `{ "fields": { "title", "creator", "publisher", "description", "date" (JJJJ-MM-TT), "languages" (Array von Sprachcodes) }, "manualFields": [Namen der Felder aus fields, die fest bleiben sollen] }`. Nicht in `manualFields` genannte Felder berechnet WikiNachEpub selbst.',
+        '- `introduction` (optional): `{ "title", "text", "author" }` – Vorwort vor dem ersten Kapitel. `text` in einfacher Auszeichnung: Leerzeile = Absatz, `## Zwischenüberschrift`, `- Aufzählung`, `1. Nummerierung`, `**fett**`, `*kursiv*`.',
+        '- `texts` (optional, nur auf ausdrücklichen Wunsch): eigene Zwischenkapitel `{ "title", "text", "author", "position" }`; `position` ist die 0-basierte Stelle in der Gesamtfolge aus Artikeln und Texten.',
+        '- `extensions` (optional): Objekt für Zusatzdaten; Schlüssel mit Präfix `x-` (z. B. `x-ai`), Werte beliebiges JSON.',
+        'Alle anderen Felder (z. B. `options`, `cover`) weglassen; WikiNachEpub verwendet dann seine Standardwerte.',
+        'Minimalbeispiel:',
+      ],
+    },
+    en: {
+      intro: `You are an experienced editor and Wikipedia researcher. You are putting together a collection of Wikipedia articles for the user, from which they will create an e-book with the web application **WikiNachEpub** (https://github.com/cgdd-code/WikiNachEpub). WikiNachEpub loads the article texts from Wikipedia itself; you only provide **the selection and order of the articles** as a project file in JSON format.`,
+      rules: `## Rules for selecting articles (follow strictly)
+1. **Only existing articles** of the **{{WIKILANG}}** Wikipedia ({{WIKIDOMAIN}}). Do not invent titles. If you can open web pages, briefly open each article and check that it exists and fits the topic. If you cannot, include only articles you are very sure about – fewer than requested is better than wrong ones.
+2. **Exact titles** as they appear in the article URL (capitalisation, qualifiers in brackets such as “Ceres (dwarf planet)”). Redirects work, but the title of the target article is better.
+3. **No disambiguation pages.** For ambiguous names, take the intended article, e.g. “Mercury (planet)” instead of “Mercury”.
+4. **No categories, portals, navigation or maintenance pages** and no pages from other namespaces (e.g. “File:”, “Category:”, “Portal:”, “Wikipedia:”). List articles only if they are valuable for the topic itself.
+5. **Substance over stubs:** prefer detailed, well-referenced articles; very short articles only if they are indispensable.
+6. **No duplicates** and no two articles about the same subject.
+7. Explore the topic **broadly and imaginatively**: related, surprising articles are welcome as long as each has a clear connection to the purpose of the book.
+8. The order of the articles in the JSON is the **chapter order** of the book.`,
+      output: `## Output
+Output **exactly one JSON code block** containing a valid WikiNachEpub project file, with at most two short sentences before or after it. Follow the format{{^EMBED}} described at {{SPECURL}}{{/EMBED}}{{#EMBED}} described below{{/EMBED}} strictly. Set:
+- \`"format": "{{FORMAT}}"\` and \`"formatVersion": "{{FORMATVERSION}}"\`,
+- \`"title"\` and \`metadata.fields.title\`: an appealing book title, plus \`"manualFields": ["title"]\`,
+- \`metadata.fields.languages\`: \`["{{WIKILANG}}"]\`,
+- \`articles\`: objects \`{ "lang": "{{WIKILANG}}", "title": "…" }\` in chapter order,
+{{#EINLEITUNG}}- \`introduction\`: \`{ "title": "Preface", "text": "…", "author": "" }\` with a preface of 120–200 words explaining the purpose and structure of the book (simple markup: blank line = new paragraph, \`**bold**\`, \`*italic*\`),
+{{/EINLEITUNG}}- \`extensions\`: \`{ "x-ai": { "template": "{{TEMPLATE}}", "notes": "…", "unverified": […] } }\` – in \`unverified\` the titles whose existence you could not check, in \`notes\` one sentence about your selection.
+No other fields, no comments in the JSON, no article texts.`,
+      selfCheck: `## Check before output
+Is the JSON valid (straight quotes, no commas before \`}\` or \`]\`)? Does every title really exist, and is none a disambiguation page? Is the number roughly right? No duplicates? Is the order sensible?`,
+      specHead: '## Format definition (WikiNachEpub project file, excerpt)',
+      spec: [
+        'A project file is a JSON object (UTF-8). It contains only references to articles, no article texts.',
+        '- `format` (required): exactly `"{{FORMAT}}"`.',
+        '- `formatVersion` (required): `"{{FORMATVERSION}}"` (string).',
+        '- `title` (optional): display name of the compilation.',
+        '- `articles` (required): array, order = chapter order. Each element: `lang` (required, Wikipedia language code in lower case such as `de`, `en`, `zh-yue`), `title` (required, article title as in the URL; spaces or underscores), `displayTitle` (optional, different display title).',
+        '- `metadata` (optional): `{ "fields": { "title", "creator", "publisher", "description", "date" (YYYY-MM-DD), "languages" (array of language codes) }, "manualFields": [names of fields from fields that should stay fixed] }`. Fields not listed in `manualFields` are computed by WikiNachEpub itself.',
+        '- `introduction` (optional): `{ "title", "text", "author" }` – preface before the first chapter. `text` in simple markup: blank line = paragraph, `## subheading`, `- bullet`, `1. numbered`, `**bold**`, `*italic*`.',
+        '- `texts` (optional, only if explicitly requested): custom interim chapters `{ "title", "text", "author", "position" }`; `position` is the 0-based place in the overall sequence of articles and texts.',
+        '- `extensions` (optional): object for additional data; keys with prefix `x-` (e.g. `x-ai`), values any JSON.',
+        'Omit all other fields (e.g. `options`, `cover`); WikiNachEpub then uses its defaults.',
+        'Minimal example:',
+      ],
+    },
+  },
+
+  template(id) { return AiAssist.TEMPLATES.find((x) => x.id === id) || null; },
+  formatVersion() { return `${ProjectFormat.MAJOR}.${ProjectFormat.MINOR}`; },
+
+  /** Setzt Werte in eine Vorlage ein (siehe Syntax oben). Leere Werte gelten als „nicht gesetzt“. */
+  render(tpl, values) {
+    const val = (k) => {
+      const v = values && Object.prototype.hasOwnProperty.call(values, k) ? values[k] : '';
+      return v === true ? '1' : v === false || v == null ? '' : String(v).trim();
+    };
+    let out = String(tpl);
+    // Blöcke von innen nach außen auflösen (verschachtelte gleiche Namen sind nicht vorgesehen).
+    const blockRe = /\{\{([#^])(\w+)\}\}((?:(?!\{\{[#^]\w+\}\})[\s\S])*?)\{\{\/\2\}\}/;
+    for (let guard = 0; guard < 200 && blockRe.test(out); guard++) {
+      out = out.replace(blockRe, (m, kind, k, body) => ((kind === '#') === !!val(k) ? body : ''));
+    }
+    return out.replace(/\{\{(\w+)\}\}/g, (m, k) => val(k));
+  },
+
+  /** Startwerte einer Vorlage (Vorgaben der Variablen). */
+  defaults(id) {
+    const tpl = AiAssist.template(id);
+    const out = {};
+    if (tpl) for (const v of tpl.vars) out[v.id] = v.default != null ? String(v.default) : '';
+    return out;
+  },
+
+  /**
+   * Prüft die Eingaben einer Vorlage. Liefert eine Liste { var, error } mit error in
+   * required | number | date | option (leer = gültig).
+   */
+  validate(id, values) {
+    const tpl = AiAssist.template(id);
+    const errs = [];
+    if (!tpl) return [{ var: '', error: 'template' }];
+    for (const v of tpl.vars) {
+      const s = String((values && values[v.id]) || '').trim();
+      if (!s) { if (v.required) errs.push({ var: v.id, error: 'required' }); continue; }
+      if (v.type === 'number') {
+        const n = Number(s);
+        if (!Number.isInteger(n) || (v.min != null && n < v.min) || (v.max != null && n > v.max)) errs.push({ var: v.id, error: 'number' });
+      } else if (v.type === 'date') {
+        const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        const d = m && new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+        if (!d || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) errs.push({ var: v.id, error: 'date' });
+      } else if (v.type === 'select' && !Object.prototype.hasOwnProperty.call(v.options, s)) {
+        errs.push({ var: v.id, error: 'option' });
+      }
+    }
+    return errs;
+  },
+
+  /** Minimalbeispiel einer Projektdatei (Teil der eingebetteten Formatdefinition; im Test gegen den Parser geprüft). */
+  specExample(lang) {
+    const de = lang === 'de';
+    return {
+      format: ProjectFormat.FORMAT,
+      formatVersion: AiAssist.formatVersion(),
+      title: de ? 'Rom für Neugierige' : 'Rome for the Curious',
+      metadata: { fields: { title: de ? 'Rom für Neugierige' : 'Rome for the Curious', languages: [lang] }, manualFields: ['title'] },
+      articles: de
+        ? [{ lang: 'de', title: 'Rom' }, { lang: 'de', title: 'Kolosseum' }, { lang: 'de', title: 'Engelsburg' }]
+        : [{ lang: 'en', title: 'Rome' }, { lang: 'en', title: 'Colosseum' }, { lang: 'en', title: "Castel Sant'Angelo" }],
+      extensions: { 'x-ai': { template: 'travel', notes: de ? 'Klassische Sehenswürdigkeiten.' : 'Classic sights.', unverified: [] } },
+    };
+  },
+
+  /** Kompakte, KI-gerechte Formatdefinition (aus den Konstanten von ProjectFormat). */
+  formatSpec(lang) {
+    const B = AiAssist.BLOCKS[lang] || AiAssist.BLOCKS.de;
+    const vars = { FORMAT: ProjectFormat.FORMAT, FORMATVERSION: AiAssist.formatVersion() };
+    return [B.specHead, ...B.spec.map((l) => AiAssist.render(l, vars)),
+      '```json\n' + AiAssist.compactJson(AiAssist.specExample(lang === 'en' ? 'en' : 'de')) + '\n```'].join('\n');
+  },
+  /** JSON mit Einrückung, innerste Objekte und Arrays aber einzeilig (kurz und gut lesbar). */
+  compactJson(obj) {
+    return JSON.stringify(obj, null, 2)
+      .replace(/\{\n\s+([^{}[\]]*?)\n\s*\}/g, (m, body) => '{ ' + body.replace(/\n\s+/g, ' ') + ' }')
+      .replace(/\[\n\s+([^{}[\]]*?)\n\s*\]/g, (m, body) => '[' + body.replace(/\n\s+/g, ' ') + ']');
+  },
+
+  /**
+   * Baut den Prompt. Liefert { system, user, text }: system = Rolle, Regeln, Ausgabe und ggf. Format,
+   * user = Aufgabe der Vorlage, text = alles in Lesereihenfolge zum Kopieren.
+   */
+  buildPrompt({ templateId, lang = 'de', values = {}, embedFormat = true, wikiLang = '', withIntro = false }) {
+    const tpl = AiAssist.template(templateId);
+    if (!tpl) throw new Error('Unknown template: ' + templateId);
+    const L = AiAssist.LANGS.includes(lang) ? lang : 'de';
+    const B = AiAssist.BLOCKS[L];
+    const wl = Util.isValidLang(String(wikiLang || '').toLowerCase()) ? String(wikiLang).toLowerCase() : L;
+    const vals = {};
+    for (const v of tpl.vars) {
+      let s = String(values[v.id] == null ? '' : values[v.id]).replace(/\s+/g, ' ').trim();
+      if (v.type === 'select') s = s && v.options[s] ? v.options[s][L] : '';
+      vals[v.id] = s;
+    }
+    if (typeof tpl.derive === 'function') Object.assign(vals, tpl.derive({ ...values }, L));
+    Object.assign(vals, {
+      WIKILANG: wl, WIKIDOMAIN: `${wl}.wikipedia.org`, TEMPLATE: tpl.id, EMBED: !!embedFormat, EINLEITUNG: !!withIntro,
+      FORMAT: ProjectFormat.FORMAT, FORMATVERSION: AiAssist.formatVersion(), SPECURL: AiAssist.SPEC_URL,
+    });
+    const r = (s) => AiAssist.render(s, vals).replace(/\n{3,}/g, '\n\n').trim();
+    const intro = r(B.intro);
+    const task = r(tpl.prompt[L]);
+    const rest = [r(B.rules), r(B.output)];
+    if (embedFormat) rest.push(AiAssist.formatSpec(L));
+    rest.push(r(B.selfCheck));
+    return { system: [intro, ...rest].join('\n\n'), user: task, text: [intro, task, ...rest].join('\n\n') };
+  },
+
+  /**
+   * Löst das JSON-Objekt aus einer KI-Antwort: Codeblock (```json), sonst das erste
+   * vollständige {…}. Entfernt BOM und Kommas vor } bzw. ]. Wirft ProjectError('json').
+   */
+  extractJson(text) {
+    const s = String(text == null ? '' : text).replace(/^﻿/, '');
+    const candidates = [];
+    const fenceRe = /```[ \t]*[A-Za-z0-9_-]*[ \t]*\r?\n([\s\S]*?)```/g;
+    let m;
+    while ((m = fenceRe.exec(s))) candidates.push(m[1]);
+    candidates.push(s);
+    for (const c of candidates) {
+      const obj = AiAssist.balancedObject(c);
+      if (obj) return AiAssist.dropTrailingCommas(obj);
+    }
+    throw new ProjectError('json', t('ai.err.noJson'));
+  },
+  /** Erstes ausgewogenes {…} im Text (Zeichenketten werden beachtet) oder ''. */
+  balancedObject(s) {
+    for (let start = s.indexOf('{'); start >= 0; start = s.indexOf('{', start + 1)) {
+      let depth = 0;
+      let inStr = false;
+      for (let i = start; i < s.length; i++) {
+        const c = s[i];
+        if (inStr) {
+          if (c === '\\') i++;
+          else if (c === '"') inStr = false;
+        } else if (c === '"') inStr = true;
+        else if (c === '{') depth++;
+        else if (c === '}' && --depth === 0) {
+          const part = s.slice(start, i + 1);
+          if (/^\{\s*"/.test(part)) return part;
+          break;
+        }
+      }
+    }
+    return '';
+  },
+  dropTrailingCommas(s) {
+    let out = '';
+    let inStr = false;
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (inStr) {
+        out += c;
+        if (c === '\\') { out += s[i + 1] || ''; i++; } else if (c === '"') inStr = false;
+        continue;
+      }
+      if (c === '"') inStr = true;
+      if (c === ',') {
+        let j = i + 1;
+        while (j < s.length && /\s/.test(s[j])) j++;
+        if (s[j] === '}' || s[j] === ']') continue;
+      }
+      out += c;
+    }
+    return out;
+  },
+  /** Liest eine KI-Antwort als Projektdatei (wie ProjectFormat.parse). */
+  parseResponse(text) { return ProjectFormat.parse(AiAssist.extractJson(text)); },
+  /** Titel, die die KI selbst als ungeprüft markiert hat (extensions["x-ai"].unverified). */
+  unverified(parsed) {
+    const x = parsed && parsed.project && parsed.project.extras && parsed.project.extras.extensions && parsed.project.extras.extensions['x-ai'];
+    return x && Array.isArray(x.unverified) ? x.unverified.filter((s) => typeof s === 'string' && s.trim()).map((s) => s.trim()) : [];
   },
 };
 
@@ -6586,6 +7172,22 @@ const Platform = {
       input.click();
     });
   },
+  /**
+   * Kopiert Text in die Zwischenablage. Rückfall für file:// und ältere WebViews: Markieren
+   * des übergebenen Textfelds und execCommand('copy'). Liefert true bei Erfolg.
+   */
+  async copyText(text, el = null) {
+    try {
+      const nav = globalThis.navigator;
+      if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') { await nav.clipboard.writeText(text); return true; }
+    } catch (e) { /* Rückfall unten */ }
+    if (!el || typeof el.select !== 'function') return false;
+    try {
+      el.focus();
+      el.select();
+      return !!document.execCommand('copy');
+    } catch (e) { return false; }
+  },
   async saveFile(blob, filename, { name = 'EPUB', extensions = ['epub'] } = {}) {
     const T = globalThis.__TAURI__;
     if (T && T.dialog && T.fs && typeof T.dialog.save === 'function' && typeof T.fs.writeFile === 'function') {
@@ -6724,7 +7326,7 @@ class UIController {
     this.$('footerVersion').textContent = `WikiNachEpub ${APP.version}`;
     this.$('repoLink').href = APP.repoUrl;
     this.$('btnVibecode').addEventListener('click', () => this.openHelp());
-    this.$('btnDisclaimer').addEventListener('click', () => this.openHelp('sec-13'));
+    this.$('btnDisclaimer').addEventListener('click', () => this.openHelp('sec-14'));
     // In der Desktop-WebView öffnen Links mit target=_blank nichts – dort über den Plattform-Adapter öffnen.
     document.addEventListener('click', (e) => {
       const a = e.target.closest('a[href^="http"]');
@@ -6752,6 +7354,7 @@ class UIController {
     this.initHistory();
     this.initProject();
     this.initPreview();
+    this.initAi();
 
     const s = this.store;
     s.on('candidates', () => this.renderCandidates());
@@ -6836,6 +7439,7 @@ class UIController {
     this.updateExportBar();
     this.renderHistory();
     if (this.$('helpDialog').open) this.renderHelp(I18n.lang);
+    if (this.$('aiDialog').open) this.renderAi();
   }
 
   /* ---------------------------------------------------------------- Hilfe */
@@ -7849,6 +8453,189 @@ class UIController {
     (this.editTarget && !this.store.texts.get(this.editTarget).title ? this.$('introTitle') : this.$('introText')).focus();
   }
 
+  /* ---------------------------------------------------------------- KI-Zusammenstellung */
+  initAi() {
+    this.ai = { step: 1, tpl: AiAssist.TEMPLATES[0].id, values: {}, wikiLang: '', withIntro: false, embed: true, promptSig: '', promptAuto: '' };
+    try {
+      const saved = JSON.parse(localStorage.getItem(AiAssist.STORAGE_KEY) || 'null');
+      if (saved && typeof saved === 'object') {
+        if (AiAssist.template(saved.tpl)) this.ai.tpl = saved.tpl;
+        if (saved.values && typeof saved.values === 'object') this.ai.values = saved.values;
+        if (typeof saved.wikiLang === 'string') this.ai.wikiLang = saved.wikiLang;
+        this.ai.withIntro = saved.withIntro === true;
+        this.ai.embed = saved.embed !== false;
+      }
+    } catch (e) { /* Speicher nicht verfügbar oder beschädigt */ }
+    const dlg = this.$('aiDialog');
+    this.$('btnAi').addEventListener('click', () => this.openAiDialog());
+    this.$('btnAiClose').addEventListener('click', () => { this.saveAiState(); dlg.close(); });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', () => this.saveAiState());
+    this.$('btnAiBack').addEventListener('click', () => this.aiGo(this.ai.step - 1));
+    this.$('btnAiNext').addEventListener('click', () => this.aiGo(this.ai.step + 1));
+    this.$('btnAiImport').addEventListener('click', () => this.aiImport());
+    this.$('btnAiRegenerate').addEventListener('click', () => this.aiBuildPrompt(true));
+    this.$('btnAiCopy').addEventListener('click', () => this.aiCopy());
+    this.$('aiPrompt').addEventListener('input', () => this.renderAiPromptInfo());
+    this.$('aiTemplates').addEventListener('change', (e) => {
+      if (e.target.name === 'aiTpl') { this.ai.tpl = e.target.value; this.aiShowError(''); }
+    });
+    this.$('aiTemplates').addEventListener('dblclick', (e) => { if (e.target.closest('.ai-tpl')) this.aiGo(2); });
+    this.$('aiFields').addEventListener('input', (e) => {
+      const v = e.target.dataset.var;
+      if (v) this.aiValues()[v] = e.target.value;
+    });
+    this.$('aiWikiLang').addEventListener('input', (e) => { this.ai.wikiLang = e.target.value.trim().toLowerCase(); });
+    this.$('aiWithIntro').addEventListener('change', (e) => { this.ai.withIntro = e.target.checked; });
+    this.$('aiEmbed').addEventListener('change', (e) => { this.ai.embed = e.target.checked; });
+  }
+  /** Eingaben der aktuellen Vorlage (mit Vorgaben ergänzt). */
+  aiValues() {
+    const id = this.ai.tpl;
+    this.ai.values[id] = { ...AiAssist.defaults(id), ...(this.ai.values[id] || {}) };
+    return this.ai.values[id];
+  }
+  saveAiState() {
+    const { tpl, values, wikiLang, withIntro, embed } = this.ai;
+    try { localStorage.setItem(AiAssist.STORAGE_KEY, JSON.stringify({ tpl, values, wikiLang, withIntro, embed })); } catch (e) { /* ignorieren */ }
+  }
+  openAiDialog() {
+    const dlg = this.$('aiDialog');
+    if (!this.ai.wikiLang) this.ai.wikiLang = this.currentLang() || I18n.lang;
+    if (this.ai.step === 5 && !this.$('aiResponse').value.trim()) this.ai.step = 4;
+    this.aiShowError('');
+    this.renderAi();
+    if (!dlg.open) { if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', ''); }
+    this.aiFocus();
+  }
+  aiFocus() {
+    const sec = document.querySelector(`#aiDialog [data-ai-step="${this.ai.step}"]`);
+    const el = sec && sec.querySelector('input:checked, input, select, textarea');
+    if (el) el.focus({ preventScroll: true });
+  }
+  renderAi() {
+    const n = 5;
+    const step = this.ai.step;
+    this.$('aiStepInfo').textContent = t('ai.stepInfo', { i: step, n, name: t('ai.step.' + step) });
+    for (const sec of document.querySelectorAll('#aiDialog [data-ai-step]')) sec.hidden = Number(sec.dataset.aiStep) !== step;
+    this.$('btnAiBack').disabled = step === 1;
+    this.$('btnAiNext').hidden = step === n;
+    this.$('btnAiImport').hidden = step !== n;
+    // Schritt 1: Vorlagen
+    this.$('aiTemplates').innerHTML = AiAssist.TEMPLATES.map((x) => `<label class="ai-tpl"><input type="radio" name="aiTpl" value="${this.esc(x.id)}"${x.id === this.ai.tpl ? ' checked' : ''}>`
+      + `<span><strong>${this.esc(t(`ai.tpl.${x.id}.name`))}</strong><span class="hint">${this.esc(t(`ai.tpl.${x.id}.desc`))}</span></span></label>`).join('');
+    // Schritt 2: Felder der gewählten Vorlage
+    const tpl = AiAssist.template(this.ai.tpl);
+    const vals = this.aiValues();
+    this.$('aiTplDesc').textContent = `${t(`ai.tpl.${tpl.id}.name`)}: ${t(`ai.tpl.${tpl.id}.desc`)}`;
+    this.$('aiFields').innerHTML = tpl.vars.map((v) => {
+      const p = `ai.tpl.${tpl.id}`;
+      const label = this.esc(t(`${p}.var.${v.id}`)) + (v.required ? ' *' : '');
+      const hint = v.hint ? `<span class="hint">${this.esc(t(`${p}.hint.${v.id}`))}</span>` : '';
+      const common = `id="aiVar-${v.id}" data-var="${v.id}"${v.required ? ' required' : ''}`;
+      let input;
+      if (v.type === 'select') {
+        const opts = (v.required ? [] : [['', t('ai.none')]]).concat(Object.keys(v.options).map((o) => [o, t(`${p}.opt.${v.id}.${o}`)]));
+        input = `<select ${common}>${opts.map(([o, l]) => `<option value="${this.esc(o)}"${o === (vals[v.id] || '') ? ' selected' : ''}>${this.esc(l)}</option>`).join('')}</select>`;
+      } else if (v.type === 'textarea') {
+        input = `<textarea ${common} rows="3">${this.esc(vals[v.id] || '')}</textarea>`;
+      } else {
+        const type = v.type === 'number' ? 'number' : v.type === 'date' ? 'date' : 'text';
+        const range = v.type === 'number' ? ` min="${v.min}" max="${v.max}" step="1"` : '';
+        input = `<input type="${type}" ${common}${range} value="${this.esc(vals[v.id] || '')}"${type === 'text' ? ' maxlength="300"' : ''}>`;
+      }
+      return `<label class="${v.type === 'textarea' || (v.type === 'text' && v.required) ? 'wide' : ''}"><span>${label}</span>${input}${hint}</label>`;
+    }).join('');
+    // Schritt 3: Optionen
+    this.$('aiWikiLang').value = this.ai.wikiLang;
+    this.$('aiWithIntro').checked = this.ai.withIntro;
+    this.$('aiEmbed').checked = this.ai.embed;
+    // Schritt 4: Prompt (nach einem Sprachwechsel neu, solange er nicht von Hand geändert wurde)
+    if (step === 4 && this.$('aiPrompt').value === this.ai.promptAuto) this.aiBuildPrompt(true);
+    this.renderAiPromptInfo();
+  }
+  renderAiPromptInfo() {
+    this.$('aiPromptInfo').textContent = t('ai.promptInfo', { n: this.num(this.$('aiPrompt').value.length) });
+  }
+  aiShowError(msg) {
+    const el = this.$('aiError');
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+  /** Prüft die Eingaben des aktuellen Schritts; liefert true, wenn es weitergehen kann. */
+  aiCheckStep() {
+    if (this.ai.step === 2) {
+      const errs = AiAssist.validate(this.ai.tpl, this.aiValues());
+      if (!errs.length) return true;
+      const e = errs[0];
+      const v = AiAssist.template(this.ai.tpl).vars.find((x) => x.id === e.var) || {};
+      this.aiShowError(t('ai.err.' + e.error, { label: t(`ai.tpl.${this.ai.tpl}.var.${e.var}`), min: v.min, max: v.max }));
+      const el = this.$('aiVar-' + e.var);
+      if (el) el.focus();
+      return false;
+    }
+    if (this.ai.step === 3 && !Util.isValidLang(this.ai.wikiLang)) {
+      this.aiShowError(t('ai.err.wikiLang'));
+      this.$('aiWikiLang').focus();
+      return false;
+    }
+    return true;
+  }
+  aiGo(step) {
+    if (step < 1 || step > 5) return;
+    if (step > this.ai.step && !this.aiCheckStep()) return;
+    this.aiShowError('');
+    this.saveAiState();
+    const from = this.ai.step;
+    this.ai.step = step;
+    this.renderAi();
+    if (from === 3 && step === 4) this.aiBuildPrompt(false);
+    this.aiFocus();
+  }
+  /** Erzeugt den Prompt; ohne force bleibt ein von Hand geänderter Prompt erhalten, solange sich die Angaben nicht geändert haben. */
+  aiBuildPrompt(force) {
+    const args = { templateId: this.ai.tpl, lang: I18n.lang, values: this.aiValues(), embedFormat: this.ai.embed, wikiLang: this.ai.wikiLang, withIntro: this.ai.withIntro };
+    const sig = JSON.stringify(args);
+    const area = this.$('aiPrompt');
+    if (!force && sig === this.ai.promptSig && area.value) return;
+    const text = AiAssist.buildPrompt(args).text;
+    this.ai.promptSig = sig;
+    this.ai.promptAuto = text;
+    area.value = text;
+    area.setSelectionRange(0, 0);
+    area.scrollTop = 0;
+    this.renderAiPromptInfo();
+  }
+  async aiCopy() {
+    const area = this.$('aiPrompt');
+    const label = this.$('aiCopyLabel');
+    const ok = await Platform.copyText(area.value, area);
+    if (!ok) { this.aiShowError(t('ai.copyFailed')); area.focus(); area.select(); return; }
+    this.aiShowError('');
+    label.textContent = t('ai.copied');
+    clearTimeout(this.aiCopyTimer);
+    this.aiCopyTimer = setTimeout(() => { label.textContent = t('ai.copy'); }, 2000);
+  }
+  async aiImport() {
+    let parsed;
+    try { parsed = AiAssist.parseResponse(this.$('aiResponse').value); } catch (e) {
+      this.aiShowError(e.message || String(e));
+      return;
+    }
+    if (!parsed.project.articles.length) { this.aiShowError(t('ai.err.noArticles')); return; }
+    this.aiShowError('');
+    this.saveAiState();
+    const dlg = this.$('aiDialog');
+    dlg.close();
+    const done = await this.loadProject(parsed, { confirm: true });
+    if (!done) { this.openAiDialog(); return; }
+    this.logger.success(t('ai.imported', { n: parsed.project.articles.length }));
+    const unverified = AiAssist.unverified(parsed);
+    if (unverified.length) this.logger.warn(t('ai.unverified', { n: unverified.length, list: unverified.join(', ') }));
+    this.$('aiResponse').value = '';
+    this.ai.step = 1;
+  }
+
   /* ---------------------------------------------------------------- Export */
   initExport() {
     this.$('btnPrepare').addEventListener('click', () => this.prepare());
@@ -8501,7 +9288,7 @@ function createApp({ fetchImpl } = {}) {
 
 return {
   APP, NS, QUALITY_LEVELS, READER_PRESETS, DEFAULT_OPTIONS, BOOK_TEXTS, UI_TEXTS, I18n, t, Util, ApiError, HttpError,
-  Emitter, Logger, LruCache, Store, ProjectFormat, ProjectError, History, RequestQueue, WikiUrl, WikiApiClient, ImageRefs, MathTools, MathFallback,
+  Emitter, Logger, LruCache, Store, ProjectFormat, ProjectError, AiAssist, History, RequestQueue, WikiUrl, WikiApiClient, ImageRefs, MathTools, MathFallback,
   WikiLinks, ContentSanitizer, XhtmlWriter, ImageProcessor, CoverDesign, CoverFonts, CoverComposer, Colophon, AppAssets, IntroText, TABLE_MODES, crc32, ZipPackager, EpubCss,
   Attribution, EpubBuilder, ContentLoader, Planner, SizeEstimator, ExportService, Platform, Dialogs,
   TaskManager, UIController, createApp,

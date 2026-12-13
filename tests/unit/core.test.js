@@ -288,6 +288,96 @@
     }
   }
 
+  // --- KI-Zusammenstellung (AiAssist, 2.3)
+  {
+    const { AiAssist: AI, ProjectFormat: PF, ProjectError: PE } = W2E;
+    eq(AI.render('a {{X}} b', { X: ' 1 ' }), 'a 1 b', 'ai: render Wert');
+    eq(AI.render('a{{#X}} [{{X}}]{{/X}}{{^X}} leer{{/X}}', { X: '' }), 'a leer', 'ai: render leerer Block');
+    eq(AI.render('a{{#X}} [{{X}}]{{/X}}{{^X}} leer{{/X}}', { X: 'v' }), 'a [v]', 'ai: render gesetzter Block');
+    eq(AI.render('{{#A}}A{{#B}}B{{/B}}{{/A}}', { A: '1', B: '' }), 'A', 'ai: render verschachtelt');
+    eq(AI.render('{{#F}}ja{{/F}}', { F: true }) + AI.render('{{#F}}ja{{/F}}', { F: false }), 'ja', 'ai: render Flags');
+    eq(AI.render('{{UNBEKANNT}}x', {}), 'x', 'ai: render unbekannter Platzhalter');
+
+    // Eingabeprüfung
+    eq(AI.validate('topic', { THEMA: '', ARTIKELZAHL: '20', NIVEAU: 'lay' }).map((e) => e.error), ['required'], 'ai: Pflichtfeld');
+    eq(AI.validate('topic', { THEMA: 'X', ARTIKELZAHL: '2', NIVEAU: 'lay' }).map((e) => e.error), ['number'], 'ai: Zahl zu klein');
+    eq(AI.validate('topic', { THEMA: 'X', ARTIKELZAHL: '20', NIVEAU: 'foo' }).map((e) => e.error), ['option'], 'ai: Auswahl ungültig');
+    eq(AI.validate('anniversary', { DATUM: '2023-02-30', ANLASS: 'birthday', ARTIKELZAHL: '25' }).map((e) => e.error), ['date'], 'ai: Datum ungültig');
+    eq(AI.validate('anniversary', { DATUM: '1974-03-12', ANLASS: 'birthday', ARTIKELZAHL: '25' }), [], 'ai: Datum gültig');
+
+    // Prompts aller Vorlagen in beiden Sprachen, mit und ohne Formatdefinition
+    const sample = {
+      travel: { REISEZIEL: 'Lissabon', ARTIKELZAHL: '30', INTERESSE: 'Azulejos', REISEART: 'city', GLIEDERUNG: 'places' },
+      topic: { THEMA: 'Zwergplaneten', ARTIKELZAHL: '15', NIVEAU: 'beginner', ASPEKTE: '', AUSSCHLUSS: 'Biografien' },
+      anniversary: { DATUM: '1974-03-12', ANLASS: 'wedding', NAME: 'Anna', FOKUS: 'Musik', REGION: '', ARTIKELZAHL: '25' },
+    };
+    const version = `${PF.MAJOR}.${PF.MINOR}`;
+    for (const tpl of AI.TEMPLATES) {
+      ok(sample[tpl.id], `ai: Testwerte für ${tpl.id}`);
+      eq(AI.validate(tpl.id, sample[tpl.id]), [], `ai: Testwerte gültig ${tpl.id}`);
+      for (const lang of ['de', 'en']) {
+        ok(UI_TEXTS[lang][`ai.tpl.${tpl.id}.name`] && UI_TEXTS[lang][`ai.tpl.${tpl.id}.desc`], `ai: Name/Beschreibung ${tpl.id} ${lang}`);
+        for (const v of tpl.vars) {
+          ok(UI_TEXTS[lang][`ai.tpl.${tpl.id}.var.${v.id}`], `ai: Beschriftung ${tpl.id}.${v.id} ${lang}`);
+          if (v.hint) ok(UI_TEXTS[lang][`ai.tpl.${tpl.id}.hint.${v.id}`], `ai: Hinweis ${tpl.id}.${v.id} ${lang}`);
+          if (v.type === 'select') {
+            for (const o of Object.keys(v.options)) {
+              ok(UI_TEXTS[lang][`ai.tpl.${tpl.id}.opt.${v.id}.${o}`], `ai: Option ${tpl.id}.${v.id}.${o} ${lang}`);
+              ok(v.options[o][lang], `ai: Prompt-Formulierung ${tpl.id}.${v.id}.${o} ${lang}`);
+            }
+          }
+        }
+        for (const embedFormat of [true, false]) {
+          const name = `${tpl.id}/${lang}/${embedFormat ? 'embed' : 'link'}`;
+          const p = AI.buildPrompt({ templateId: tpl.id, lang, values: sample[tpl.id], embedFormat, wikiLang: lang, withIntro: embedFormat });
+          ok(!/\{\{|\}\}/.test(p.text), `ai: keine offenen Platzhalter ${name}`);
+          ok(p.text.includes(p.user) && p.text.includes(p.system.slice(0, 80)), `ai: text enthält system und user ${name}`);
+          ok(p.text.includes(`"formatVersion": "${version}"`), `ai: Formatversion ${name}`);
+          ok(p.text.includes(`${lang}.wikipedia.org`), `ai: Wikipedia-Domain ${name}`);
+          eq(p.text.includes(AI.SPEC_URL), !embedFormat, `ai: Link nur ohne Einbettung ${name}`);
+          eq(p.text.includes('```json'), embedFormat, `ai: Beispiel nur mit Einbettung ${name}`);
+          eq(p.text.includes('"introduction"') || p.text.includes('`introduction`: `{'), embedFormat, `ai: Vorwort nur auf Wunsch ${name}`);
+          ok(!/\n{3,}/.test(p.text), `ai: keine Leerzeilen-Ketten ${name}`);
+        }
+      }
+    }
+    const pt = AI.buildPrompt({ templateId: 'travel', lang: 'de', values: sample.travel, wikiLang: 'pt' }).text;
+    ok(pt.includes('Reiseführer für Lissabon') && pt.includes('Azulejos') && pt.includes('Städtereise') && pt.includes('nach Orten bzw. Stadtteilen'), 'ai: Reiseführer-Werte im Prompt');
+    ok(pt.includes('pt.wikipedia.org') && pt.includes('"lang": "pt"'), 'ai: Wikipedia-Sprache im Prompt');
+    const pa = AI.buildPrompt({ templateId: 'anniversary', lang: 'de', values: sample.anniversary }).text;
+    ok(pa.includes('12. März 1974') && pa.includes('„1974“') && pa.includes('„12. März“') && pa.includes('für Anna') && !pa.includes('Region'), 'ai: Jubiläum de (Datum, Name, ohne Region)');
+    const pe = AI.buildPrompt({ templateId: 'anniversary', lang: 'en', values: sample.anniversary, wikiLang: 'en' }).text;
+    ok(pe.includes('12 March 1974') && pe.includes('“March 12”') && pe.includes('wedding anniversary'), 'ai: Jubiläum en');
+    const pn = AI.buildPrompt({ templateId: 'topic', lang: 'en', values: { THEMA: 'Dwarf  planets\n', ARTIKELZAHL: '15', NIVEAU: 'lay' } }).text;
+    ok(pn.includes('“Dwarf planets”') && !pn.includes('Pay particular attention'), 'ai: Leerraum normalisiert, optionaler Block entfällt');
+    ok(pn.includes('en.wikipedia.org'), 'ai: Wikipedia-Sprache folgt ohne Angabe der Prompt-Sprache');
+
+    // Beispiel der Formatdefinition ist eine gültige Projektdatei ohne Warnungen
+    for (const lang of ['de', 'en']) {
+      const ex = PF.parse(JSON.stringify(AI.specExample(lang)));
+      eq(ex.warnings, [], `ai: Formatbeispiel ohne Warnungen ${lang}`);
+      eq(ex.project.articles.length, 3, `ai: Formatbeispiel Artikel ${lang}`);
+      eq(ex.project.manual.includes('title'), true, `ai: Formatbeispiel manualFields ${lang}`);
+    }
+
+    // Antworten der KI auslesen
+    const proj = '{ "format": "wikinachepub-project", "formatVersion": "2.1", "articles": [ { "lang": "de", "title": "Pluto" }, { "lang": "de", "title": "Eris (Zwergplanet)" }, ], "extensions": { "x-ai": { "unverified": ["Eris (Zwergplanet)", 3] } } }';
+    const r1 = AI.parseResponse('Hier ist die Datei:\n\n```json\n' + proj + '\n```\nViel Spaß! {kein json}');
+    eq(r1.project.articles.map((a) => a.title), ['Pluto', 'Eris (Zwergplanet)'], 'ai: Codeblock mit Begleittext und Komma vor ]');
+    eq(AI.unverified(r1), ['Eris (Zwergplanet)'], 'ai: ungeprüfte Titel');
+    const r2 = AI.parseResponse('﻿Vorab {Klammer} im Text. ' + proj.replace('"Pluto"', '"Pluto, {der} Zwerg"') + ' Ende.');
+    eq(r2.project.articles[0].title, 'Pluto, {der} Zwerg', 'ai: JSON ohne Codeblock, Klammern in Zeichenketten');
+    const r3 = AI.parseResponse('```\n' + proj + '\n```');
+    eq(r3.project.articles.length, 2, 'ai: Codeblock ohne Sprachangabe');
+    let err = null;
+    try { AI.parseResponse('Leider kann ich das nicht.'); } catch (e) { err = e; }
+    ok(err instanceof PE && err.code === 'json', 'ai: keine JSON-Antwort → ProjectError');
+    err = null;
+    try { AI.parseResponse('```json\n{ "foo": 1 }\n```'); } catch (e) { err = e; }
+    ok(err instanceof PE && err.code === 'format', 'ai: falsches Format → ProjectError');
+    eq(AI.dropTrailingCommas('{"a":"x,}","b":[1,2,],}'), '{"a":"x,}","b":[1,2]}', 'ai: Kommas nur außerhalb von Zeichenketten entfernt');
+  }
+
   // --- WikiUrl
   eq(WikiUrl.parse('https://de.wikipedia.org/wiki/Satz_des_Pythagoras#Beweise', 'en'), { lang: 'de', title: 'Satz des Pythagoras' }, 'url de');
   eq(WikiUrl.parse('https://en.m.wikipedia.org/wiki/Ulm', 'de'), { lang: 'en', title: 'Ulm' }, 'url mobile');

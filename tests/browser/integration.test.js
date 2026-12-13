@@ -60,9 +60,52 @@
     check('Fußzeile: Vibecode-Hinweis öffnet Hilfe', $('helpDialog').open && /Vibecode|vibecode/.test($('helpContent').textContent));
     $('helpDialog').close();
     $('btnDisclaimer').click();
-    const disc = $('helpContent').querySelector('#help-sec-13');
-    check('Fußzeile: Haftungsausschluss öffnet Hilfe-Kapitel 13', $('helpDialog').open && disc && /as is|wie besehen/.test($('helpContent').textContent) && (() => { const hc = $('helpContent'); return Math.abs(hc.scrollTop - (disc.offsetTop - hc.offsetTop - 8)) < 5 || hc.scrollTop >= hc.scrollHeight - hc.clientHeight - 2; })());
+    const disc = $('helpContent').querySelector('#help-sec-14');
+    check('Fußzeile: Haftungsausschluss öffnet Hilfe-Kapitel 14', $('helpDialog').open && disc && /as is|wie besehen/.test($('helpContent').textContent) && (() => { const hc = $('helpContent'); return Math.abs(hc.scrollTop - (disc.offsetTop - hc.offsetTop - 8)) < 5 || hc.scrollTop >= hc.scrollHeight - hc.clientHeight - 2; })());
     $('helpDialog').close();
+
+    // --- 2.3: KI-Zusammenstellung (Assistent: Vorlage → Angaben → Optionen → Prompt → Import)
+    {
+      $('btnAi').click();
+      check('2.3 KI: Dialog offen, Schritt 1', $('aiDialog').open && !document.querySelector('[data-ai-step="1"]').hidden && document.querySelectorAll('#aiTemplates input[name="aiTpl"]').length === W.AiAssist.TEMPLATES.length);
+      document.querySelector('#aiTemplates input[value="topic"]').click();
+      $('btnAiNext').click();
+      check('2.3 KI: Schritt 2 mit Feldern', !document.querySelector('[data-ai-step="2"]').hidden && !!$('aiVar-THEMA') && $('aiVar-ARTIKELZAHL').value === '20');
+      $('aiVar-THEMA').value = '';
+      fire($('aiVar-THEMA'), 'input');
+      $('btnAiNext').click();
+      check('2.3 KI: Pflichtfeld wird geprüft', !document.querySelector('[data-ai-step="2"]').hidden && !$('aiError').hidden && $('aiError').textContent.includes('Topic'), $('aiError').textContent);
+      $('aiVar-THEMA').value = 'Dwarf planets';
+      fire($('aiVar-THEMA'), 'input');
+      $('btnAiNext').click();
+      check('2.3 KI: Schritt 3, Einbettung vorbelegt', !document.querySelector('[data-ai-step="3"]').hidden && $('aiEmbed').checked && $('aiError').hidden);
+      $('aiWikiLang').value = 'en';
+      fire($('aiWikiLang'), 'input');
+      $('btnAiNext').click();
+      const prompt = $('aiPrompt').value;
+      check('2.3 KI: Prompt erzeugt (EN, Thema, Format eingebettet)', prompt.includes('“Dwarf planets”') && prompt.includes('en.wikipedia.org') && prompt.includes('Format definition') && prompt.includes('"formatVersion": "2.1"'), prompt.slice(0, 120));
+      check('2.3 KI: Zeichenzahl angezeigt', /\d/.test($('aiPromptInfo').textContent), $('aiPromptInfo').textContent);
+      $('aiPrompt').value = prompt + '\nExtra.';
+      $('btnAiBack').click();
+      $('btnAiNext').click();
+      check('2.3 KI: eigene Änderung bleibt beim Zurück/Weiter erhalten', $('aiPrompt').value.endsWith('Extra.'));
+      $('btnAiNext').click();
+      check('2.3 KI: Schritt 5 mit Import-Button', !document.querySelector('[data-ai-step="5"]').hidden && !$('btnAiImport').hidden && $('btnAiNext').hidden);
+      $('aiResponse').value = 'Sure, nothing here.';
+      $('btnAiImport').click();
+      check('2.3 KI: Antwort ohne JSON wird gemeldet', $('aiDialog').open && !$('aiError').hidden, $('aiError').textContent);
+      $('aiResponse').value = 'Here is your file:\n```json\n{ "format": "wikinachepub-project", "formatVersion": "2.1", "title": "Dwarfs",'
+        + ' "metadata": { "fields": { "title": "Dwarfs", "languages": ["en"] }, "manualFields": ["title"] },'
+        + ' "articles": [ { "lang": "en", "title": "Dwarf planet" }, { "lang": "en", "title": "Pluto" }, ],'
+        + ' "extensions": { "x-ai": { "template": "topic", "notes": "x", "unverified": ["Pluto"] } } }\n```\nEnjoy!';
+      $('btnAiImport').click();
+      check('2.3 KI: Antwort importiert', await waitFor(() => store.book.length === 2 && !$('aiDialog').open, 5000), store.book.join(', '));
+      check('2.3 KI: Titel übernommen', await waitFor(() => $('metaTitle').value === 'Dwarfs', 3000), $('metaTitle').value);
+      check('2.3 KI: ungeprüfte Titel im Protokoll', logger.entries.some((e) => e.level === 'warn' && e.message.includes('Pluto') && /could not check/.test(e.message)));
+      check('2.3 KI: Eingaben gemerkt', (() => { try { return JSON.parse(localStorage.getItem('w2e.ai.last')).values.topic.THEMA === 'Dwarf planets'; } catch (e) { return false; } })());
+      $('btnUndo').click();
+      check('2.3 KI: Import mit Rückgängig zurückgenommen', await waitFor(() => store.book.length === 0, 3000), String(store.book.length));
+    }
     check('UI: Tab-Wechsel', !document.querySelector('[data-panel="articles"]').hidden && document.querySelector('[data-panel="category"]').hidden);
     $('articlesInput').value = 'https://en.wikipedia.org/wiki/Ceres_(dwarf_planet)\nde:Pluto\nde:Gibtesnichtxyz123';
     $('btnAddArticles').click();

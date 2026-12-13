@@ -108,6 +108,7 @@ Ausführliche Anleitung: [docs/BENUTZERHANDBUCH.md](docs/BENUTZERHANDBUCH.md), K
   - `content.opf`, `nav.xhtml`, `toc.ncx`, strikt serialisiertes XHTML
 - **Oberfläche auf Deutsch und Englisch**, jederzeit umschaltbar. Die Benutzerhandbücher sind als **Hilfe** eingebaut (F1, Kontext-„?“ an jedem Bereich, offline verfügbar).
 - **Projekte speichern und austauschen** im offenen JSON-Format, mit automatischer Sicherung der letzten Sitzung.
+- **KI-Zusammenstellung:** Ein Assistent erzeugt aus Vorlagen (Reiseführer, Themenheft, Geburtstags- oder Jubiläumsbuch) einen Prompt für einen KI-Assistenten deiner Wahl; dessen Antwort (JSON) lässt sich direkt einfügen und importieren. WikiNachEpub selbst ruft keine KI auf.
 - **Rückgängig/Wiederholen** für alle Änderungen am Buch (Strg/⌘ + Z) und eine **Kapitelvorschau**.
 - **Wikipedia-freundlich:** höchstens zwei parallele Anfragen, Backoff bei 429/503, `Api-User-Agent`, Abbrechen jederzeit möglich, transparentes Meldungsprotokoll.
 
@@ -349,6 +350,7 @@ Detailed instructions: [docs/USER_GUIDE.md](docs/USER_GUIDE.md), chapter 1.
   - `content.opf`, `nav.xhtml`, `toc.ncx`, strictly serialized XHTML
 - **User interface in German and English**, switchable at any time. The user guides are built in as **help** (F1, context “?” on every section, available offline).
 - **Save and exchange projects** in an open JSON format, with automatic backup of the last session.
+- **AI compilation:** a wizard builds a prompt from templates (travel guide, topical reader, birthday or anniversary book) for an AI assistant of your choice; its answer (JSON) can be pasted and imported directly. WikiNachEpub itself does not call any AI.
 - **Undo/redo** for all changes to the book (Ctrl/⌘ + Z) and a **chapter preview**.
 - **Wikipedia-friendly:** at most two parallel requests, backoff on 429/503, `Api-User-Agent`, cancel at any time, transparent message log.
 

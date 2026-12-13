@@ -5,6 +5,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 
 ## [Unreleased]
 
+## [2.3.0] – 2026-12-13
+
 ### Hinzugefügt
 - **KI-Zusammenstellung:** Neuer Button mit Zauberstab in der Kopfzeile. Ein Assistent führt in fünf Schritten (Vorlage → Angaben → Optionen → Prompt → Antwort importieren) zu einem Prompt für einen KI-Assistenten nach Wahl. Die KI liefert eine Projektdatei, die sich direkt einfügen und importieren lässt (auch mit Codeblock oder Begleittext; Import mit Rückgängig). WikiNachEpub selbst ruft keine KI auf.
   - Drei Vorlagen: **Reiseführer** (Reiseziel, Artikelzahl, Interessen, Art der Reise, Gliederung), **Themenheft** (Thema, Artikelzahl, Zielgruppe, Aspekte, Ausschlüsse), **Geburtstags- oder Jubiläumsbuch** (Datum, Anlass, Name, Fokus, Region, Artikelzahl).
@@ -255,7 +257,8 @@ Erste vollständige Version (Release Candidate).
 
 Versionen bis 1.7.1 erschienen unter dem Namen **wiki2epub**; ihre Einträge oben sind unverändert übernommen.
 
-[Unreleased]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/cgdd-code/WikiNachEpub/releases/tag/v2.2.0
 [2.1.0]: https://github.com/cgdd-code/WikiNachEpub/releases/tag/v2.1.0
 [2.0.1]: https://github.com/cgdd-code/WikiNachEpub/releases/tag/v2.0.1

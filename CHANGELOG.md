@@ -5,6 +5,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 
 ## [Unreleased]
 
+## [2.4.0] – 2026-12-13
+
 ### Hinzugefügt
 - **Vier neue Vorlagen für die KI-Zusammenstellung:** **Persönlichkeiten** (Personenkreis, Zeitraum, bekannte oder vergessene Köpfe, Kontextartikel), **Begleitbuch zu einem Werk** (reale Welt hinter Roman, Film, Serie, Oper, Spiel oder Album), **Lernbuch** (Fach, Niveau, Lernziele als geordneter Lehrgang) und **Zeitreise** (Epoche an einem Ort). Die Vorlagenauswahl erscheint jetzt als zweispaltiges Raster.
 
@@ -263,7 +265,8 @@ Erste vollständige Version (Release Candidate).
 
 Versionen bis 1.7.1 erschienen unter dem Namen **wiki2epub**; ihre Einträge oben sind unverändert übernommen.
 
-[Unreleased]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.3.0...HEAD
+[Unreleased]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.4.0...HEAD
+[2.4.0]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/cgdd-code/WikiNachEpub/releases/tag/v2.2.0
 [2.1.0]: https://github.com/cgdd-code/WikiNachEpub/releases/tag/v2.1.0

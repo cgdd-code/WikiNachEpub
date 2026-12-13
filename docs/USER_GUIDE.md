@@ -404,12 +404,16 @@ It contains no article text and no images. It is therefore small, easy to **shar
 
 With **AI compilation** (magic wand in the header) you let an AI assistant of your choice compile a book, e.g. ChatGPT, Claude, Gemini or Le Chat. WikiNachEpub itself does not call any AI: it creates a carefully designed **prompt** that you copy into the AI. The AI answers with a project file (JSON) that you import back into WikiNachEpub.
 
-There are three templates:
+There are seven templates:
 
 | Template | Details |
 |---|---|
 | **Travel guide** | Destination, number of articles, special interests (e.g. architecture, food), type of trip, structure (by theme, by place or as a route) |
 | **Topical reader** | Topic, number of articles, audience (beginners, general readers, prior knowledge), particular aspects, what to leave out |
+| **Notable people** | Group of people (e.g. “women physicists of the 20th century”), period, selection (famous names, mixed or forgotten minds), context articles yes/no, number of articles. The people are ordered by year of birth. |
+| **Companion to a work** | Work (e.g. a novel, film or series), type of work, focus (historical background, real locations, making and impact), number of articles |
+| **Study book** | Subject and topic, level (lower secondary to university or self-study), learning objectives or exam topics (one per line), number of articles. The articles build on each other like a course. |
+| **Journey through time** | Period, place or region (e.g. “the 1920s” in “Berlin”), focus areas, number of articles |
 | **Birthday or anniversary book** | Date, occasion, for whom (name), special focus, region, number of articles. The AI looks for the year and calendar day articles, events, culture and inventions of the year and people born on the same day. |
 
 A wizard guides you through five steps:
@@ -417,7 +421,7 @@ A wizard guides you through five steps:
 1. **Template:** Choose one of the templates from the table above.
 2. **Details:** Fill in the template's fields. Required fields are marked *. WikiNachEpub remembers your input for each template.
 3. **Options:**
-   - **Wikipedia language edition** the AI should pick articles from (preset to the language from "Import sources").
+   - **Wikipedia language edition** the AI should pick articles from (preset to the interface language; a language you enter yourself, such as `fr`, is remembered).
    - **Let the AI write a preface:** the AI writes a short introduction.
    - **Embed the format definition in the prompt** (recommended): the prompt then contains a compact description of the project format with an example. Without it, the prompt only links to it, which is enough only for AIs that can read web pages.
 4. **Prompt:** The prompt appears in the interface language (German or English). You can still refine it here. **Copy** puts it on the clipboard. **Regenerate** rebuilds it from your details; your own edits are lost.

@@ -68,6 +68,7 @@
     {
       $('btnAi').click();
       check('2.3 KI: Dialog offen, Schritt 1', $('aiDialog').open && !document.querySelector('[data-ai-step="1"]').hidden && document.querySelectorAll('#aiTemplates input[name="aiTpl"]').length === W.AiAssist.TEMPLATES.length);
+      check('2.4 KI: sieben Vorlagen', document.querySelectorAll('#aiTemplates input[name="aiTpl"]').length === 7);
       document.querySelector('#aiTemplates input[value="topic"]').click();
       $('btnAiNext').click();
       check('2.3 KI: Schritt 2 mit Feldern', !document.querySelector('[data-ai-step="2"]').hidden && !!$('aiVar-THEMA') && $('aiVar-ARTIKELZAHL').value === '20');
@@ -79,7 +80,14 @@
       fire($('aiVar-THEMA'), 'input');
       $('btnAiNext').click();
       check('2.3 KI: Schritt 3, Einbettung vorbelegt', !document.querySelector('[data-ai-step="3"]').hidden && $('aiEmbed').checked && $('aiError').hidden);
-      $('aiWikiLang').value = 'en';
+      check('2.4 KI: Wikipedia-Sprache folgt der Oberfläche (EN)', $('aiWikiLang').value === 'en', $('aiWikiLang').value);
+      document.querySelector('[data-ui-lang="de"]').click();
+      check('2.4 KI: Wikipedia-Sprache folgt dem Sprachwechsel (DE)', $('aiWikiLang').value === 'de', $('aiWikiLang').value);
+      $('aiWikiLang').value = 'fr';
+      fire($('aiWikiLang'), 'input');
+      document.querySelector('[data-ui-lang="en"]').click();
+      check('2.4 KI: selbst gewählte Wikipedia-Sprache bleibt', $('aiWikiLang').value === 'fr', $('aiWikiLang').value);
+      $('aiWikiLang').value = '';
       fire($('aiWikiLang'), 'input');
       $('btnAiNext').click();
       const prompt = $('aiPrompt').value;

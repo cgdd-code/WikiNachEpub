@@ -404,12 +404,16 @@ Artikeltexte und Bilder enthält sie nicht. Sie ist deshalb klein, lässt sich g
 
 Mit **KI-Zusammenstellung** (Zauberstab in der Kopfzeile) lässt du dir ein Buch von einem KI-Assistenten deiner Wahl zusammenstellen, z. B. ChatGPT, Claude, Gemini oder Le Chat. WikiNachEpub selbst ruft dabei keine KI auf: Es erzeugt einen ausgefeilten **Prompt**, den du in die KI kopierst. Die KI antwortet mit einer Projektdatei (JSON), die du wieder in WikiNachEpub importierst.
 
-Es gibt drei Vorlagen:
+Es gibt sieben Vorlagen:
 
 | Vorlage | Angaben |
 |---|---|
 | **Reiseführer** | Reiseziel, Artikelzahl, besondere Interessen (z. B. Architektur, Kulinarik), Art der Reise, Gliederung (nach Themen, nach Orten oder als Route) |
 | **Themenheft** | Thema, Artikelzahl, Zielgruppe (Einsteiger, Laien, Vorwissen), besondere Aspekte, was nicht hinein soll |
+| **Persönlichkeiten** | Personenkreis (z. B. „Physikerinnen des 20. Jahrhunderts“), Zeitraum, Auswahl (bekannte Namen, gemischt oder vergessene Köpfe), Kontextartikel ja/nein, Artikelzahl. Die Personen werden nach Geburtsjahr geordnet. |
+| **Begleitbuch zu einem Werk** | Werk (z. B. ein Roman, Film oder eine Serie), Art des Werks, Schwerpunkt (historischer Hintergrund, reale Schauplätze, Entstehung und Wirkung), Artikelzahl |
+| **Lernbuch** | Fach und Thema, Niveau (Mittelstufe bis Studium oder Selbststudium), Lernziele bzw. Prüfungsthemen (eines pro Zeile), Artikelzahl. Die Artikel bauen wie ein Lehrgang aufeinander auf. |
+| **Zeitreise** | Zeitraum, Ort oder Region (z. B. „die 1920er Jahre“ in „Berlin“), Schwerpunkte, Artikelzahl |
 | **Geburtstags- oder Jubiläumsbuch** | Datum, Anlass, für wen (Name), besonderer Fokus, Region, Artikelzahl. Die KI sucht den Jahres- und Kalendertag-Artikel, Ereignisse, Kultur und Erfindungen des Jahres und Persönlichkeiten, die am selben Tag geboren sind. |
 
 Ein Assistent führt in fünf Schritten durch den Ablauf:
@@ -417,7 +421,7 @@ Ein Assistent führt in fünf Schritten durch den Ablauf:
 1. **Vorlage:** Wähle eine der Vorlagen aus der Tabelle oben.
 2. **Angaben:** Fülle die Felder der Vorlage aus. Pflichtfelder sind mit * markiert. WikiNachEpub merkt sich deine Eingaben je Vorlage.
 3. **Optionen:**
-   - **Wikipedia-Sprachversion**, aus der die KI die Artikel wählen soll (vorbelegt mit der Sprache aus „Quellen importieren“).
+   - **Wikipedia-Sprachversion**, aus der die KI die Artikel wählen soll (vorbelegt mit der Sprache der Oberfläche; eine selbst eingetragene Sprache wie `fr` merkt sich WikiNachEpub).
    - **Vorwort von der KI schreiben lassen:** Die KI schreibt eine kurze Einleitung.
    - **Formatdefinition in den Prompt einbetten** (empfohlen): Der Prompt enthält dann eine kompakte Beschreibung des Projektformats samt Beispiel. Ohne Haken steht nur ein Link darauf im Prompt. Das genügt nur KIs, die Webseiten lesen können.
 4. **Prompt:** Der Prompt erscheint in der Sprache der Oberfläche (Deutsch oder Englisch). Du kannst ihn hier noch verfeinern. **Kopieren** legt ihn in die Zwischenablage. **Neu erzeugen** baut ihn aus deinen Angaben neu auf; eigene Änderungen gehen dabei verloren.

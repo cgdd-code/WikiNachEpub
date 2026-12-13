@@ -310,7 +310,12 @@
       travel: { REISEZIEL: 'Lissabon', ARTIKELZAHL: '30', INTERESSE: 'Azulejos', REISEART: 'city', GLIEDERUNG: 'places' },
       topic: { THEMA: 'Zwergplaneten', ARTIKELZAHL: '15', NIVEAU: 'beginner', ASPEKTE: '', AUSSCHLUSS: 'Biografien' },
       anniversary: { DATUM: '1974-03-12', ANLASS: 'wedding', NAME: 'Anna', FOKUS: 'Musik', REGION: '', ARTIKELZAHL: '25' },
+      people: { PERSONENKREIS: 'Physikerinnen des 20. Jahrhunderts', ZEITRAUM: '', AUSWAHL: 'hidden', KONTEXT: 'no', ARTIKELZAHL: '20' },
+      companion: { WERK: 'Der Name der Rose (Umberto Eco)', WERKART: 'novel', SCHWERPUNKT: 'places', ARTIKELZAHL: '15' },
+      study: { FACH: 'Biologie: Genetik', STUFE: 'upper', LERNZIELE: 'Mendelsche Regeln\n\n  DNA-Replikation \nMutationen', ARTIKELZAHL: '20' },
+      era: { ZEITRAUM: 'die 1920er Jahre', ORT: 'Berlin', SCHWERPUNKTE: 'Alltag, Kunst', ARTIKELZAHL: '25' },
     };
+    eq(AI.TEMPLATES.map((x) => x.id), ['travel', 'topic', 'people', 'companion', 'study', 'era', 'anniversary'], 'ai: Vorlagen und Reihenfolge');
     const version = `${PF.MAJOR}.${PF.MINOR}`;
     for (const tpl of AI.TEMPLATES) {
       ok(sample[tpl.id], `ai: Testwerte für ${tpl.id}`);
@@ -323,7 +328,7 @@
           if (v.type === 'select') {
             for (const o of Object.keys(v.options)) {
               ok(UI_TEXTS[lang][`ai.tpl.${tpl.id}.opt.${v.id}.${o}`], `ai: Option ${tpl.id}.${v.id}.${o} ${lang}`);
-              ok(v.options[o][lang], `ai: Prompt-Formulierung ${tpl.id}.${v.id}.${o} ${lang}`);
+              ok(typeof v.options[o][lang] === 'string', `ai: Prompt-Formulierung ${tpl.id}.${v.id}.${o} ${lang}`);
             }
           }
         }
@@ -351,6 +356,20 @@
     const pn = AI.buildPrompt({ templateId: 'topic', lang: 'en', values: { THEMA: 'Dwarf  planets\n', ARTIKELZAHL: '15', NIVEAU: 'lay' } }).text;
     ok(pn.includes('“Dwarf planets”') && !pn.includes('Pay particular attention'), 'ai: Leerraum normalisiert, optionaler Block entfällt');
     ok(pn.includes('en.wikipedia.org'), 'ai: Wikipedia-Sprache folgt ohne Angabe der Prompt-Sprache');
+
+    // Neue Vorlagen (2.4)
+    const pp = AI.buildPrompt({ templateId: 'people', lang: 'de', values: sample.people }).text;
+    ok(pp.includes('Lebensbildern: Physikerinnen des 20. Jahrhunderts**. Wähle') && pp.includes('zu Unrecht vergessene') && !pp.includes('Kontextartikel'), 'ai: Persönlichkeiten ohne Zeitraum und Kontext');
+    const ppk = AI.buildPrompt({ templateId: 'people', lang: 'en', values: { ...sample.people, KONTEXT: 'yes', ZEITRAUM: '1900–2000' } }).text;
+    ok(ppk.includes('context articles') && ppk.includes('period: 1900–2000'), 'ai: Persönlichkeiten mit Kontext (en)');
+    const pc = AI.buildPrompt({ templateId: 'companion', lang: 'de', values: sample.companion }).text;
+    ok(pc.includes('„Der Name der Rose (Umberto Eco)“** (Roman)') && pc.includes('die realen Schauplätze'), 'ai: Begleitbuch');
+    const ps = AI.buildPrompt({ templateId: 'study', lang: 'de', values: sample.study }).text;
+    ok(ps.includes('je Punkt: Mendelsche Regeln; DNA-Replikation; Mutationen.') && ps.includes('Oberstufe'), 'ai: Lernbuch, Lernziele zeilenweise');
+    ok(!AI.buildPrompt({ templateId: 'study', lang: 'en', values: { ...sample.study, LERNZIELE: ' \n ' } }).text.includes('learning objectives'), 'ai: Lernbuch ohne Lernziele');
+    const pz = AI.buildPrompt({ templateId: 'era', lang: 'en', values: sample.era }).text;
+    ok(pz.includes('journey through time: Berlin – die 1920er Jahre') && pz.includes('Give particular weight to: Alltag, Kunst.'), 'ai: Zeitreise (en)');
+    eq(AI.validate('era', { ZEITRAUM: 'x', ORT: '', ARTIKELZAHL: '25' }).map((e) => e.var), ['ORT'], 'ai: Zeitreise Ort ist Pflicht');
 
     // Beispiel der Formatdefinition ist eine gültige Projektdatei ohne Warnungen
     for (const lang of ['de', 'en']) {

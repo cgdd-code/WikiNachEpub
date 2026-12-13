@@ -4,7 +4,7 @@
 
 > ⚠️ **Hinweis: Dieses Projekt ist „Vibecode“.** Quellcode, Tests und Dokumentation wurden überwiegend von einer KI (Anthropic Claude) nach den Vorgaben und Rückmeldungen des Projektinhabers erzeugt. Es gibt automatisierte Tests (Unit- und End-to-End-Tests mit einer EPUB-Strukturprüfung; das offizielle EPUBCheck wird vor Releases von Hand ausgeführt), aber **kein unabhängiges menschliches Code-Review und kein Sicherheitsaudit**. Die Nutzung erfolgt auf eigenes Risiko und ohne Gewähr (siehe MIT-Lizenz). Hinweise auf Fehler sind willkommen: https://github.com/cgdd-code/WikiNachEpub
 
-WikiNachEpub macht aus Wikipedia-Artikeln, ganzen Kategorien oder den Links eines Listenartikels ein E-Book im Format **EPUB 3.3**. Die Anwendung läuft vollständig in deinem Browser. Es gibt keinen Server, keine Anmeldung, kein Konto, kein Tracking und keine Installation. Deine Auswahl verlässt den Rechner nur in Form von Anfragen an Wikipedia und Wikimedia Commons. Projekte und die automatische Sicherung bleiben lokal. WikiNachEpub ist **freie Software** unter der MIT-Lizenz: kostenlos, quelloffen, frei nutzbar, veränderbar und weitergebbar. Bitte beachte den **Haftungsausschluss** in Kapitel 13.
+WikiNachEpub macht aus Wikipedia-Artikeln, ganzen Kategorien oder den Links eines Listenartikels ein E-Book im Format **EPUB 3.3**. Die Anwendung läuft vollständig in deinem Browser. Es gibt keinen Server, keine Anmeldung, kein Konto, kein Tracking und keine Installation. Deine Auswahl verlässt den Rechner nur in Form von Anfragen an Wikipedia und Wikimedia Commons. Projekte und die automatische Sicherung bleiben lokal. WikiNachEpub ist **freie Software** unter der MIT-Lizenz: kostenlos, quelloffen, frei nutzbar, veränderbar und weitergebbar. Bitte beachte den **Haftungsausschluss** in Kapitel 14.
 
 ---
 
@@ -56,7 +56,7 @@ Auch unter Windows ist die App nicht kostenpflichtig signiert. Beim ersten Start
 
 | Bereich | Inhalt |
 |---|---|
-| **Kopfzeile** | Voraussichtliche Größe des E-Books (immer sichtbar, Klick springt zum Export), **Rückgängig ↶ / Wiederholen ↷**, Sprachumschalter **DE/EN**, **Hilfe** und das **Protokoll** mit Zähler für Warnungen und Fehler |
+| **Kopfzeile** | Voraussichtliche Größe des E-Books (immer sichtbar, Klick springt zum Export), **Rückgängig ↶ / Wiederholen ↷**, Sprachumschalter **DE/EN**, **KI-Zusammenstellung** (Kapitel 13), **Hilfe** und das **Protokoll** mit Zähler für Warnungen und Fehler |
 | **Fortschrittsleiste** | Erscheint bei laufenden Vorgängen, z. B. „Lade Artikel 8/25 …“ oder „Skaliere Bild 14/42 …“. Daneben steht der Button **Abbrechen**. |
 | **Linke Spalte** | Quellen importieren und gefundene Artikel auswählen |
 | **Rechte Spalte** | Buch-Inhalt (mit Einleitung), Zielgerät und Inhaltsoptionen, Cover, Metadaten, Export |
@@ -400,7 +400,37 @@ Artikeltexte und Bilder enthält sie nicht. Sie ist deshalb klein, lässt sich g
   - Ungültige Einträge werden übersprungen und im Protokoll gemeldet.
 - **Für Fortgeschrittene:** Das Format ist offen dokumentiert, siehe `docs/PROJECT_FORMAT.md` im Projekt. So lassen sich Projektdateien z. B. mit einem Skript erzeugen. Eine Minimaldatei braucht nur `format`, `formatVersion` und eine Artikelliste.
 
-## 13. Haftungsausschluss
+## 13. KI-Zusammenstellung
+
+Mit **KI-Zusammenstellung** (Zauberstab in der Kopfzeile) lässt du dir ein Buch von einem KI-Assistenten deiner Wahl zusammenstellen, z. B. ChatGPT, Claude, Gemini oder Le Chat. WikiNachEpub selbst ruft dabei keine KI auf: Es erzeugt einen ausgefeilten **Prompt**, den du in die KI kopierst. Die KI antwortet mit einer Projektdatei (JSON), die du wieder in WikiNachEpub importierst.
+
+Es gibt drei Vorlagen:
+
+| Vorlage | Angaben |
+|---|---|
+| **Reiseführer** | Reiseziel, Artikelzahl, besondere Interessen (z. B. Architektur, Kulinarik), Art der Reise, Gliederung (nach Themen, nach Orten oder als Route) |
+| **Themenheft** | Thema, Artikelzahl, Zielgruppe (Einsteiger, Laien, Vorwissen), besondere Aspekte, was nicht hinein soll |
+| **Geburtstags- oder Jubiläumsbuch** | Datum, Anlass, für wen (Name), besonderer Fokus, Region, Artikelzahl. Die KI sucht den Jahres- und Kalendertag-Artikel, Ereignisse, Kultur und Erfindungen des Jahres und Persönlichkeiten, die am selben Tag geboren sind. |
+
+Ein Assistent führt in fünf Schritten durch den Ablauf:
+
+1. **Vorlage:** Wähle eine der Vorlagen aus der Tabelle oben.
+2. **Angaben:** Fülle die Felder der Vorlage aus. Pflichtfelder sind mit * markiert. WikiNachEpub merkt sich deine Eingaben je Vorlage.
+3. **Optionen:**
+   - **Wikipedia-Sprachversion**, aus der die KI die Artikel wählen soll (vorbelegt mit der Sprache aus „Quellen importieren“).
+   - **Vorwort von der KI schreiben lassen:** Die KI schreibt eine kurze Einleitung.
+   - **Formatdefinition in den Prompt einbetten** (empfohlen): Der Prompt enthält dann eine kompakte Beschreibung des Projektformats samt Beispiel. Ohne Haken steht nur ein Link darauf im Prompt. Das genügt nur KIs, die Webseiten lesen können.
+4. **Prompt:** Der Prompt erscheint in der Sprache der Oberfläche (Deutsch oder Englisch). Du kannst ihn hier noch verfeinern. **Kopieren** legt ihn in die Zwischenablage. **Neu erzeugen** baut ihn aus deinen Angaben neu auf; eigene Änderungen gehen dabei verloren.
+5. **Antwort importieren:** Füge die Antwort der KI ein, gern komplett mit Begleittext. WikiNachEpub sucht das JSON heraus (auch aus einem Codeblock) und lädt es wie **Öffnen** (Kapitel 12): Ist dein Buch nicht leer, fragt WikiNachEpub nach, und der Import lässt sich mit **Rückgängig** zurücknehmen. Alternativ speicherst du die Antwort als `.json`-Datei und öffnest sie im Buch-Inhalt.
+
+**Was der Prompt von der KI verlangt:** nur existierende Artikel mit exaktem Titel, keine Begriffsklärungs-, Kategorie- oder Portalseiten, keine Dubletten, ausführliche Artikel statt Stubs, eine sinnvolle Kapitelreihenfolge und genau einen JSON-Block. KIs mit Websuche sollen jeden Artikel kurz öffnen und prüfen. Titel, die die KI nicht prüfen konnte, trägt sie in `extensions` → `x-ai` → `unverified` ein; WikiNachEpub zeigt sie nach dem Import als Warnung im Protokoll.
+
+**Bitte beachten:**
+- **Ergebnis prüfen.** KIs irren sich. Artikel, die es nicht gibt, meldet das Protokoll nach dem Laden als Fehler. Prüfe die Auswahl und ein von der KI geschriebenes Vorwort vor dem Export.
+- **Datenschutz.** Alles, was du im Assistenten eingibst (z. B. ein Name beim Jubiläumsbuch), wird Teil des Prompts und geht an den KI-Anbieter, bei dem du ihn einfügst. Es gelten dessen Bedingungen.
+- Eine direkte Anbindung an KI-Dienste per API-Schlüssel ist für eine spätere Version geplant.
+
+## 14. Haftungsausschluss
 
 WikiNachEpub wird unentgeltlich und **„wie besehen“ („as is“)** zur Verfügung gestellt, ohne jede ausdrückliche oder stillschweigende Gewährleistung. Das gilt insbesondere für Fehlerfreiheit, Vollständigkeit, Verfügbarkeit, die Eignung für einen bestimmten Zweck sowie für die Richtigkeit, Vollständigkeit und Aktualität der von Wikipedia abgerufenen Inhalte.
 

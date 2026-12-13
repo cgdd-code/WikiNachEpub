@@ -47,6 +47,7 @@ Der gesamte Code steht in einer IIFE `W2E` im Block `<script id="w2e-app">`. Die
 | `UI_TEXTS`, `I18n`, `t()` | Alle Texte der Oberfläche und Meldungen (de/en), Platzhalter `{name}`, Sprachwahl | keine (optional `localStorage`) |
 | `Emitter`, `Logger`, `LruCache`, `Store` | Events, Meldungsprotokoll, Byte-Budget-Cache, Anwendungszustand | keine |
 | `ProjectFormat`, `ProjectError` | Projekt- und Austauschformat (`.wikinachepub.json`): Erzeugen, Prüfen, Round-Trip unbekannter Felder | keine |
+| `AiAssist` | KI-Zusammenstellung: Prompt-Vorlagen mit Variablen, Prompt-Bau (system/user), kompakte Formatdefinition, Auslesen der KI-Antwort als Projektdatei | keine |
 | `History` | Rückgängig/Wiederholen über Momentaufnahmen des Buchzustands | keine |
 | `RequestQueue` | Parallelität 2, 120 ms Abstand, Retry/Backoff bei 429/5xx, `Retry-After`, Abbruch | `fetch` (injizierbar) |
 | `WikiApiClient` | MediaWiki Action API (Titel auflösen, Kategorien, Links, parse, Weiterleitungen, extmetadata) | `fetch` |
@@ -468,3 +469,14 @@ java -jar epubcheck.jar tests/out/e2e_generic-l3-full.epub
 - Die Einleitung bleibt bewusst fest vor dem ersten Kapitel (Landmark `preface`, ADR-018).
 - Projektformat 2.1: optionales Feld `texts` mit `position` in der Gesamtfolge; `articles` bleibt eine reine Artikelliste, damit Leser für Format 2.0 die Artikel vollständig lesen.
 **Konsequenz:** Code, der `book` durchläuft, muss Text-Schlüssel berücksichtigen (`bookArticles()` bzw. `bookEntries()` statt `articles.get` für jeden Schlüssel). Ältere Programmversionen verlieren eigene Texte beim erneuten Speichern.
+
+### ADR-022: KI-Zusammenstellung – Prompt-Vorlagen und Transport getrennt
+**Kontext:** Nutzer sollen sich Bücher von einer KI zusammenstellen lassen. In der ersten Ausbaustufe ohne API-Anbindung (Prompt per Kopieren und Einfügen), später z. B. über OpenRouter mit eigenem API-Schlüssel. Die Antwort soll eine Projektdatei sein.
+**Entscheidung:**
+- Das DOM-freie Modul `AiAssist` enthält die Vorlagen als **Daten** (`TEMPLATES`: Variablen mit Typ, Pflicht, Vorgabe, Grenzen und Auswahlwerten samt Formulierung je Prompt-Sprache) und eine minimale Template-Syntax (`{{VAR}}`, `{{#VAR}}…{{/VAR}}`, `{{^VAR}}…{{/VAR}}`). Neue Vorlagen brauchen nur einen Eintrag in `TEMPLATES` und ihre Beschriftungen in `UI_TEXTS` (`ai.tpl.<id>.*`); Unit-Tests erzwingen beides.
+- Gemeinsame Bausteine (Rolle, Qualitätsregeln, Ausgabeformat, Selbstkontrolle) stehen einmal je Sprache in `BLOCKS`. Die Prompt-Sprache folgt der Oberflächensprache.
+- `buildPrompt` liefert `system` (Rolle, Regeln, Ausgabe, Format) und `user` (Aufgabe der Vorlage) getrennt sowie `text` zum Kopieren. Die eingebettete Formatdefinition entsteht aus den Konstanten von `ProjectFormat`; ihr Beispiel wird im Test gegen den Parser geprüft.
+- `extractJson`/`parseResponse` lesen Antworten tolerant (Codeblock, Begleittext, BOM, Kommas vor `}`/`]`) und geben sie an `ProjectFormat.parse`. Importiert wird über denselben Weg wie „Öffnen“ (Nachfrage, Rückgängig, Warnungen).
+- Metadaten der KI stehen im Projekt unter `extensions["x-ai"]` (`template`, `notes`, `unverified`) und bleiben per Round-Trip erhalten; das Projektformat ändert sich nicht.
+**Späterer Ausbau (nicht umgesetzt):** ein `AiTransport` mit den Ausprägungen `clipboard` (heute) und z. B. `openrouter`, der `system`/`user` sendet und die Antwort an `parseResponse` gibt. Der API-Schlüssel wird nur lokal gespeichert (`localStorage` bzw. Tauri-Store), nie in Projektdateien. Anfragen laufen über `Platform.fetch`, nicht über die `RequestQueue` (kein Wikipedia-Verkehr); die Desktop-App braucht dafür eine Freigabe der Domain.
+**Konsequenz:** Eingaben im Assistenten gehen mit dem Prompt an den vom Nutzer gewählten KI-Anbieter; das Handbuch weist darauf hin. KI-Ergebnisse können nicht existierende Titel enthalten; sie fallen beim Laden als Fehler im Protokoll auf.

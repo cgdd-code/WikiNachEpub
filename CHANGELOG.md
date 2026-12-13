@@ -5,6 +5,12 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 
 ## [Unreleased]
 
+### Hinzugefügt
+- **Vier neue Vorlagen für die KI-Zusammenstellung:** **Persönlichkeiten** (Personenkreis, Zeitraum, bekannte oder vergessene Köpfe, Kontextartikel), **Begleitbuch zu einem Werk** (reale Welt hinter Roman, Film, Serie, Oper, Spiel oder Album), **Lernbuch** (Fach, Niveau, Lernziele als geordneter Lehrgang) und **Zeitreise** (Epoche an einem Ort). Die Vorlagenauswahl erscheint jetzt als zweispaltiges Raster.
+
+### Behoben
+- KI-Zusammenstellung: Die Wikipedia-Sprache in Schritt 3 war mit der Import-Sprache (meist `de`) vorbelegt und blieb danach gespeichert, auch in der englischen Oberfläche. Sie folgt jetzt der Sprache der Oberfläche; nur eine selbst eingetragene Sprache wird gemerkt.
+
 ## [2.3.0] – 2026-12-13
 
 ### Hinzugefügt

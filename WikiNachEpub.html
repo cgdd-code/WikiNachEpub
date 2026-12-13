@@ -364,7 +364,7 @@ dialog.intro-dialog[open] { display: flex; flex-direction: column; }
 #aiDialogTitle { display: flex; align-items: center; gap: 8px; }
 #aiDialogTitle .icon { width: 20px; height: 20px; color: var(--accent); }
 .ai-step { display: flex; flex-direction: column; gap: 10px; }
-.ai-templates { display: grid; gap: 8px; }
+.ai-templates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .ai-tpl { display: flex; flex-direction: row; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; font-weight: 400; }
 .ai-tpl:hover { border-color: var(--accent); }
 .ai-tpl:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
@@ -372,7 +372,7 @@ dialog.intro-dialog[open] { display: flex; flex-direction: column; }
 .ai-tpl strong { display: block; font-weight: 650; }
 .ai-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
 .ai-fields .wide { grid-column: 1 / -1; }
-@media (max-width: 560px) { .ai-fields { grid-template-columns: 1fr; } .header-ai .lbl { display: none; } }
+@media (max-width: 560px) { .ai-fields, .ai-templates { grid-template-columns: 1fr; } .header-ai .lbl { display: none; } }
 textarea.ai-text { font-family: var(--mono); font-size: 12px; min-height: 16em; }
 .ai-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .intro-foot .grow { flex: 1; }
@@ -1531,10 +1531,10 @@ Apache License
 <ul><li><strong>Speichern</strong> (Bereich Buch-Inhalt): speichert die Projektdatei. In der Desktop-App wählst du den Speicherort im Dialog.</li><li><strong>Öffnen</strong>: lädt eine Projektdatei. Ist dein Buch nicht leer, fragt WikiNachEpub nach; das Öffnen lässt sich mit <strong>Rückgängig</strong> zurücknehmen. Die Artikel werden danach von Wikipedia geladen und das Cover über die Dateinamen der Bilder wiederhergestellt.</li><li><strong>Automatisches Sichern:</strong> WikiNachEpub merkt sich die aktuelle Zusammenstellung im Browser bzw. in der App. Beim nächsten Start erscheint der Hinweis „Letzte Sitzung vom …“ mit <strong>Wiederherstellen</strong> oder <strong>Verwerfen</strong>.</li><li><strong>Ältere und neuere Versionen:</strong><ul><li>Projektdateien neuerer WikiNachEpub-Versionen mit derselben Hauptversion des Formats lassen sich öffnen. Unbekannte Angaben werden ignoriert, aber beim Speichern beibehalten.</li><li>Ungültige Einträge werden übersprungen und im Protokoll gemeldet.</li></ul></li><li><strong>Für Fortgeschrittene:</strong> Das Format ist offen dokumentiert, siehe <code>docs/PROJECT_FORMAT.md</code> im Projekt. So lassen sich Projektdateien z. B. mit einem Skript erzeugen. Eine Minimaldatei braucht nur <code>format</code>, <code>formatVersion</code> und eine Artikelliste.</li></ul>
 <h2 id="help-sec-13">13. KI-Zusammenstellung</h2>
 <p>Mit <strong>KI-Zusammenstellung</strong> (Zauberstab in der Kopfzeile) lässt du dir ein Buch von einem KI-Assistenten deiner Wahl zusammenstellen, z. B. ChatGPT, Claude, Gemini oder Le Chat. WikiNachEpub selbst ruft dabei keine KI auf: Es erzeugt einen ausgefeilten <strong>Prompt</strong>, den du in die KI kopierst. Die KI antwortet mit einer Projektdatei (JSON), die du wieder in WikiNachEpub importierst.</p>
-<p>Es gibt drei Vorlagen:</p>
-<table><thead><tr><th>Vorlage</th><th>Angaben</th></tr></thead><tbody><tr><td><strong>Reiseführer</strong></td><td>Reiseziel, Artikelzahl, besondere Interessen (z. B. Architektur, Kulinarik), Art der Reise, Gliederung (nach Themen, nach Orten oder als Route)</td></tr><tr><td><strong>Themenheft</strong></td><td>Thema, Artikelzahl, Zielgruppe (Einsteiger, Laien, Vorwissen), besondere Aspekte, was nicht hinein soll</td></tr><tr><td><strong>Geburtstags- oder Jubiläumsbuch</strong></td><td>Datum, Anlass, für wen (Name), besonderer Fokus, Region, Artikelzahl. Die KI sucht den Jahres- und Kalendertag-Artikel, Ereignisse, Kultur und Erfindungen des Jahres und Persönlichkeiten, die am selben Tag geboren sind.</td></tr></tbody></table>
+<p>Es gibt sieben Vorlagen:</p>
+<table><thead><tr><th>Vorlage</th><th>Angaben</th></tr></thead><tbody><tr><td><strong>Reiseführer</strong></td><td>Reiseziel, Artikelzahl, besondere Interessen (z. B. Architektur, Kulinarik), Art der Reise, Gliederung (nach Themen, nach Orten oder als Route)</td></tr><tr><td><strong>Themenheft</strong></td><td>Thema, Artikelzahl, Zielgruppe (Einsteiger, Laien, Vorwissen), besondere Aspekte, was nicht hinein soll</td></tr><tr><td><strong>Persönlichkeiten</strong></td><td>Personenkreis (z. B. „Physikerinnen des 20. Jahrhunderts“), Zeitraum, Auswahl (bekannte Namen, gemischt oder vergessene Köpfe), Kontextartikel ja/nein, Artikelzahl. Die Personen werden nach Geburtsjahr geordnet.</td></tr><tr><td><strong>Begleitbuch zu einem Werk</strong></td><td>Werk (z. B. ein Roman, Film oder eine Serie), Art des Werks, Schwerpunkt (historischer Hintergrund, reale Schauplätze, Entstehung und Wirkung), Artikelzahl</td></tr><tr><td><strong>Lernbuch</strong></td><td>Fach und Thema, Niveau (Mittelstufe bis Studium oder Selbststudium), Lernziele bzw. Prüfungsthemen (eines pro Zeile), Artikelzahl. Die Artikel bauen wie ein Lehrgang aufeinander auf.</td></tr><tr><td><strong>Zeitreise</strong></td><td>Zeitraum, Ort oder Region (z. B. „die 1920er Jahre“ in „Berlin“), Schwerpunkte, Artikelzahl</td></tr><tr><td><strong>Geburtstags- oder Jubiläumsbuch</strong></td><td>Datum, Anlass, für wen (Name), besonderer Fokus, Region, Artikelzahl. Die KI sucht den Jahres- und Kalendertag-Artikel, Ereignisse, Kultur und Erfindungen des Jahres und Persönlichkeiten, die am selben Tag geboren sind.</td></tr></tbody></table>
 <p>Ein Assistent führt in fünf Schritten durch den Ablauf:</p>
-<ol><li><strong>Vorlage:</strong> Wähle eine der Vorlagen aus der Tabelle oben.</li><li><strong>Angaben:</strong> Fülle die Felder der Vorlage aus. Pflichtfelder sind mit * markiert. WikiNachEpub merkt sich deine Eingaben je Vorlage.</li><li><strong>Optionen:</strong><ul><li><strong>Wikipedia-Sprachversion</strong>, aus der die KI die Artikel wählen soll (vorbelegt mit der Sprache aus „Quellen importieren“).</li><li><strong>Vorwort von der KI schreiben lassen:</strong> Die KI schreibt eine kurze Einleitung.</li><li><strong>Formatdefinition in den Prompt einbetten</strong> (empfohlen): Der Prompt enthält dann eine kompakte Beschreibung des Projektformats samt Beispiel. Ohne Haken steht nur ein Link darauf im Prompt. Das genügt nur KIs, die Webseiten lesen können.</li></ul></li><li><strong>Prompt:</strong> Der Prompt erscheint in der Sprache der Oberfläche (Deutsch oder Englisch). Du kannst ihn hier noch verfeinern. <strong>Kopieren</strong> legt ihn in die Zwischenablage. <strong>Neu erzeugen</strong> baut ihn aus deinen Angaben neu auf; eigene Änderungen gehen dabei verloren.</li><li><strong>Antwort importieren:</strong> Füge die Antwort der KI ein, gern komplett mit Begleittext. WikiNachEpub sucht das JSON heraus (auch aus einem Codeblock) und lädt es wie <strong>Öffnen</strong> (Kapitel 12): Ist dein Buch nicht leer, fragt WikiNachEpub nach, und der Import lässt sich mit <strong>Rückgängig</strong> zurücknehmen. Alternativ speicherst du die Antwort als <code>.json</code>-Datei und öffnest sie im Buch-Inhalt.</li></ol>
+<ol><li><strong>Vorlage:</strong> Wähle eine der Vorlagen aus der Tabelle oben.</li><li><strong>Angaben:</strong> Fülle die Felder der Vorlage aus. Pflichtfelder sind mit * markiert. WikiNachEpub merkt sich deine Eingaben je Vorlage.</li><li><strong>Optionen:</strong><ul><li><strong>Wikipedia-Sprachversion</strong>, aus der die KI die Artikel wählen soll (vorbelegt mit der Sprache der Oberfläche; eine selbst eingetragene Sprache wie <code>fr</code> merkt sich WikiNachEpub).</li><li><strong>Vorwort von der KI schreiben lassen:</strong> Die KI schreibt eine kurze Einleitung.</li><li><strong>Formatdefinition in den Prompt einbetten</strong> (empfohlen): Der Prompt enthält dann eine kompakte Beschreibung des Projektformats samt Beispiel. Ohne Haken steht nur ein Link darauf im Prompt. Das genügt nur KIs, die Webseiten lesen können.</li></ul></li><li><strong>Prompt:</strong> Der Prompt erscheint in der Sprache der Oberfläche (Deutsch oder Englisch). Du kannst ihn hier noch verfeinern. <strong>Kopieren</strong> legt ihn in die Zwischenablage. <strong>Neu erzeugen</strong> baut ihn aus deinen Angaben neu auf; eigene Änderungen gehen dabei verloren.</li><li><strong>Antwort importieren:</strong> Füge die Antwort der KI ein, gern komplett mit Begleittext. WikiNachEpub sucht das JSON heraus (auch aus einem Codeblock) und lädt es wie <strong>Öffnen</strong> (Kapitel 12): Ist dein Buch nicht leer, fragt WikiNachEpub nach, und der Import lässt sich mit <strong>Rückgängig</strong> zurücknehmen. Alternativ speicherst du die Antwort als <code>.json</code>-Datei und öffnest sie im Buch-Inhalt.</li></ol>
 <p><strong>Was der Prompt von der KI verlangt:</strong> nur existierende Artikel mit exaktem Titel, keine Begriffsklärungs-, Kategorie- oder Portalseiten, keine Dubletten, ausführliche Artikel statt Stubs, eine sinnvolle Kapitelreihenfolge und genau einen JSON-Block. KIs mit Websuche sollen jeden Artikel kurz öffnen und prüfen. Titel, die die KI nicht prüfen konnte, trägt sie in <code>extensions</code> → <code>x-ai</code> → <code>unverified</code> ein; WikiNachEpub zeigt sie nach dem Import als Warnung im Protokoll.</p>
 <p><strong>Bitte beachten:</strong></p>
 <ul><li><strong>Ergebnis prüfen.</strong> KIs irren sich. Artikel, die es nicht gibt, meldet das Protokoll nach dem Laden als Fehler. Prüfe die Auswahl und ein von der KI geschriebenes Vorwort vor dem Export.</li><li><strong>Datenschutz.</strong> Alles, was du im Assistenten eingibst (z. B. ein Name beim Jubiläumsbuch), wird Teil des Prompts und geht an den KI-Anbieter, bei dem du ihn einfügst. Es gelten dessen Bedingungen.</li><li>Eine direkte Anbindung an KI-Dienste per API-Schlüssel ist für eine spätere Version geplant.</li></ul>
@@ -1679,10 +1679,10 @@ Apache License
 <ul><li><strong>Save</strong> (book contents section): stores the project file. In the desktop app you choose the location in a dialog.</li><li><strong>Open</strong>: loads a project file. If your book is not empty, WikiNachEpub asks first; opening can be reverted with <strong>Undo</strong>. Afterwards the articles are loaded from Wikipedia and the cover is restored from the image file names.</li><li><strong>Automatic backup:</strong> WikiNachEpub remembers the current compilation in the browser or app. On the next start, “Last session from …” appears with <strong>Restore</strong> or <strong>Discard</strong>.</li><li><strong>Older and newer versions:</strong><ul><li>Project files from newer WikiNachEpub versions with the same major format version can be opened. Unknown entries are ignored but kept when saving.</li><li>Invalid entries are skipped and reported in the log.</li></ul></li><li><strong>For advanced users:</strong> the format is openly documented in <code>docs/PROJECT_FORMAT.md</code> in the project, so project files can, for example, be generated by a script. A minimal file only needs <code>format</code>, <code>formatVersion</code> and a list of articles.</li></ul>
 <h2 id="help-sec-13">13. AI compilation</h2>
 <p>With <strong>AI compilation</strong> (magic wand in the header) you let an AI assistant of your choice compile a book, e.g. ChatGPT, Claude, Gemini or Le Chat. WikiNachEpub itself does not call any AI: it creates a carefully designed <strong>prompt</strong> that you copy into the AI. The AI answers with a project file (JSON) that you import back into WikiNachEpub.</p>
-<p>There are three templates:</p>
-<table><thead><tr><th>Template</th><th>Details</th></tr></thead><tbody><tr><td><strong>Travel guide</strong></td><td>Destination, number of articles, special interests (e.g. architecture, food), type of trip, structure (by theme, by place or as a route)</td></tr><tr><td><strong>Topical reader</strong></td><td>Topic, number of articles, audience (beginners, general readers, prior knowledge), particular aspects, what to leave out</td></tr><tr><td><strong>Birthday or anniversary book</strong></td><td>Date, occasion, for whom (name), special focus, region, number of articles. The AI looks for the year and calendar day articles, events, culture and inventions of the year and people born on the same day.</td></tr></tbody></table>
+<p>There are seven templates:</p>
+<table><thead><tr><th>Template</th><th>Details</th></tr></thead><tbody><tr><td><strong>Travel guide</strong></td><td>Destination, number of articles, special interests (e.g. architecture, food), type of trip, structure (by theme, by place or as a route)</td></tr><tr><td><strong>Topical reader</strong></td><td>Topic, number of articles, audience (beginners, general readers, prior knowledge), particular aspects, what to leave out</td></tr><tr><td><strong>Notable people</strong></td><td>Group of people (e.g. “women physicists of the 20th century”), period, selection (famous names, mixed or forgotten minds), context articles yes/no, number of articles. The people are ordered by year of birth.</td></tr><tr><td><strong>Companion to a work</strong></td><td>Work (e.g. a novel, film or series), type of work, focus (historical background, real locations, making and impact), number of articles</td></tr><tr><td><strong>Study book</strong></td><td>Subject and topic, level (lower secondary to university or self-study), learning objectives or exam topics (one per line), number of articles. The articles build on each other like a course.</td></tr><tr><td><strong>Journey through time</strong></td><td>Period, place or region (e.g. “the 1920s” in “Berlin”), focus areas, number of articles</td></tr><tr><td><strong>Birthday or anniversary book</strong></td><td>Date, occasion, for whom (name), special focus, region, number of articles. The AI looks for the year and calendar day articles, events, culture and inventions of the year and people born on the same day.</td></tr></tbody></table>
 <p>A wizard guides you through five steps:</p>
-<ol><li><strong>Template:</strong> Choose one of the templates from the table above.</li><li><strong>Details:</strong> Fill in the template's fields. Required fields are marked *. WikiNachEpub remembers your input for each template.</li><li><strong>Options:</strong><ul><li><strong>Wikipedia language edition</strong> the AI should pick articles from (preset to the language from "Import sources").</li><li><strong>Let the AI write a preface:</strong> the AI writes a short introduction.</li><li><strong>Embed the format definition in the prompt</strong> (recommended): the prompt then contains a compact description of the project format with an example. Without it, the prompt only links to it, which is enough only for AIs that can read web pages.</li></ul></li><li><strong>Prompt:</strong> The prompt appears in the interface language (German or English). You can still refine it here. <strong>Copy</strong> puts it on the clipboard. <strong>Regenerate</strong> rebuilds it from your details; your own edits are lost.</li><li><strong>Import answer:</strong> Paste the AI's answer, including any accompanying text. WikiNachEpub picks out the JSON (also from a code block) and loads it like <strong>Open</strong> (chapter 12): if your book is not empty, WikiNachEpub asks first, and the import can be reverted with <strong>Undo</strong>. Alternatively, save the answer as a <code>.json</code> file and open it in the book contents.</li></ol>
+<ol><li><strong>Template:</strong> Choose one of the templates from the table above.</li><li><strong>Details:</strong> Fill in the template's fields. Required fields are marked *. WikiNachEpub remembers your input for each template.</li><li><strong>Options:</strong><ul><li><strong>Wikipedia language edition</strong> the AI should pick articles from (preset to the interface language; a language you enter yourself, such as <code>fr</code>, is remembered).</li><li><strong>Let the AI write a preface:</strong> the AI writes a short introduction.</li><li><strong>Embed the format definition in the prompt</strong> (recommended): the prompt then contains a compact description of the project format with an example. Without it, the prompt only links to it, which is enough only for AIs that can read web pages.</li></ul></li><li><strong>Prompt:</strong> The prompt appears in the interface language (German or English). You can still refine it here. <strong>Copy</strong> puts it on the clipboard. <strong>Regenerate</strong> rebuilds it from your details; your own edits are lost.</li><li><strong>Import answer:</strong> Paste the AI's answer, including any accompanying text. WikiNachEpub picks out the JSON (also from a code block) and loads it like <strong>Open</strong> (chapter 12): if your book is not empty, WikiNachEpub asks first, and the import can be reverted with <strong>Undo</strong>. Alternatively, save the answer as a <code>.json</code> file and open it in the book contents.</li></ol>
 <p><strong>What the prompt asks of the AI:</strong> only existing articles with exact titles, no disambiguation, category or portal pages, no duplicates, detailed articles rather than stubs, a sensible chapter order and exactly one JSON block. AIs with web search should briefly open and check each article. Titles the AI could not check go into <code>extensions</code> → <code>x-ai</code> → <code>unverified</code>; WikiNachEpub shows them as a warning in the log after the import.</p>
 <p><strong>Please note:</strong></p>
 <ul><li><strong>Check the result.</strong> AIs make mistakes. Articles that do not exist are reported as errors in the log after loading. Check the selection and any preface written by the AI before exporting.</li><li><strong>Privacy.</strong> Everything you enter in the wizard (e.g. a name for the anniversary book) becomes part of the prompt and goes to the AI provider you paste it into. Their terms apply.</li><li>A direct connection to AI services with an API key is planned for a later version.</li></ul>
@@ -2175,6 +2175,33 @@ const UI_TEXTS = {
     'ai.tpl.topic.opt.NIVEAU.beginner': 'Einsteiger ohne Vorkenntnisse', 'ai.tpl.topic.opt.NIVEAU.lay': 'Interessierte Laien', 'ai.tpl.topic.opt.NIVEAU.advanced': 'Leser mit Vorwissen',
     'ai.tpl.topic.var.ASPEKTE': 'Besondere Aspekte', 'ai.tpl.topic.hint.ASPEKTE': 'optional, z. B. „Geschichte, Technik, Kontroversen“',
     'ai.tpl.topic.var.AUSSCHLUSS': 'Nicht aufnehmen', 'ai.tpl.topic.hint.AUSSCHLUSS': 'optional, z. B. „keine Biografien“',
+    'ai.tpl.people.name': 'Persönlichkeiten', 'ai.tpl.people.desc': 'Lebensbilder eines Personenkreises – bekannte Namen oder vergessene Köpfe.',
+    'ai.tpl.people.var.PERSONENKREIS': 'Personenkreis', 'ai.tpl.people.hint.PERSONENKREIS': 'z. B. „Physikerinnen des 20. Jahrhunderts“ oder „Komponisten der Romantik“',
+    'ai.tpl.people.var.ZEITRAUM': 'Zeitraum', 'ai.tpl.people.hint.ZEITRAUM': 'optional, z. B. „1850–1950“',
+    'ai.tpl.people.var.AUSWAHL': 'Auswahl',
+    'ai.tpl.people.opt.AUSWAHL.famous': 'Vor allem bekannte Namen', 'ai.tpl.people.opt.AUSWAHL.mixed': 'Bekannte und weniger bekannte gemischt', 'ai.tpl.people.opt.AUSWAHL.hidden': 'Vor allem vergessene Köpfe',
+    'ai.tpl.people.var.KONTEXT': 'Kontextartikel', 'ai.tpl.people.opt.KONTEXT.yes': 'Einige Überblicksartikel aufnehmen', 'ai.tpl.people.opt.KONTEXT.no': 'Nur Personen',
+    'ai.tpl.people.var.ARTIKELZAHL': 'Gewünschte Artikelzahl',
+    'ai.tpl.companion.name': 'Begleitbuch zu einem Werk', 'ai.tpl.companion.desc': 'Die reale Welt hinter einem Roman, Film, einer Serie, Oper oder einem Spiel.',
+    'ai.tpl.companion.var.WERK': 'Werk', 'ai.tpl.companion.hint.WERK': 'Titel, gern mit Urheber, z. B. „Der Name der Rose (Umberto Eco)“',
+    'ai.tpl.companion.var.WERKART': 'Art des Werks',
+    'ai.tpl.companion.opt.WERKART.novel': 'Roman', 'ai.tpl.companion.opt.WERKART.film': 'Film', 'ai.tpl.companion.opt.WERKART.series': 'Fernsehserie',
+    'ai.tpl.companion.opt.WERKART.stage': 'Theaterstück oder Oper', 'ai.tpl.companion.opt.WERKART.game': 'Computerspiel', 'ai.tpl.companion.opt.WERKART.album': 'Musikalbum',
+    'ai.tpl.companion.var.SCHWERPUNKT': 'Schwerpunkt',
+    'ai.tpl.companion.opt.SCHWERPUNKT.history': 'Historischer Hintergrund', 'ai.tpl.companion.opt.SCHWERPUNKT.places': 'Reale Schauplätze',
+    'ai.tpl.companion.opt.SCHWERPUNKT.making': 'Entstehung und Wirkung', 'ai.tpl.companion.opt.SCHWERPUNKT.all': 'Alles gleichermaßen',
+    'ai.tpl.companion.var.ARTIKELZAHL': 'Gewünschte Artikelzahl',
+    'ai.tpl.study.name': 'Lernbuch', 'ai.tpl.study.desc': 'Ein geordneter Lehrgang zur Prüfungsvorbereitung oder zum Selbststudium.',
+    'ai.tpl.study.var.FACH': 'Fach und Thema', 'ai.tpl.study.hint.FACH': 'z. B. „Biologie: Genetik“ oder „Geschichte: Weimarer Republik“',
+    'ai.tpl.study.var.STUFE': 'Niveau',
+    'ai.tpl.study.opt.STUFE.middle': 'Mittelstufe', 'ai.tpl.study.opt.STUFE.upper': 'Oberstufe / Abitur', 'ai.tpl.study.opt.STUFE.uni': 'Studium (erste Semester)', 'ai.tpl.study.opt.STUFE.self': 'Selbststudium',
+    'ai.tpl.study.var.LERNZIELE': 'Lernziele oder Prüfungsthemen', 'ai.tpl.study.hint.LERNZIELE': 'optional, eines pro Zeile – z. B. aus dem Lehrplan',
+    'ai.tpl.study.var.ARTIKELZAHL': 'Gewünschte Artikelzahl',
+    'ai.tpl.era.name': 'Zeitreise', 'ai.tpl.era.desc': 'Eine Epoche an einem Ort: Ereignisse, Kultur, Alltag und Persönlichkeiten.',
+    'ai.tpl.era.var.ZEITRAUM': 'Zeitraum', 'ai.tpl.era.hint.ZEITRAUM': 'z. B. „die 1920er Jahre“ oder „Renaissance“',
+    'ai.tpl.era.var.ORT': 'Ort oder Region', 'ai.tpl.era.hint.ORT': 'z. B. „Berlin“, „Florenz“ oder „Japan“',
+    'ai.tpl.era.var.SCHWERPUNKTE': 'Schwerpunkte', 'ai.tpl.era.hint.SCHWERPUNKTE': 'optional, z. B. „Alltag, Kunst, Technik“',
+    'ai.tpl.era.var.ARTIKELZAHL': 'Gewünschte Artikelzahl',
     'ai.tpl.anniversary.name': 'Geburtstags- oder Jubiläumsbuch', 'ai.tpl.anniversary.desc': 'Wie die Welt an einem besonderen Tag aussah: Ereignisse, Kultur, Erfindungen und Persönlichkeiten.',
     'ai.tpl.anniversary.var.DATUM': 'Geburtstag bzw. Jubiläumsdatum', 'ai.tpl.anniversary.hint.DATUM': 'Das Datum des Ereignisses, z. B. der Geburtstag oder der Hochzeitstag',
     'ai.tpl.anniversary.var.ANLASS': 'Anlass',
@@ -2480,6 +2507,33 @@ const UI_TEXTS = {
     'ai.tpl.topic.opt.NIVEAU.beginner': 'Beginners without prior knowledge', 'ai.tpl.topic.opt.NIVEAU.lay': 'Interested general readers', 'ai.tpl.topic.opt.NIVEAU.advanced': 'Readers with prior knowledge',
     'ai.tpl.topic.var.ASPEKTE': 'Particular aspects', 'ai.tpl.topic.hint.ASPEKTE': 'optional, e.g. “history, technology, controversies”',
     'ai.tpl.topic.var.AUSSCHLUSS': 'Leave out', 'ai.tpl.topic.hint.AUSSCHLUSS': 'optional, e.g. “no biographies”',
+    'ai.tpl.people.name': 'Notable people', 'ai.tpl.people.desc': 'Portraits of a group of people – famous names or forgotten minds.',
+    'ai.tpl.people.var.PERSONENKREIS': 'Group of people', 'ai.tpl.people.hint.PERSONENKREIS': 'e.g. “women physicists of the 20th century” or “Romantic composers”',
+    'ai.tpl.people.var.ZEITRAUM': 'Period', 'ai.tpl.people.hint.ZEITRAUM': 'optional, e.g. “1850–1950”',
+    'ai.tpl.people.var.AUSWAHL': 'Selection',
+    'ai.tpl.people.opt.AUSWAHL.famous': 'Mainly famous names', 'ai.tpl.people.opt.AUSWAHL.mixed': 'Famous and lesser-known mixed', 'ai.tpl.people.opt.AUSWAHL.hidden': 'Mainly forgotten minds',
+    'ai.tpl.people.var.KONTEXT': 'Context articles', 'ai.tpl.people.opt.KONTEXT.yes': 'Include a few overview articles', 'ai.tpl.people.opt.KONTEXT.no': 'People only',
+    'ai.tpl.people.var.ARTIKELZAHL': 'Number of articles',
+    'ai.tpl.companion.name': 'Companion to a work', 'ai.tpl.companion.desc': 'The real world behind a novel, film, series, opera or game.',
+    'ai.tpl.companion.var.WERK': 'Work', 'ai.tpl.companion.hint.WERK': 'Title, ideally with its creator, e.g. “The Name of the Rose (Umberto Eco)”',
+    'ai.tpl.companion.var.WERKART': 'Type of work',
+    'ai.tpl.companion.opt.WERKART.novel': 'Novel', 'ai.tpl.companion.opt.WERKART.film': 'Film', 'ai.tpl.companion.opt.WERKART.series': 'TV series',
+    'ai.tpl.companion.opt.WERKART.stage': 'Play or opera', 'ai.tpl.companion.opt.WERKART.game': 'Video game', 'ai.tpl.companion.opt.WERKART.album': 'Music album',
+    'ai.tpl.companion.var.SCHWERPUNKT': 'Focus',
+    'ai.tpl.companion.opt.SCHWERPUNKT.history': 'Historical background', 'ai.tpl.companion.opt.SCHWERPUNKT.places': 'Real locations',
+    'ai.tpl.companion.opt.SCHWERPUNKT.making': 'Making and impact', 'ai.tpl.companion.opt.SCHWERPUNKT.all': 'Everything equally',
+    'ai.tpl.companion.var.ARTIKELZAHL': 'Number of articles',
+    'ai.tpl.study.name': 'Study book', 'ai.tpl.study.desc': 'A structured course for exam preparation or self-study.',
+    'ai.tpl.study.var.FACH': 'Subject and topic', 'ai.tpl.study.hint.FACH': 'e.g. “Biology: genetics” or “History: the Weimar Republic”',
+    'ai.tpl.study.var.STUFE': 'Level',
+    'ai.tpl.study.opt.STUFE.middle': 'Lower secondary', 'ai.tpl.study.opt.STUFE.upper': 'Upper secondary / final exams', 'ai.tpl.study.opt.STUFE.uni': 'University (first year)', 'ai.tpl.study.opt.STUFE.self': 'Self-study',
+    'ai.tpl.study.var.LERNZIELE': 'Learning objectives or exam topics', 'ai.tpl.study.hint.LERNZIELE': 'optional, one per line – e.g. from the curriculum',
+    'ai.tpl.study.var.ARTIKELZAHL': 'Number of articles',
+    'ai.tpl.era.name': 'Journey through time', 'ai.tpl.era.desc': 'An era in one place: events, culture, everyday life and people.',
+    'ai.tpl.era.var.ZEITRAUM': 'Period', 'ai.tpl.era.hint.ZEITRAUM': 'e.g. “the 1920s” or “the Renaissance”',
+    'ai.tpl.era.var.ORT': 'Place or region', 'ai.tpl.era.hint.ORT': 'e.g. “Berlin”, “Florence” or “Japan”',
+    'ai.tpl.era.var.SCHWERPUNKTE': 'Focus areas', 'ai.tpl.era.hint.SCHWERPUNKTE': 'optional, e.g. “everyday life, art, technology”',
+    'ai.tpl.era.var.ARTIKELZAHL': 'Number of articles',
     'ai.tpl.anniversary.name': 'Birthday or anniversary book', 'ai.tpl.anniversary.desc': 'What the world was like on a special day: events, culture, inventions and people.',
     'ai.tpl.anniversary.var.DATUM': 'Birthday or anniversary date', 'ai.tpl.anniversary.hint.DATUM': 'The date of the event, e.g. the birthday or wedding day',
     'ai.tpl.anniversary.var.ANLASS': 'Occasion',
@@ -3550,6 +3604,133 @@ The book is to be a **topical reader on “{{THEMA}}”**, written for {{NIVEAU}
       },
     },
     {
+      id: 'people',
+      vars: [
+        { id: 'PERSONENKREIS', type: 'text', required: true, hint: true },
+        { id: 'ZEITRAUM', type: 'text', hint: true },
+        { id: 'AUSWAHL', type: 'select', required: true, default: 'mixed', options: {
+          famous: { de: 'vor allem die bekanntesten und einflussreichsten Personen', en: 'mainly the best-known and most influential people' },
+          mixed: { de: 'eine Mischung aus bekannten Namen und zu Unrecht weniger bekannten Personen', en: 'a mix of well-known names and undeservedly lesser-known people' },
+          hidden: { de: 'vor allem weniger bekannte, zu Unrecht vergessene Personen', en: 'mainly lesser-known, undeservedly forgotten people' },
+        } },
+        { id: 'KONTEXT', type: 'select', required: true, default: 'yes', options: {
+          yes: { de: 'ja', en: 'yes' },
+          no: { de: '', en: '' },
+        } },
+        { id: 'ARTIKELZAHL', type: 'number', required: true, default: 20, min: 3, max: 200 },
+      ],
+      prompt: {
+        de: `## Aufgabe
+Das Buch ist eine **Sammlung von Lebensbildern: {{PERSONENKREIS}}**{{#ZEITRAUM}}, Zeitraum: {{ZEITRAUM}}{{/ZEITRAUM}}. Wähle **etwa {{ARTIKELZAHL}} Artikel**, und zwar {{AUSWAHL}}:
+- Nimm **Personenartikel** auf, in denen Leben und Werk gut dokumentiert sind. Achte auf Vielfalt: verschiedene Herkunft, Geschlechter, Zeitabschnitte und Schwerpunkte innerhalb des Personenkreises.
+- Bei gleichnamigen Personen nimm den Artikel mit dem passenden Klammerzusatz.
+{{#KONTEXT}}- Ergänze zwei bis vier Kontextartikel (Fachgebiet, Strömung, Institution oder Epoche), die die Personen verbinden, und stelle sie an den Anfang.
+{{/KONTEXT}}- Ordne die Personen chronologisch nach ihrem Geburtsjahr.`,
+        en: `## Task
+The book is a **collection of portraits: {{PERSONENKREIS}}**{{#ZEITRAUM}}, period: {{ZEITRAUM}}{{/ZEITRAUM}}. Choose **about {{ARTIKELZAHL}} articles**, namely {{AUSWAHL}}:
+- Include **biographical articles** in which life and work are well documented. Aim for diversity: different origins, genders, periods and focuses within the group.
+- For people with the same name, take the article with the matching qualifier in brackets.
+{{#KONTEXT}}- Add two to four context articles (field, movement, institution or era) that connect the people, and put them at the beginning.
+{{/KONTEXT}}- Order the people chronologically by year of birth.`,
+      },
+    },
+    {
+      id: 'companion',
+      vars: [
+        { id: 'WERK', type: 'text', required: true, hint: true },
+        { id: 'WERKART', type: 'select', required: true, default: 'novel', options: {
+          novel: { de: 'Roman', en: 'novel' },
+          film: { de: 'Film', en: 'film' },
+          series: { de: 'Fernsehserie', en: 'TV series' },
+          stage: { de: 'Theaterstück oder Oper', en: 'play or opera' },
+          game: { de: 'Computerspiel', en: 'video game' },
+          album: { de: 'Musikalbum', en: 'music album' },
+        } },
+        { id: 'SCHWERPUNKT', type: 'select', required: true, default: 'history', options: {
+          history: { de: 'der reale historische Hintergrund', en: 'the real historical background' },
+          places: { de: 'die realen Schauplätze', en: 'the real locations' },
+          making: { de: 'Entstehung, Urheber und Wirkung des Werks', en: 'the making, creators and impact of the work' },
+          all: { de: 'Hintergrund, Schauplätze und Entstehung gleichermaßen', en: 'background, locations and making in equal measure' },
+        } },
+        { id: 'ARTIKELZAHL', type: 'number', required: true, default: 15, min: 3, max: 200 },
+      ],
+      prompt: {
+        de: `## Aufgabe
+Das Buch ist ein **Begleitbuch zum Werk „{{WERK}}“** ({{WERKART}}). Es soll beim Lesen bzw. Schauen begleiten und die reale Welt hinter dem Werk erschließen. Wähle **etwa {{ARTIKELZAHL}} Artikel**. Schwerpunkt: {{SCHWERPUNKT}}. Nimm auf:
+- zuerst den Artikel zum Werk selbst, falls vorhanden, und zu seinen Urhebern,
+- reale Epochen, Ereignisse, Orte, Bauwerke, Institutionen und Personen, die im Werk vorkommen oder ihm als Vorbild dienten,
+- Begriffe und Sachthemen, die zum Verständnis nötig sind (z. B. Berufe, Techniken, Bräuche),
+- bei Verfilmungen oder literarischen Vorlagen: die jeweils andere Fassung.
+- Keine Artikel zu rein fiktiven Figuren oder Orten, außer sie sind selbst bedeutend. Nur Wikipedia, keine Fan-Wikis.
+- Ordne vom Werk zu seinem Hintergrund, dann zeitlich bzw. in der Reihenfolge, in der die Themen im Werk auftauchen.`,
+        en: `## Task
+The book is a **companion to the work “{{WERK}}”** ({{WERKART}}). It should accompany reading or watching and open up the real world behind the work. Choose **about {{ARTIKELZAHL}} articles**. Focus: {{SCHWERPUNKT}}. Include:
+- first the article on the work itself, if it exists, and on its creators,
+- real eras, events, places, buildings, institutions and people that appear in the work or served as models for it,
+- concepts and subject topics needed for understanding (e.g. professions, techniques, customs),
+- for adaptations or literary sources: the other version.
+- No articles on purely fictional characters or places unless they are significant in their own right. Wikipedia only, no fan wikis.
+- Order from the work to its background, then chronologically or in the order in which the topics appear in the work.`,
+      },
+    },
+    {
+      id: 'study',
+      vars: [
+        { id: 'FACH', type: 'text', required: true, hint: true },
+        { id: 'STUFE', type: 'select', required: true, default: 'upper', options: {
+          middle: { de: 'Schüler der Mittelstufe', en: 'lower secondary school students' },
+          upper: { de: 'Schüler der Oberstufe bzw. zur Abiturvorbereitung', en: 'upper secondary school students preparing for final exams' },
+          uni: { de: 'Studierende in den ersten Semestern', en: 'first-year university students' },
+          self: { de: 'Erwachsene im Selbststudium', en: 'adults studying on their own' },
+        } },
+        { id: 'LERNZIELE', type: 'textarea', hint: true },
+        { id: 'ARTIKELZAHL', type: 'number', required: true, default: 20, min: 3, max: 200 },
+      ],
+      prompt: {
+        de: `## Aufgabe
+Das Buch ist ein **Lernbuch zu „{{FACH}}“** für {{STUFE}}. Wähle **etwa {{ARTIKELZAHL}} Artikel**, die zusammen einen geordneten Lehrgang ergeben:
+- Grundbegriffe und Überblicksartikel zuerst, dann darauf aufbauende Themen, dann Anwendungen und Vertiefungen.
+{{#LERNZIELE}}- Decke diese Lernziele bzw. Prüfungsthemen vollständig ab, mit mindestens einem passenden Artikel je Punkt: {{LERNZIELE}}.
+{{/LERNZIELE}}- Bevorzuge verständlich geschriebene, gut gegliederte Artikel; meide sehr spezialisierte Forschungsartikel, außer sie sind für das Niveau nötig.
+- Personen und historische Entdeckungen nur, wenn sie zum Verständnis beitragen.
+- Ordne so, dass jeder Artikel nur auf Begriffe aufbaut, die vorher behandelt wurden.`,
+        en: `## Task
+The book is a **study book on “{{FACH}}”** for {{STUFE}}. Choose **about {{ARTIKELZAHL}} articles** that together form a structured course:
+- basic concepts and overview articles first, then topics that build on them, then applications and in-depth topics.
+{{#LERNZIELE}}- Fully cover these learning objectives or exam topics, with at least one suitable article per item: {{LERNZIELE}}.
+{{/LERNZIELE}}- Prefer clearly written, well-structured articles; avoid highly specialised research articles unless the level requires them.
+- People and historical discoveries only if they help understanding.
+- Order the articles so that each one only builds on concepts covered before.`,
+      },
+    },
+    {
+      id: 'era',
+      vars: [
+        { id: 'ZEITRAUM', type: 'text', required: true, hint: true },
+        { id: 'ORT', type: 'text', required: true, hint: true },
+        { id: 'SCHWERPUNKTE', type: 'text', hint: true },
+        { id: 'ARTIKELZAHL', type: 'number', required: true, default: 25, min: 3, max: 200 },
+      ],
+      prompt: {
+        de: `## Aufgabe
+Das Buch ist eine **Zeitreise: {{ORT}} – {{ZEITRAUM}}**. Es soll ein lebendiges Bild dieser Zeit an diesem Ort zeichnen. Wähle **etwa {{ARTIKELZAHL}} Artikel**:
+- Überblicksartikel zur Epoche und zur Geschichte des Ortes in dieser Zeit,
+- prägende Ereignisse, Persönlichkeiten, Bauwerke, Kunstwerke, Erfindungen und Bewegungen,
+- Alltag und Kultur: Wohnen, Arbeit, Mode, Musik, Unterhaltung und Essen, soweit es Artikel dazu gibt.
+{{#SCHWERPUNKTE}}- Gewichte besonders: {{SCHWERPUNKTE}}.
+{{/SCHWERPUNKTE}}- Nur Artikel mit klarem Bezug zu Ort **und** Zeit; allgemeine Artikel nur als Einstieg.
+- Ordne: Überblick zuerst, dann Ereignisse chronologisch, dann Kultur und Alltag, zuletzt Persönlichkeiten.`,
+        en: `## Task
+The book is a **journey through time: {{ORT}} – {{ZEITRAUM}}**. It should paint a vivid picture of that time in that place. Choose **about {{ARTIKELZAHL}} articles**:
+- overview articles on the era and on the history of the place at that time,
+- formative events, people, buildings, works of art, inventions and movements,
+- everyday life and culture: housing, work, fashion, music, entertainment and food, as far as articles exist.
+{{#SCHWERPUNKTE}}- Give particular weight to: {{SCHWERPUNKTE}}.
+{{/SCHWERPUNKTE}}- Only articles clearly related to both the place **and** the time; general articles only as an introduction.
+- Order: overview first, then events chronologically, then culture and everyday life, finally people.`,
+      },
+    },
+    {
       id: 'anniversary',
       vars: [
         { id: 'DATUM', type: 'date', required: true, hint: true },
@@ -3771,7 +3952,10 @@ Is the JSON valid (straight quotes, no commas before \`}\` or \`]\`)? Does every
     const wl = Util.isValidLang(String(wikiLang || '').toLowerCase()) ? String(wikiLang).toLowerCase() : L;
     const vals = {};
     for (const v of tpl.vars) {
-      let s = String(values[v.id] == null ? '' : values[v.id]).replace(/\s+/g, ' ').trim();
+      let s = String(values[v.id] == null ? '' : values[v.id]);
+      // Mehrzeilige Felder: eine Angabe pro Zeile → „a; b; c“
+      if (v.type === 'textarea') s = s.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).join('; ');
+      s = s.replace(/\s+/g, ' ').trim();
       if (v.type === 'select') s = s && v.options[s] ? v.options[s][L] : '';
       vals[v.id] = s;
     }
@@ -8455,13 +8639,14 @@ class UIController {
 
   /* ---------------------------------------------------------------- KI-Zusammenstellung */
   initAi() {
-    this.ai = { step: 1, tpl: AiAssist.TEMPLATES[0].id, values: {}, wikiLang: '', withIntro: false, embed: true, promptSig: '', promptAuto: '' };
+    this.ai = { step: 1, tpl: AiAssist.TEMPLATES[0].id, values: {}, wikiLang: '', wikiLangManual: false, withIntro: false, embed: true, promptSig: '', promptAuto: '' };
     try {
       const saved = JSON.parse(localStorage.getItem(AiAssist.STORAGE_KEY) || 'null');
       if (saved && typeof saved === 'object') {
         if (AiAssist.template(saved.tpl)) this.ai.tpl = saved.tpl;
         if (saved.values && typeof saved.values === 'object') this.ai.values = saved.values;
-        if (typeof saved.wikiLang === 'string') this.ai.wikiLang = saved.wikiLang;
+        // Nur eine selbst gewählte Sprache merken (2.3.0 speicherte auch den Vorgabewert, der dann hängen blieb).
+        if (saved.wikiLangManual === true && typeof saved.wikiLang === 'string' && saved.wikiLang) { this.ai.wikiLang = saved.wikiLang; this.ai.wikiLangManual = true; }
         this.ai.withIntro = saved.withIntro === true;
         this.ai.embed = saved.embed !== false;
       }
@@ -8485,7 +8670,10 @@ class UIController {
       const v = e.target.dataset.var;
       if (v) this.aiValues()[v] = e.target.value;
     });
-    this.$('aiWikiLang').addEventListener('input', (e) => { this.ai.wikiLang = e.target.value.trim().toLowerCase(); });
+    this.$('aiWikiLang').addEventListener('input', (e) => {
+      this.ai.wikiLang = e.target.value.trim().toLowerCase();
+      this.ai.wikiLangManual = !!this.ai.wikiLang;
+    });
     this.$('aiWithIntro').addEventListener('change', (e) => { this.ai.withIntro = e.target.checked; });
     this.$('aiEmbed').addEventListener('change', (e) => { this.ai.embed = e.target.checked; });
   }
@@ -8495,13 +8683,15 @@ class UIController {
     this.ai.values[id] = { ...AiAssist.defaults(id), ...(this.ai.values[id] || {}) };
     return this.ai.values[id];
   }
+  /** Wikipedia-Sprache für den Prompt: selbst gewählt, sonst die Sprache der Oberfläche. */
+  aiWikiLang() { return this.ai.wikiLangManual && this.ai.wikiLang ? this.ai.wikiLang : I18n.lang; }
   saveAiState() {
-    const { tpl, values, wikiLang, withIntro, embed } = this.ai;
-    try { localStorage.setItem(AiAssist.STORAGE_KEY, JSON.stringify({ tpl, values, wikiLang, withIntro, embed })); } catch (e) { /* ignorieren */ }
+    const { tpl, values, withIntro, embed, wikiLangManual } = this.ai;
+    const wikiLang = wikiLangManual ? this.ai.wikiLang : '';
+    try { localStorage.setItem(AiAssist.STORAGE_KEY, JSON.stringify({ tpl, values, wikiLang, wikiLangManual, withIntro, embed })); } catch (e) { /* ignorieren */ }
   }
   openAiDialog() {
     const dlg = this.$('aiDialog');
-    if (!this.ai.wikiLang) this.ai.wikiLang = this.currentLang() || I18n.lang;
     if (this.ai.step === 5 && !this.$('aiResponse').value.trim()) this.ai.step = 4;
     this.aiShowError('');
     this.renderAi();
@@ -8547,7 +8737,7 @@ class UIController {
       return `<label class="${v.type === 'textarea' || (v.type === 'text' && v.required) ? 'wide' : ''}"><span>${label}</span>${input}${hint}</label>`;
     }).join('');
     // Schritt 3: Optionen
-    this.$('aiWikiLang').value = this.ai.wikiLang;
+    this.$('aiWikiLang').value = this.aiWikiLang();
     this.$('aiWithIntro').checked = this.ai.withIntro;
     this.$('aiEmbed').checked = this.ai.embed;
     // Schritt 4: Prompt (nach einem Sprachwechsel neu, solange er nicht von Hand geändert wurde)
@@ -8574,7 +8764,7 @@ class UIController {
       if (el) el.focus();
       return false;
     }
-    if (this.ai.step === 3 && !Util.isValidLang(this.ai.wikiLang)) {
+    if (this.ai.step === 3 && !Util.isValidLang(this.aiWikiLang())) {
       this.aiShowError(t('ai.err.wikiLang'));
       this.$('aiWikiLang').focus();
       return false;
@@ -8594,7 +8784,7 @@ class UIController {
   }
   /** Erzeugt den Prompt; ohne force bleibt ein von Hand geänderter Prompt erhalten, solange sich die Angaben nicht geändert haben. */
   aiBuildPrompt(force) {
-    const args = { templateId: this.ai.tpl, lang: I18n.lang, values: this.aiValues(), embedFormat: this.ai.embed, wikiLang: this.ai.wikiLang, withIntro: this.ai.withIntro };
+    const args = { templateId: this.ai.tpl, lang: I18n.lang, values: this.aiValues(), embedFormat: this.ai.embed, wikiLang: this.aiWikiLang(), withIntro: this.ai.withIntro };
     const sig = JSON.stringify(args);
     const area = this.$('aiPrompt');
     if (!force && sig === this.ai.promptSig && area.value) return;

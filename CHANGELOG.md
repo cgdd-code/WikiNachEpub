@@ -5,6 +5,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 
 ## [Unreleased]
 
+## [2.5.0] – 2026-12-15
+
 ### Hinzugefügt
 - **Preset „Xteink X3/X4 (kleine Pocket-Reader)“** für die Mini-Reader mit 3,7- bzw. 4,3-Zoll-Display und nur 480 px Lesebreite. Formeln im Fließtext werden als Text mit Hoch- und Tiefstellungen geschrieben, weil die Geräte (auch mit der freien Firmware CrossPoint) jedes Bild als eigenen Block setzen und Formelbilder den Absatz zerreißen würden. Abgesetzte Formeln bleiben Bilder. Tabellen werden schon ab 4 Spalten zu lesbaren Datensätzen, die Tabellenschrift ist etwas größer, empfohlen ist Bildstufe 1.
 - Projektformat 2.2: neuer erlaubter Preset-Wert `xteink` (ältere Versionen verwenden stattdessen „Generisch“).
@@ -277,7 +279,8 @@ Erste vollständige Version (Release Candidate).
 
 Versionen bis 1.7.1 erschienen unter dem Namen **wiki2epub**; ihre Einträge oben sind unverändert übernommen.
 
-[Unreleased]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.4.0...HEAD
+[Unreleased]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.5.0...HEAD
+[2.5.0]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/cgdd-code/WikiNachEpub/releases/tag/v2.2.0

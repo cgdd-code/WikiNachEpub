@@ -213,10 +213,13 @@ Each preset adjusts formulas, tables, layout and the recommended image quality:
 | **Amazon Kindle** (Send to Kindle) | PNG | like Generic, plus Kindle cover metadata | 3 |
 | **Kobo** | PNG | compact, infoboxes as blocks | 2 |
 | **Tolino / PocketBook** | PNG | wide tables turned into readable records | 2 |
+| **Xteink X3/X4** (small pocket readers) | inline as text, display formulas as PNG | tables with 4 or more columns become records, slightly larger table font | 1 |
 | **Apple Books** | native MathML | infoboxes floated right, tables close to the original | 4 |
 | **Desktop readers** (Calibre, Thorium) | native MathML | richer layout | 4 |
 
 Switching the preset sets its recommended image quality. You can change it freely afterwards.
+
+**Xteink X3/X4:** These mini readers show only about 480 pixels across in portrait mode. Their firmware sets every image as a separate block, and so does the free CrossPoint firmware. A formula image in the middle of a sentence would therefore break the paragraph apart. The preset writes such formulas as text with superscripts and subscripts; formulas on a line of their own stay images. With CrossPoint firmware, set *Reader → Embedded Style* to “ON” so the e-book's formatting applies. The stock firmware does not always show images; level 0 (“No images”) gives the smallest book there.
 
 Links in text, editing notices and attribution are under **More options**. The section is collapsed and shows the current choices in short form. A click expands it, and the state is remembered.
 

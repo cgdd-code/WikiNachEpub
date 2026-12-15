@@ -1471,8 +1471,9 @@ Apache License
 <h2 id="help-sec-5">5. Zielgerät und Inhalt</h2>
 <h3 id="help-sec-5-1">5.1 Ziel-Reader (Preset)</h3>
 <p>Jedes Preset passt Formeln, Tabellen, Layout und die empfohlene Bildqualität an:</p>
-<table><thead><tr><th>Preset</th><th>Formeln</th><th>Tabellen und Layout</th><th>Empfohlene Bildstufe</th></tr></thead><tbody><tr><td><strong>Generisch</strong> (Standard)</td><td>als PNG-Bild</td><td>einfache Tabellen, keine Floats, konservatives CSS</td><td>3</td></tr><tr><td><strong>Amazon Kindle</strong> (Send to Kindle)</td><td>PNG</td><td>wie Generisch, plus Kindle-Cover-Metadaten</td><td>3</td></tr><tr><td><strong>Kobo</strong></td><td>PNG</td><td>kompakt, Infoboxen als Block</td><td>2</td></tr><tr><td><strong>Tolino / PocketBook</strong></td><td>PNG</td><td>breite Tabellen werden zu lesbaren Datensätzen</td><td>2</td></tr><tr><td><strong>Apple Books</strong></td><td>natives MathML</td><td>Infoboxen rechts umflossen, Tabellen wie im Original</td><td>4</td></tr><tr><td><strong>Desktop-Reader</strong> (Calibre, Thorium)</td><td>natives MathML</td><td>reichhaltiges Layout</td><td>4</td></tr></tbody></table>
+<table><thead><tr><th>Preset</th><th>Formeln</th><th>Tabellen und Layout</th><th>Empfohlene Bildstufe</th></tr></thead><tbody><tr><td><strong>Generisch</strong> (Standard)</td><td>als PNG-Bild</td><td>einfache Tabellen, keine Floats, konservatives CSS</td><td>3</td></tr><tr><td><strong>Amazon Kindle</strong> (Send to Kindle)</td><td>PNG</td><td>wie Generisch, plus Kindle-Cover-Metadaten</td><td>3</td></tr><tr><td><strong>Kobo</strong></td><td>PNG</td><td>kompakt, Infoboxen als Block</td><td>2</td></tr><tr><td><strong>Tolino / PocketBook</strong></td><td>PNG</td><td>breite Tabellen werden zu lesbaren Datensätzen</td><td>2</td></tr><tr><td><strong>Xteink X3/X4</strong> (kleine Pocket-Reader)</td><td>im Fließtext als Text, abgesetzte Formeln als PNG</td><td>Tabellen schon ab 4 Spalten als Datensätze, Tabellenschrift etwas größer</td><td>1</td></tr><tr><td><strong>Apple Books</strong></td><td>natives MathML</td><td>Infoboxen rechts umflossen, Tabellen wie im Original</td><td>4</td></tr><tr><td><strong>Desktop-Reader</strong> (Calibre, Thorium)</td><td>natives MathML</td><td>reichhaltiges Layout</td><td>4</td></tr></tbody></table>
 <p>Wenn du das Preset wechselst, stellt WikiNachEpub die empfohlene Bildqualität ein. Du kannst sie danach frei ändern.</p>
+<p><strong>Xteink X3/X4:</strong> Die Mini-Reader zeigen im Hochformat nur etwa 480 Pixel Breite. Ihre Firmware setzt jedes Bild als eigenen Block, auch die freie CrossPoint-Firmware. Eine Formel als Bild mitten im Satz würde den Absatz deshalb auseinanderreißen. Das Preset schreibt solche Formeln als Text mit Hoch- und Tiefstellungen; Formeln in eigener Zeile bleiben Bilder. Mit CrossPoint-Firmware sollte unter <em>Reader → Embedded Style</em> „ON“ eingestellt sein, damit die Formatierung des E-Books gilt. Die Original-Firmware stellt Bilder nicht immer dar; Stufe 0 („Keine Bilder“) ergibt dort das kleinste Buch.</p>
 <p>Links im Text, Bearbeitungshinweise und Namensnennung findest du unter <strong>Weitere Optionen</strong>. Der Bereich ist eingeklappt und zeigt die aktuelle Wahl als Kurzfassung. Ein Klick klappt ihn auf, und der Zustand wird gemerkt.</p>
 <h3 id="help-sec-5-2">5.2 Inhaltsumfang</h3>
 <ul><li><strong>Nur Artikel</strong> (Standard): Entfernt Einzelnachweise, Anmerkungen, Literatur, Weblinks, „Siehe auch“ und alle Fußnotenzeichen.</li><li><strong>Artikel und Quellen</strong>: Behält Einzelnachweise und Literatur. Die Fußnoten sind im E-Book anklickbar, auch der Rücksprung funktioniert.<ul><li><strong>Weblinks-Abschnitt entfernen:</strong> Nur bei „Artikel und Quellen“ wählbar. Entfernt ausschließlich den Abschnitt „Weblinks“ (bzw. „External links“, „Liens externes“ usw.). Einzelnachweise, Anmerkungen und Literatur bleiben erhalten, ebenso gemischte Abschnitte wie „Literatur und Weblinks“, damit keine Literaturangaben verloren gehen.</li></ul></li></ul>
@@ -1619,8 +1620,9 @@ Apache License
 <h2 id="help-sec-5">5. Target device and content</h2>
 <h3 id="help-sec-5-1">5.1 Target reader (preset)</h3>
 <p>Each preset adjusts formulas, tables, layout and the recommended image quality:</p>
-<table><thead><tr><th>Preset</th><th>Formulas</th><th>Tables and layout</th><th>Recommended image level</th></tr></thead><tbody><tr><td><strong>Generic</strong> (default)</td><td>PNG images</td><td>simple tables, no floats, conservative CSS</td><td>3</td></tr><tr><td><strong>Amazon Kindle</strong> (Send to Kindle)</td><td>PNG</td><td>like Generic, plus Kindle cover metadata</td><td>3</td></tr><tr><td><strong>Kobo</strong></td><td>PNG</td><td>compact, infoboxes as blocks</td><td>2</td></tr><tr><td><strong>Tolino / PocketBook</strong></td><td>PNG</td><td>wide tables turned into readable records</td><td>2</td></tr><tr><td><strong>Apple Books</strong></td><td>native MathML</td><td>infoboxes floated right, tables close to the original</td><td>4</td></tr><tr><td><strong>Desktop readers</strong> (Calibre, Thorium)</td><td>native MathML</td><td>richer layout</td><td>4</td></tr></tbody></table>
+<table><thead><tr><th>Preset</th><th>Formulas</th><th>Tables and layout</th><th>Recommended image level</th></tr></thead><tbody><tr><td><strong>Generic</strong> (default)</td><td>PNG images</td><td>simple tables, no floats, conservative CSS</td><td>3</td></tr><tr><td><strong>Amazon Kindle</strong> (Send to Kindle)</td><td>PNG</td><td>like Generic, plus Kindle cover metadata</td><td>3</td></tr><tr><td><strong>Kobo</strong></td><td>PNG</td><td>compact, infoboxes as blocks</td><td>2</td></tr><tr><td><strong>Tolino / PocketBook</strong></td><td>PNG</td><td>wide tables turned into readable records</td><td>2</td></tr><tr><td><strong>Xteink X3/X4</strong> (small pocket readers)</td><td>inline as text, display formulas as PNG</td><td>tables with 4 or more columns become records, slightly larger table font</td><td>1</td></tr><tr><td><strong>Apple Books</strong></td><td>native MathML</td><td>infoboxes floated right, tables close to the original</td><td>4</td></tr><tr><td><strong>Desktop readers</strong> (Calibre, Thorium)</td><td>native MathML</td><td>richer layout</td><td>4</td></tr></tbody></table>
 <p>Switching the preset sets its recommended image quality. You can change it freely afterwards.</p>
+<p><strong>Xteink X3/X4:</strong> These mini readers show only about 480 pixels across in portrait mode. Their firmware sets every image as a separate block, and so does the free CrossPoint firmware. A formula image in the middle of a sentence would therefore break the paragraph apart. The preset writes such formulas as text with superscripts and subscripts; formulas on a line of their own stay images. With CrossPoint firmware, set <em>Reader → Embedded Style</em> to “ON” so the e-book's formatting applies. The stock firmware does not always show images; level 0 (“No images”) gives the smallest book there.</p>
 <p>Links in text, editing notices and attribution are under <strong>More options</strong>. The section is collapsed and shows the current choices in short form. A click expands it, and the state is remembered.</p>
 <h3 id="help-sec-5-2">5.2 Content scope</h3>
 <ul><li><strong>Article only</strong> (default): removes references, notes, bibliography, external links, "See also" and all footnote markers.</li><li><strong>Article and sources</strong>: keeps references and bibliography. Footnotes are clickable in the e-book, including the jump back.<ul><li><strong>Remove external links section:</strong> only available with “Article and sources”. Removes just the “External links” section (or “Weblinks”, “Liens externes” etc.). References, notes and bibliography stay, as do combined sections such as “Literatur und Weblinks” (bibliography and links), so no bibliography is lost.</li></ul></li></ul>
@@ -1760,6 +1762,8 @@ const COVER_EST_BYTES = 260000;
 /**
  * Reader-Presets (Bezeichnungen/Beschreibungen: UI_TEXTS 'preset.<id>.*'). Jedes Preset steuert:
  *  math      'png'  → Formeln als PNG-Bild (maximal kompatibel) | 'mathml' → natives MathML
+ *            'inline-text' → Formeln im Fließtext als Text (sup/sub), abgesetzte Formeln als PNG –
+ *            für Reader, die jedes Bild als eigenen Block setzen (z. B. Xteink mit CrossPoint)
  *  css       'compat' | 'rich'  → Stylesheet-Profil
  *  semantic  HTML5-Elemente (figure/figcaption/aside) statt div-Fallbacks
  *  infobox   'block' (volle Breite, kein Float) | 'float' (rechts umflossen)
@@ -1769,6 +1773,7 @@ const COVER_EST_BYTES = 260000;
  *            'remove' (Datentabellen werden durch einen Hinweis ersetzt; nur über die Option „Tabellen“)
  *            Die Option options.tables ('preset' | 'keep' | 'readable' | 'remove') überschreibt den
  *            Wert des Presets, siehe Planner.effectivePreset.
+ *  wideTable optional: ab dieser Spaltenzahl gilt eine Tabelle als breit (Standard ContentSanitizer.WIDE_TABLE)
  *  level     empfohlene Bild-Qualitätsstufe
  */
 const READER_PRESETS = Object.freeze({
@@ -1787,6 +1792,10 @@ const READER_PRESETS = Object.freeze({
   tolino: {
     id: 'tolino', level: 2,
     math: 'png', css: 'compat', semantic: false, infobox: 'block', tables: 'linearize',
+  },
+  xteink: {
+    id: 'xteink', level: 1,
+    math: 'inline-text', css: 'compat', semantic: false, infobox: 'block', tables: 'linearize', wideTable: 4,
   },
   apple: {
     id: 'apple', level: 4,
@@ -1967,6 +1976,8 @@ const UI_TEXTS = {
     'preset.kobo.desc': 'Für Kobo-E-Ink-Geräte: Formeln als PNG, Infoboxen als Block, kompakte Tabellen, sparsame Bildqualität (E-Ink).',
     'preset.tolino.label': 'Tolino / PocketBook (Adobe RMSDK)',
     'preset.tolino.desc': 'Für Reader mit Adobe-Engine: sehr konservatives CSS, Formeln als PNG, breite Tabellen werden in lesbare Datensätze umgewandelt (kleine Displays).',
+    'preset.xteink.label': 'Xteink X3/X4 (kleine Pocket-Reader)',
+    'preset.xteink.desc': 'Für 3,7–4,3-Zoll-Reader mit nur 480 px Breite (Original- oder CrossPoint-Firmware): Formeln im Fließtext als Text statt Bild, weil das Gerät Bilder immer als eigenen Block setzt; abgesetzte Formeln als PNG, Tabellen ab 4 Spalten als Datensätze, kleine Bilder.',
     'preset.apple.label': 'Apple Books',
     'preset.apple.desc': 'Für Apple Books (iPhone, iPad, Mac): natives MathML, HTML5-Semantik, Infoboxen rechts umflossen, Tabellen nahezu original, hohe Bildqualität.',
     'preset.desktop.label': 'Desktop-Reader (Calibre, Thorium)',
@@ -2299,6 +2310,8 @@ const UI_TEXTS = {
     'preset.kobo.desc': 'For Kobo e-ink devices: formulas as PNG, infoboxes as blocks, compact tables, economical image quality (e-ink).',
     'preset.tolino.label': 'Tolino / PocketBook (Adobe RMSDK)',
     'preset.tolino.desc': 'For readers with the Adobe engine: very conservative CSS, formulas as PNG, wide tables are turned into readable records (small screens).',
+    'preset.xteink.label': 'Xteink X3/X4 (small pocket readers)',
+    'preset.xteink.desc': 'For 3.7–4.3 inch readers only 480 px wide (stock or CrossPoint firmware): inline formulas as text instead of images, because the device always sets images as separate blocks; display formulas as PNG, tables with 4 or more columns as records, small images.',
     'preset.apple.label': 'Apple Books',
     'preset.apple.desc': 'For Apple Books (iPhone, iPad, Mac): native MathML, HTML5 semantics, infoboxes floated right, tables close to the original, high image quality.',
     'preset.desktop.label': 'Desktop readers (Calibre, Thorium)',
@@ -3273,7 +3286,7 @@ const ProjectFormat = {
   /** Frühere Kennung (Formatversion 1.x, als das Programm „wiki2epub“ hieß) – wird weiterhin gelesen. */
   LEGACY_FORMATS: ['wiki2epub-project'],
   MAJOR: 2,
-  MINOR: 1,
+  MINOR: 2,
   FILE_SUFFIX: '.wikinachepub.json',
   MIME: 'application/json',
   SOURCE_TYPES: ['category', 'base', 'manual'],
@@ -4775,7 +4788,7 @@ class ContentSanitizer {
   process(html, ctx) {
     const { options, preset } = ctx;
     const { doc, root } = this.parse(html);
-    const stats = { images: 0, imagesSkipped: 0, icons: 0, media: 0, math: 0, mathFallback: 0, boxesRemoved: 0, wideTables: 0, tablesLinearized: 0, tablesRemoved: 0 };
+    const stats = { images: 0, imagesSkipped: 0, icons: 0, media: 0, math: 0, mathFallback: 0, mathText: 0, boxesRemoved: 0, wideTables: 0, tablesLinearized: 0, tablesRemoved: 0 };
     const refs = [];
     const refIds = new Set();
     const addRef = (r) => { if (!refIds.has(r.id)) { refIds.add(r.id); refs.push(r); } };
@@ -4788,9 +4801,10 @@ class ContentSanitizer {
     this.normalizeFigures(doc, root);
     this.processImages(doc, root, ctx, addRef, stats);
     this.processMath(doc, root, ctx, addRef, stats);
-    if (preset.tables === 'linearize') this.linearizeTables(doc, root, stats);
+    const wide = ContentSanitizer.wideTable(preset);
+    if (preset.tables === 'linearize') this.linearizeTables(doc, root, stats, wide);
     else if (preset.tables === 'remove') this.removeTables(doc, root, ctx.lang, stats);
-    stats.wideTables = this.dataTables(root).filter((tb) => this.tableGrid(tb).width >= ContentSanitizer.WIDE_TABLE).length;
+    stats.wideTables = this.dataTables(root).filter((tb) => this.tableGrid(tb).width >= wide).length;
     this.removeEmpty(root);
     const ids = this.buildIdMap(root);
     this.processLinks(root, ctx, ids);
@@ -5000,7 +5014,18 @@ class ContentSanitizer {
     for (const m of maths) {
       stats.math++;
       if (ctx.preset.math === 'mathml') continue;
-      const display = m.getAttribute('display') === 'block';
+      let display = m.getAttribute('display') === 'block';
+      if (!display && ctx.preset.math === 'inline-text') {
+        // Reader setzt Bilder nur als Block: Formeln im Fließtext als Text, damit der Absatz
+        // zusammenbleibt. Steht die Formel allein in ihrem Block (z. B. eingerückt mit „:“),
+        // stört ein Bild nicht und bleibt bei Brüchen/Wurzeln besser lesbar.
+        if (this.isStandaloneMath(m)) display = true;
+        else {
+          m.replaceWith(MathFallback.toHtml(m, doc));
+          stats.mathText++;
+          continue;
+        }
+      }
       let replacement = null;
       if (ctx.options.imageLevel > 0) {
         const ref = MathTools.ref(m);
@@ -5025,7 +5050,18 @@ class ContentSanitizer {
   }
 
   /** Ab dieser Spaltenzahl gilt eine Tabelle als „breit“ (Linearisierung, Hinweis in der Buchliste). */
+  /** Formel ist der einzige Inhalt ihres Blocks (abgesehen von Leerraum und Satzzeichen). */
+  isStandaloneMath(m) {
+    let el = m.parentNode;
+    while (el && el.nodeType === 1 && !ContentSanitizer.MATH_BLOCKS.has(el.localName.toLowerCase())) el = el.parentNode;
+    if (!el || el.nodeType !== 1) return false;
+    if (el.getElementsByTagNameNS(NS.mathml, 'math').length !== 1 || el.querySelector('img')) return false;
+    return /^[\s.,;:!?]*$/.test(el.textContent.replace(m.textContent, ''));
+  }
+  static get MATH_BLOCKS() { return new Set(['p', 'dd', 'dt', 'li', 'div', 'td', 'th', 'blockquote', 'center', 'figcaption']); }
   static get WIDE_TABLE() { return 5; }
+  /** Spaltenzahl, ab der eine Tabelle für das Preset als breit gilt. */
+  static wideTable(preset) { return (preset && preset.wideTable) || ContentSanitizer.WIDE_TABLE; }
 
   /** Datentabellen (wikitable) außerhalb von Infoboxen und nicht in anderen Tabellen verschachtelt. */
   dataTables(root) {
@@ -5057,13 +5093,13 @@ class ContentSanitizer {
    * mehrzeilige Kopfzeilen zu Spaltennamen „Gruppe – Spalte“ kombiniert. Die erste Spalte wird zum
    * Titel des Datensatzes, reine Bildzellen erscheinen ohne Beschriftung.
    */
-  linearizeTables(doc, root, stats) {
+  linearizeTables(doc, root, stats, wide = ContentSanitizer.WIDE_TABLE) {
     const label = (cell) => cell.textContent.replace(/\s+/g, ' ').trim();
     const hasContent = (n) => !!(n.textContent.trim() || n.querySelector('img,math'));
     for (const t of this.dataTables(root)) {
       if (t.closest('table.infobox')) continue;
       const { rows, grid, width } = this.tableGrid(t);
-      if (rows.length < 2 || width < ContentSanitizer.WIDE_TABLE) continue;
+      if (rows.length < 2 || width < wide) continue;
       let h = 0;
       while (h < rows.length - 1 && grid[h].length && grid[h].every((g) => g && g.cell.tagName === 'TH')) h++;
       if (!h) continue;
@@ -6258,7 +6294,7 @@ class ZipPackager {
 const EpubCss = {
   build(preset) {
     const rich = preset.css === 'rich';
-    const tableFont = preset.tables === 'keep' ? '0.9em' : '0.8em';
+    const tableFont = preset.tables === 'keep' || preset.id === 'xteink' ? '0.9em' : '0.8em';
     let css = `@charset "UTF-8";
 /* WikiNachEpub ${APP.version} – Profil: ${preset.id} */
 html, body { margin: 0; padding: 0; }
@@ -6838,7 +6874,10 @@ class SizeEstimator extends Emitter {
     const h = Math.min(w * aspect, L.maxWidth * 2.5);
     return Math.max(2500, w * h * bpp);
   }
-  static countMath(html) {
+  /** Geschätzte Formelbilder; displayOnly: nur abgesetzte Formeln (Preset 'inline-text'). */
+  static countMath(html, displayOnly = false) {
+    // abgesetzte Formeln: display="block" oder allein eingerückt (<dd> direkt vor der Formel)
+    if (displayOnly) return (html.match(/<math\b[^>]*display=["']block["']|<dd>\s*(?:<span[^>]*>\s*)*<math\b/g) || []).length;
     return Math.round(((html.match(/<math\b/g) || []).length) * 0.6);
   }
   async run() {
@@ -6928,6 +6967,7 @@ class SizeEstimator extends Emitter {
         if (level > 0) {
           estImages += a.html ? SizeEstimator.countImages(a.html) : Math.min(12, Math.round((a.length || 20000) / 9000));
           if (preset.math === 'png') estMath += a.html ? SizeEstimator.countMath(a.html) : 0;
+          else if (preset.math === 'inline-text') estMath += a.html ? SizeEstimator.countMath(a.html, true) : 0;
         }
       }
       perArticle.set(key, { bytes: comp, exact });
@@ -7244,7 +7284,7 @@ class ExportService {
       });
       await Util.yieldToUi();
     }
-    if (mathFallback && preset.math === 'png' && level > 0) {
+    if (mathFallback && preset.math !== 'mathml' && level > 0) {
       this.logger.warn(t('log.mathFallback', { n: mathFallback }));
     }
 

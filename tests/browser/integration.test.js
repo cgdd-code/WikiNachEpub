@@ -91,7 +91,7 @@
       fire($('aiWikiLang'), 'input');
       $('btnAiNext').click();
       const prompt = $('aiPrompt').value;
-      check('2.3 KI: Prompt erzeugt (EN, Thema, Format eingebettet)', prompt.includes('“Dwarf planets”') && prompt.includes('en.wikipedia.org') && prompt.includes('Format definition') && prompt.includes('"formatVersion": "2.1"'), prompt.slice(0, 120));
+      check('2.3 KI: Prompt erzeugt (EN, Thema, Format eingebettet)', prompt.includes('“Dwarf planets”') && prompt.includes('en.wikipedia.org') && prompt.includes('Format definition') && prompt.includes(`"formatVersion": "${W.ProjectFormat.MAJOR}.${W.ProjectFormat.MINOR}"`), prompt.slice(0, 120));
       check('2.3 KI: Zeichenzahl angezeigt', /\d/.test($('aiPromptInfo').textContent), $('aiPromptInfo').textContent);
       $('aiPrompt').value = prompt + '\nExtra.';
       $('btnAiBack').click();
@@ -444,6 +444,21 @@
     check('Stufe 0: keine Bilder', !r.xhtml.includes('<img') && r.refs.length === 0);
     check('Stufe 0: Formel als Text', r.xhtml.includes('math-text'));
 
+    // 2.5: Preset Xteink – Inline-Formeln als Text (Gerät setzt Bilder nur als Block), abgesetzte als PNG
+    const mathMix = synthetic.replace('<p>Ende <math', '<p>Es gilt <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup></math> im Satz.</p><p>Ende <math');
+    r = sanitizer.process(mathMix, ctxBase({ preset: 'xteink', options: { preset: 'xteink' } }));
+    d = parseX(r.xhtml);
+    const inlineP = Array.from(d.getElementsByTagName('p')).find((p) => p.textContent.includes('Es gilt'));
+    check('2.5 Xteink: Inline-Formel als Text mit sub/sup, kein Bild im Absatz', inlineP && !inlineP.getElementsByTagName('img').length
+      && inlineP.getElementsByTagName('sub').length === 1 && inlineP.getElementsByTagName('sup').length === 1, inlineP ? inlineP.innerHTML.slice(0, 200) : 'kein Absatz');
+    check('2.5 Xteink: abgesetzte Formel als PNG-Referenz', r.refs.filter((x) => x.kind === 'math').length === 1 && r.xhtml.includes('class="math-img"'));
+    check('2.5 Xteink: gewollter Text zählt nicht als Formel-Ersatz', r.stats.mathText === 1 && r.stats.mathFallback === 0, `${r.stats.mathText}/${r.stats.mathFallback}`);
+    check('2.5 Xteink: XHTML wohlgeformt', !d.getElementsByTagName('parsererror').length);
+    r = sanitizer.process(mathMix.replace('<p>Ende <math', '<dl><dd><math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mi>a</mi><mi>b</mi></mfrac></math>.</dd></dl><p>Ende <math'), ctxBase({ preset: 'xteink', options: { preset: 'xteink' } }));
+    check('2.5 Xteink: allein stehende Formel (eingerückt) als Bild', r.refs.filter((x) => x.kind === 'math').length === 2 && r.stats.mathText === 1, `${r.refs.filter((x) => x.kind === 'math').length}/${r.stats.mathText}`);
+    r = sanitizer.process(mathMix, ctxBase({ options: {} }));
+    check('2.5 generic: Inline-Formel bleibt Bild', r.refs.filter((x) => x.kind === 'math').length === 2 && r.stats.mathText === 0);
+
     // --- 1.7: Sidebar-Navigation, Tabellenmodi
     const tabular = `<div class="mw-parser-output">
       <table class="sidebar sidebar-collapse nomobile hlist" role="navigation"><tbody><tr><td class="sidebar-pretitle">Part of a series on the</td></tr>
@@ -477,6 +492,12 @@
     check('1.7: zweizeiliger Kopf kombiniert', r.xhtml.includes('<b>COS – Ref.: </b>1.25') && r.xhtml.includes('<b>ANET – Title: </b>Aton'));
     check('1.7: rowspan wiederholt', (r.xhtml.match(/Great Hymn/g) || []).length === 2 && r.xhtml.includes('<p class="tl-caption">Konkordanz</p>'));
     check('1.7: Lesefreundlich ändert Tolino nicht', tx({ preset: 'tolino', options: { preset: 'tolino' } }).stats.tablesLinearized === 2);
+    const tab4 = `<div class="mw-parser-output"><p>Vorher.</p><table class="wikitable"><tbody><tr><th>Name</th><th>Ort</th><th>Jahr</th><th>Höhe</th></tr>
+      <tr><td>Turm A</td><td>Ulm</td><td>1890</td><td>161 m</td></tr><tr><td>Turm B</td><td>Köln</td><td>1880</td><td>157 m</td></tr></tbody></table></div>`;
+    r = sanitizer.process(tab4, ctxBase({ preset: 'xteink', options: { preset: 'xteink' } }));
+    check('2.5 Xteink: Tabelle mit 4 Spalten wird zu Datensätzen', r.stats.tablesLinearized === 1 && !r.xhtml.includes('<table') && r.xhtml.includes('<b>Ort: </b>Ulm'), String(r.stats.tablesLinearized));
+    r = sanitizer.process(tab4, ctxBase({ preset: 'tolino', options: { preset: 'tolino' } }));
+    check('2.5 Tolino: Tabelle mit 4 Spalten bleibt', r.stats.tablesLinearized === 0 && r.xhtml.includes('<table'));
     r = tx({ options: { tables: 'remove' } });
     check('1.7: Entfernen ersetzt Datentabellen durch Hinweis', !r.xhtml.includes('<table') && r.stats.tablesRemoved === 3 && r.xhtml.includes('[Tabelle ausgelassen: Konkordanz]'), String(r.stats.tablesRemoved));
     check('1.7: Entfernen hält Fließtext', r.xhtml.includes('Einleitungstext des Artikels.'));
@@ -559,10 +580,24 @@
       { name: 'apple-l1-sources-smart', options: { preset: 'apple', imageLevel: 1, scope: 'sources', linkMode: 'smart', attribution: 'end', keepUi: false } },
       { name: 'tolino-l0-online-private-ui', options: { preset: 'tolino', imageLevel: 0, scope: 'article', linkMode: 'online', attribution: 'private', keepUi: true } },
       { name: 'kindle-l5-sources', options: { preset: 'kindle', imageLevel: 5, scope: 'sources', linkMode: 'smart', attribution: 'full', keepUi: false } },
+      { name: 'xteink-l1-smart', options: { preset: 'xteink', imageLevel: 1, scope: 'article', linkMode: 'smart', attribution: 'full', keepUi: false } },
     ];
     for (const cfg of configs) {
       for (const [k, v] of Object.entries(cfg.options)) store.setOption(k, v);
       if (cfg.name.startsWith('tolino')) store.setCover(null);
+      if (cfg.name.startsWith('xteink')) {
+        // 2.5: Formelbilder nur als eigener Block (abgesetzte Formel), nie mitten im Absatz
+        let inlineImgs = 0, displayImgs = 0, mathText = 0;
+        for (const a of store.bookArticles()) {
+          const ctx = W.Planner.context(store, a, { resolveImage: W.Planner.dryResolveImage, hrefMap: new Map() });
+          const xr = sanitizer.process(a.html, ctx);
+          mathText += xr.stats.mathText;
+          for (const img of parseX(xr.xhtml).querySelectorAll('img.math-img')) {
+            if (img.parentNode.classList.contains('math-display')) displayImgs++; else inlineImgs++;
+          }
+        }
+        check('2.5 Xteink: echte Artikel ohne Formelbild im Fließtext', inlineImgs === 0 && mathText > 0 && displayImgs > 69, `inline ${inlineImgs}, abgesetzt ${displayImgs}, Text ${mathText}`);
+      }
       await estimator.run();
       const before = estimator.compute();
       const t0 = performance.now();
@@ -657,7 +692,7 @@
       W.Platform.saveFile = async (blob, filename) => { saved = { text: await blob.text(), filename }; return { saved: true }; };
       try { await window.w2eUi.saveProject(); } finally { W.Platform.saveFile = origSave; }
       const snap = saved ? JSON.parse(saved.text) : {};
-      check('2.0: gespeicherte Projektdatei enthält die Einleitung', saved && saved.filename.endsWith('.wikinachepub.json') && snap.format === 'wikinachepub-project' && snap.formatVersion === '2.1'
+      check('2.0: gespeicherte Projektdatei enthält die Einleitung', saved && saved.filename.endsWith('.wikinachepub.json') && snap.format === 'wikinachepub-project' && snap.formatVersion === `${W.ProjectFormat.MAJOR}.${W.ProjectFormat.MINOR}`
         && snap.introduction && snap.introduction.author === 'Erika Muster' && snap.introduction.text.includes('Zu diesem Buch') && snap.options.tables === 'readable', saved && saved.filename);
       await estimator.run();
       const heuristic = estimator.compute();

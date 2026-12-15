@@ -213,10 +213,13 @@ Jedes Preset passt Formeln, Tabellen, Layout und die empfohlene Bildqualität an
 | **Amazon Kindle** (Send to Kindle) | PNG | wie Generisch, plus Kindle-Cover-Metadaten | 3 |
 | **Kobo** | PNG | kompakt, Infoboxen als Block | 2 |
 | **Tolino / PocketBook** | PNG | breite Tabellen werden zu lesbaren Datensätzen | 2 |
+| **Xteink X3/X4** (kleine Pocket-Reader) | im Fließtext als Text, abgesetzte Formeln als PNG | Tabellen schon ab 4 Spalten als Datensätze, Tabellenschrift etwas größer | 1 |
 | **Apple Books** | natives MathML | Infoboxen rechts umflossen, Tabellen wie im Original | 4 |
 | **Desktop-Reader** (Calibre, Thorium) | natives MathML | reichhaltiges Layout | 4 |
 
 Wenn du das Preset wechselst, stellt WikiNachEpub die empfohlene Bildqualität ein. Du kannst sie danach frei ändern.
+
+**Xteink X3/X4:** Die Mini-Reader zeigen im Hochformat nur etwa 480 Pixel Breite. Ihre Firmware setzt jedes Bild als eigenen Block, auch die freie CrossPoint-Firmware. Eine Formel als Bild mitten im Satz würde den Absatz deshalb auseinanderreißen. Das Preset schreibt solche Formeln als Text mit Hoch- und Tiefstellungen; Formeln in eigener Zeile bleiben Bilder. Mit CrossPoint-Firmware sollte unter *Reader → Embedded Style* „ON“ eingestellt sein, damit die Formatierung des E-Books gilt. Die Original-Firmware stellt Bilder nicht immer dar; Stufe 0 („Keine Bilder“) ergibt dort das kleinste Buch.
 
 Links im Text, Bearbeitungshinweise und Namensnennung findest du unter **Weitere Optionen**. Der Bereich ist eingeklappt und zeigt die aktuelle Wahl als Kurzfassung. Ein Klick klappt ihn auf, und der Zustand wird gemerkt.
 

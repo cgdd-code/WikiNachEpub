@@ -5,6 +5,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 
 ## [Unreleased]
 
+### Hinzugefügt
+- **Preset „Xteink X3/X4 (kleine Pocket-Reader)“** für die Mini-Reader mit 3,7- bzw. 4,3-Zoll-Display und nur 480 px Lesebreite. Formeln im Fließtext werden als Text mit Hoch- und Tiefstellungen geschrieben, weil die Geräte (auch mit der freien Firmware CrossPoint) jedes Bild als eigenen Block setzen und Formelbilder den Absatz zerreißen würden. Abgesetzte Formeln bleiben Bilder. Tabellen werden schon ab 4 Spalten zu lesbaren Datensätzen, die Tabellenschrift ist etwas größer, empfohlen ist Bildstufe 1.
+- Projektformat 2.2: neuer erlaubter Preset-Wert `xteink` (ältere Versionen verwenden stattdessen „Generisch“).
+
 ### Projektseite
 - Neuer Abschnitt **Neuigkeiten** mit den wichtigsten Neuerungen je Version (neueste oben) und eine rote **„Neu in 2.4“-Plakette** neben der Überschrift, die dorthin führt. Funktionskarte für die KI-Zusammenstellung.
 - **SEO:** aussagekräftigerer Titel und Beschreibung, Canonical-URL, Open-Graph-/Twitter-Vorschaukarte mit eigenem Bild, strukturierte Daten (`SoftwareApplication`), `sitemap.xml`, `robots.txt`, Alt-Texte schon im statischen HTML, korrekte Bildmaße gegen Layoutsprünge.

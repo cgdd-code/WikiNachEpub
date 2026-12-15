@@ -120,7 +120,7 @@
     s1.setCover({ articleKey: k2, ref: pool[1], pool, refs: [pool[1], pool[0]], design: { layout: 'grid', font: 'lobster', titlePos: 'top', subtitle: 'X' } });
     const text = PF.stringify(PF.fromStore(s1));
     const obj = JSON.parse(text);
-    eq([obj.format, obj.formatVersion, obj.articles.length, obj.articles[1].revid, obj.metadata.fields.languages], ['wikinachepub-project', '2.1', 2, 4711, ['de', 'en']], 'format: Grundstruktur');
+    eq([obj.format, obj.formatVersion, obj.articles.length, obj.articles[1].revid, obj.metadata.fields.languages], ['wikinachepub-project', '2.2', 2, 4711, ['de', 'en']], 'format: Grundstruktur');
     ok(!('introduction' in obj), 'format: ohne Einleitung kein Feld introduction');
     eq(obj.cover.images.map((i) => i.file), ['B.png', 'A.jpg'], 'format: Cover-Bilder als Dateinamen');
     const r1 = PF.parse(text);
@@ -140,7 +140,7 @@
     s3.cover = s1.cover;
     const back = JSON.parse(PF.stringify(PF.fromStore(s3)));
     eq([back.formatVersion, back['x-future'], back.options.futureOption, back.articles[0].note, back.extensions['org.example.tool'].rating, back.cover.design.effect],
-      ['2.1', { a: 1 }, 'yes', 'merken', 5, 'sepia'], 'format: unbekannte Felder bleiben erhalten');
+      ['2.2', { a: 1 }, 'yes', 'merken', 5, 'sepia'], 'format: unbekannte Felder bleiben erhalten');
     // Einleitung und Tabellenoption (Format 1.1)
     s1.setIntro('text', 'Hallo **Welt**'); s1.setIntro('author', 'A. Autorin'); s1.setOption('tables', 'readable');
     const o5 = JSON.parse(PF.stringify(PF.fromStore(s1)));
@@ -158,7 +158,7 @@
     const sl = new W2E.Store(); sl.applyProject(legacy.project);
     const relSaved = JSON.parse(PF.stringify(PF.fromStore(sl)));
     eq([legacy.warnings, sl.book, sl.options.tables, sl.intro.text, relSaved.format, relSaved.formatVersion],
-      [[], ['de:Pluto'], 'readable', 'Alt', 'wikinachepub-project', '2.1'], 'format: frühere Kennung wiki2epub-project lesbar, neu gespeichert als 2.1');
+      [[], ['de:Pluto'], 'readable', 'Alt', 'wikinachepub-project', '2.2'], 'format: frühere Kennung wiki2epub-project lesbar, neu gespeichert als 2.2');
     eq([PF.FILE_SUFFIX, W2E.APP.name, W2E.Colophon.ICON_HREF], ['.wikinachepub.json', 'WikiNachEpub', 'images/wikinachepub-icon.png'], 'name: Endung, App-Name, Icon-Pfad');
     // Fehler und Fallbacks
     const code = (txt) => { try { PF.parse(txt); return 'ok'; } catch (e) { return e instanceof PE ? e.code : 'other'; } };
@@ -254,7 +254,7 @@
       const leer = st.addText({ text: '' });
       const pj = JSON.parse(PF.stringify(PF.fromStore(st)));
       eq([pj.formatVersion, pj.articles.length, pj.texts.map((x) => [x.title, x.position, x.author])],
-        ['2.1', 2, [['Zwischenspiel', 2, 'Erika'], ['', 3, undefined]]], 'texte: im Projekt mit Position');
+        ['2.2', 2, [['Zwischenspiel', 2, 'Erika'], ['', 3, undefined]]], 'texte: im Projekt mit Position');
       pj.texts[0].mood = 'heiter';
       const rp = PF.parse(JSON.stringify(pj));
       eq(rp.warnings.length, 1, 'texte: leerer Text → Warnung');
@@ -454,6 +454,21 @@
     Planner.effectivePreset({ preset: 'apple', tables: 'remove' }).math, Planner.effectivePreset({ preset: '??' }).id],
   ['compact', 'linearize', 'keep', 'remove', 'mathml', 'generic'], 'planner: effectivePreset (Option Tabellen)');
   eq(READER_PRESETS.generic.tables, 'compact', 'planner: Preset bleibt unverändert');
+  eq([Object.keys(READER_PRESETS).indexOf('xteink') === Object.keys(READER_PRESETS).indexOf('tolino') + 1, READER_PRESETS.xteink.level, READER_PRESETS.xteink.math,
+    W2E.ContentSanitizer.wideTable(READER_PRESETS.xteink), W2E.ContentSanitizer.wideTable(READER_PRESETS.tolino),
+    Planner.effectivePreset({ preset: 'xteink', tables: 'keep' }).wideTable],
+  [true, 1, 'inline-text', 4, 5, 4], 'xteink: Preset nach Tolino, Stufe 1, Inline-Formeln als Text, breit ab 4 Spalten');
+  {
+    const cx = EpubCss.build(READER_PRESETS.xteink);
+    ok(cx.includes('Profil: xteink') && !cx.includes('float: right') && /table[^{]*\{[^}]*font-size: 0\.9em/.test(cx), 'xteink css: kein Float, Tabellenschrift 0.9em');
+    const SE = W2E.SizeEstimator;
+    const mh = '<p><math><mi>a</mi></math> und <math display="block"><mi>b</mi></math> <math display=\'block\'><mi>c</mi></math></p><dl><dd><span class="mwe-math-element"><math><mi>d</mi></math></span></dd></dl>';
+    eq([SE.countMath(mh, true), SE.countMath(mh)], [3, 2], 'xteink: Größenschätzung zählt nur abgesetzte Formeln');
+    const PF = W2E.ProjectFormat;
+    const st = new W2E.Store(); st.setOption('preset', 'xteink');
+    const rp = PF.parse(PF.stringify(PF.fromStore(st)));
+    eq([rp.warnings, rp.project.options.preset, `${PF.MAJOR}.${PF.MINOR}`], [[], 'xteink', '2.2'], 'format 2.2: Preset xteink im Projekt');
+  }
 
   const introPage = W2E.IntroText.page({ lang: 'de', title: T.introduction, text: '## Worum es geht\nEin *kurzer* Text.' });
   const ownPage = W2E.IntroText.page({ lang: 'de', title: 'Zwischenspiel', text: '## Rast\nEigener Text.', author: 'Max & Moritz', bodyClass: 'custom-text' });

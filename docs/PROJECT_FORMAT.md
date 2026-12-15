@@ -1,6 +1,6 @@
 # WikiNachEpub-Projektformat (Austauschformat) – Spezifikation
 
-**Formatversion 2.1** · eingeführt mit WikiNachEpub 2.2.0 (Format 2.0 seit 2.0.0; zuvor als „wiki2epub“, Format 1.0/1.1) · JSON-Schema: [`wikinachepub-project.schema.json`](wikinachepub-project.schema.json)
+**Formatversion 2.2** · eingeführt mit WikiNachEpub 2.5.0 (Format 2.1 seit 2.2.0, 2.0 seit 2.0.0; zuvor als „wiki2epub“, Format 1.0/1.1) · JSON-Schema: [`wikinachepub-project.schema.json`](wikinachepub-project.schema.json)
 
 *English summary: a `*.wikinachepub.json` file is a small UTF-8 JSON document that describes an e-book compilation – which Wikipedia articles in which order, the export settings, cover design, metadata, an optional introduction text and optional custom text chapters – without any article content. Readers accept every file with the same major `formatVersion`, ignore unknown fields but write them back unchanged, and treat invalid values as defaults with a warning. Third-party data goes into the namespaced `extensions` object.*
 
@@ -56,7 +56,7 @@ Die Datei enthält **keine Artikeltexte und keine Bilder**, nur Verweise (Sprach
 ```text
 {
   format          "wikinachepub-project"                    Pflicht
-  formatVersion   "2.1"                                  Pflicht
+  formatVersion   "2.2"                                  Pflicht
   generator       { name, version, url }                 optional, informativ
   createdAt       "2026-11-20T21:00:00Z"                 optional
   modifiedAt      "2026-11-20T21:30:00Z"                 optional
@@ -112,7 +112,7 @@ Herkunft der Zusammenstellung, genutzt für automatische Titel und Beschreibung.
 
 | Feld | Typ / erlaubte Werte | Standard |
 |---|---|---|
-| `preset` | `generic`, `kindle`, `kobo`, `tolino`, `apple`, `desktop` | `generic` |
+| `preset` | `generic`, `kindle`, `kobo`, `tolino`, `xteink` (ab 2.2), `apple`, `desktop` | `generic` |
 | `scope` | `article` (nur Artikel), `sources` (mit Einzelnachweisen) | `article` |
 | `dropWeblinks` | ab 2.1: Boolean; nur bei `scope: sources` wirksam: reine Weblinks-Abschnitte („Weblinks“, „External links“ …) entfernen, Mischabschnitte wie „Literatur und Weblinks“ bleiben | `false` |
 | `keepUi` | Boolean: Bearbeitungs- und Navigationselemente behalten | `false` |
@@ -190,7 +190,7 @@ Namensraum für **Zusatzdaten anderer Programme oder künftiger Funktionen**, di
 ```json
 {
   "format": "wikinachepub-project",
-  "formatVersion": "2.1",
+  "formatVersion": "2.2",
   "articles": [
     { "lang": "de", "title": "Ceres (Zwergplanet)" },
     { "lang": "de", "title": "Pluto" },
@@ -203,7 +203,7 @@ Namensraum für **Zusatzdaten anderer Programme oder künftiger Funktionen**, di
 ```json
 {
   "format": "wikinachepub-project",
-  "formatVersion": "2.1",
+  "formatVersion": "2.2",
   "generator": { "name": "WikiNachEpub", "version": "2.2.0", "url": "https://github.com/cgdd-code/WikiNachEpub" },
   "createdAt": "2026-11-20T20:10:00Z",
   "modifiedAt": "2026-11-20T21:30:00Z",
@@ -254,3 +254,4 @@ Namensraum für **Zusatzdaten anderer Programme oder künftiger Funktionen**, di
 | 1.1 | 1.7.0 (wiki2epub) | neues optionales Feld `introduction`; neue Option `tables` |
 | 2.0 | 2.0.0 | Umbenennung des Programms in WikiNachEpub: Kennung `wikinachepub-project`, Endung `.wikinachepub.json`. Inhalt wie 1.1; Dateien mit `wiki2epub-project` (1.x) bleiben lesbar. |
 | 2.1 | 2.2.0 | neues optionales Feld `texts` (eigene Kapitel mit Position); neue Option `dropWeblinks` |
+| 2.2 | 2.5.0 | neuer erlaubter Wert `xteink` für `options.preset` (ältere Versionen verwenden stattdessen `generic` mit Warnung) |

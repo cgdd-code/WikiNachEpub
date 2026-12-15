@@ -3,10 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WikiNachEpub – Wikipedia als E-Book für deinen Reader</title>
-<meta name="description" content="WikiNachEpub macht aus Wikipedia-Artikeln und -Kategorien ein eigenes E-Book (EPUB) – kostenlos, ohne Konto, direkt im Browser.">
+<title>WikiNachEpub – Wikipedia-Artikel als E-Book (EPUB) für Kindle, Tolino &amp; Co.</title>
+<meta name="description" content="Mach aus Wikipedia-Artikeln dein eigenes E-Book (EPUB) für Kindle, Tolino &amp; Co. – kostenlos, ohne Konto, direkt im Browser. Mit KI-Zusammenstellung.">
+<link rel="canonical" href="https://cgdd-code.github.io/WikiNachEpub/">
 <meta name="color-scheme" content="light">
+<meta name="theme-color" content="#e4e4df">
 <link rel="icon" href="images/icon.png">
+<link rel="apple-touch-icon" href="images/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WikiNachEpub">
+<meta property="og:url" content="https://cgdd-code.github.io/WikiNachEpub/">
+<meta property="og:title" content="WikiNachEpub – Wikipedia-Artikel als E-Book (EPUB) für Kindle, Tolino &amp; Co.">
+<meta property="og:description" content="Mach aus Wikipedia-Artikeln dein eigenes E-Book (EPUB) für Kindle, Tolino &amp; Co. – kostenlos, ohne Konto, direkt im Browser. Mit KI-Zusammenstellung.">
+<meta property="og:image" content="https://cgdd-code.github.io/WikiNachEpub/images/og-de.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WikiNachEpub im Browser: links die Quellen aus Wikipedia, rechts das eigene Buch mit sieben Kapiteln">
+<meta property="og:locale" content="de_DE">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "WikiNachEpub",
+  "description": "Macht aus Wikipedia-Artikeln und -Kategorien ein eigenes E-Book (EPUB) für E-Reader – kostenlos, ohne Konto, direkt im Browser. / Turns Wikipedia articles and categories into your own e-book (EPUB) for e-readers – free, no account, right in your browser.",
+  "url": "https://cgdd-code.github.io/WikiNachEpub/",
+  "image": "https://cgdd-code.github.io/WikiNachEpub/images/og-de.jpg",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Web browser, Windows, macOS",
+  "softwareVersion": "2.4.0",
+  "inLanguage": ["de", "en"],
+  "isAccessibleForFree": true,
+  "license": "https://opensource.org/licenses/MIT",
+  "downloadUrl": "https://github.com/cgdd-code/WikiNachEpub/releases/latest",
+  "codeRepository": "https://github.com/cgdd-code/WikiNachEpub",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+}
+</script>
 <style>
 /* Farben eines leeren E-Ink-Displays: warmes Hellgrau, Tinte statt Schwarz */
 :root {
@@ -70,6 +104,27 @@ section:first-of-type { border-top: 0; }
 .hero-grid { display: grid; grid-template-columns: 1fr; gap: 40px; }
 .facts { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 0; margin: 18px 0 0; list-style: none; color: var(--ink-2); font-size: .95rem; }
 .facts li::before { content: "✓ "; color: var(--ink); font-weight: 700; }
+
+/* „Neu“-Plakette und Neuigkeiten */
+:root { --new: #b3261e; --new-ink: #fff8f4; }
+/* Überschrift inline: die Plakette folgt dem Ende der letzten Zeile (passt sie nicht, rutscht sie darunter) */
+.hero-title { margin-bottom: .5em; }
+.hero-title h1 { display: inline; margin: 0; }
+.new-badge { display: inline-grid; vertical-align: middle; margin: 4px 0 4px 22px; place-content: center; text-align: center; width: 96px; height: 96px; border-radius: 50%; background: var(--new); color: var(--new-ink); text-decoration: none; font: 600 .78rem/1.15 var(--sans); letter-spacing: .04em; text-transform: uppercase; transform: rotate(-8deg); box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--new), 0 6px 16px rgba(0,0,0,.18); transition: transform .15s; }
+.new-badge strong { display: block; font: 700 1.7rem/1 var(--serif); letter-spacing: 0; text-transform: none; margin-top: 2px; }
+.new-badge:hover { transform: rotate(-8deg) scale(1.06); }
+@media (prefers-reduced-motion: reduce) { .new-badge, .new-badge:hover { transition: none; transform: rotate(-8deg); } }
+@media (min-width: 1120px) { .new-badge { margin-right: -40px; } } /* darf in den Seitenrand ragen, statt umzubrechen */
+@media (max-width: 560px) { .new-badge { width: 74px; height: 74px; font-size: .66rem; margin-left: 14px; } .new-badge strong { font-size: 1.3rem; } }
+.news { list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 18px; }
+.news-item { display: grid; grid-template-columns: auto 1fr; gap: 6px 22px; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; scroll-margin-top: 80px; }
+.news-ver { grid-row: span 3; width: 58px; height: 58px; border-radius: 50%; background: var(--new); color: var(--new-ink); display: grid; place-items: center; font: 700 1.15rem var(--serif); }
+.news-item h3 { margin: 0; }
+.news-item .when { font-size: .85rem; color: var(--ink-3); margin: 0; }
+.news-item p { margin: 0 0 .5em; color: var(--ink-2); }
+.news-item .benefit { color: var(--ink); font-weight: 600; }
+@media (max-width: 560px) { .news-item { grid-template-columns: 1fr; } .news-ver { grid-row: auto; width: 48px; height: 48px; font-size: 1rem; } }
+section { scroll-margin-top: 60px; }
 
 /* Screenshots */
 figure.shot { margin: 0; }
@@ -140,6 +195,7 @@ dialog.zoom img { display: block; max-width: 96vw; max-height: 94vh; border-radi
     <nav class="links" aria-label="Navigation">
       <a href="#so-gehts"><span data-lang="de">So geht's</span><span data-lang="en">How it works</span></a>
       <a href="#funktionen"><span data-lang="de">Funktionen</span><span data-lang="en">Features</span></a>
+      <a href="#neu"><span data-lang="de">Neu</span><span data-lang="en">What's new</span></a>
       <a href="#ehrlich"><span data-lang="de">Ehrlich gesagt</span><span data-lang="en">Honestly</span></a>
       <a href="#download">Download</a>
     </nav>
@@ -158,8 +214,12 @@ dialog.zoom img { display: block; max-width: 96vw; max-height: 94vh; border-radi
     <div>
       <div class="kicker" data-lang="de">Kostenlos · ohne Konto · im Browser</div>
       <div class="kicker" data-lang="en">Free · no account · in your browser</div>
-      <h1 data-lang="de">Dein eigenes E-Book aus Wikipedia.</h1>
-      <h1 data-lang="en">Your own e-book, made from Wikipedia.</h1>
+      <div class="hero-title">
+        <h1 data-lang="de">Dein eigenes E-Book aus Wikipedia.</h1>
+        <h1 data-lang="en">Your own e-book, made from Wikipedia.</h1>
+        <!-- Plakette: Version = oberster Eintrag in #neu (geprüft von tests/check_site.py) -->
+        <a class="new-badge" href="#neu" data-version="2.4" aria-label="Neu in Version 2.4 – zu den Neuigkeiten"><span data-lang="de">Neu in</span><span data-lang="en">New in</span><strong>2.4</strong></a>
+      </div>
       <p class="lead" data-lang="de">Stell dir Artikel zu einem Thema zusammen, schreib ein Vorwort dazu, gestalte ein Cover – und lies alles bequem auf deinem E-Reader, Tablet oder Handy. Auch dort, wo es kein Netz gibt.</p>
       <p class="lead" data-lang="en">Pick the articles you care about, add a foreword of your own, design a cover – and read it all comfortably on your e-reader, tablet or phone. Even where there's no signal.</p>
       <div class="actions">
@@ -175,7 +235,7 @@ dialog.zoom img { display: block; max-width: 96vw; max-height: 94vh; border-radi
       </ul>
     </div>
     <figure class="shot">
-      <img data-shot="hero" data-ext="jpg" src="images/hero-de.jpg" width="1600" height="1349" alt="">
+      <img data-shot="hero" data-ext="jpg" src="images/hero-de.jpg" width="1600" height="1349" fetchpriority="high" alt="Gesamtansicht von WikiNachEpub mit dem Beispielbuch „Rom“">
       <figcaption>
         <span data-lang="de">Die ganze App auf einen Blick: links die Quellen, rechts dein Buch mit Vorwort, Kapiteln, Lesegerät und Cover.</span>
         <span data-lang="en">The whole app at a glance: sources on the left, your book on the right – foreword, chapters, reading device and cover.</span>
@@ -217,7 +277,7 @@ dialog.zoom img { display: block; max-width: 96vw; max-height: 94vh; border-radi
             </ul>
           </div>
         </div>
-        <figure class="shot"><img data-shot="intro" data-ext="png" src="images/intro-de.png" width="1140" height="1007" alt="" loading="lazy"></figure>
+        <figure class="shot"><img data-shot="intro" data-ext="png" src="images/intro-de.png" width="1140" height="1007" alt="Dialog „Einleitung bearbeiten“ mit dem Vorwort „Unsere Romreise“" loading="lazy"></figure>
       </li>
 
       <li class="step">
@@ -240,7 +300,7 @@ dialog.zoom img { display: block; max-width: 96vw; max-height: 94vh; border-radi
             </ul>
           </div>
         </div>
-        <figure class="shot"><img data-shot="articles" data-ext="png" src="images/articles-de.png" width="942" height="819" alt="" loading="lazy"></figure>
+        <figure class="shot"><img data-shot="articles" data-ext="png" src="images/articles-de.png" width="942" height="819" alt="Reiter „Einzelne Artikel“ mit Kolosseum und Pantheon" loading="lazy"></figure>
       </li>
 
       <li class="step">
@@ -264,9 +324,9 @@ dialog.zoom img { display: block; max-width: 96vw; max-height: 94vh; border-radi
           </div>
         </div>
         <div class="shots-2">
-          <figure class="shot"><img data-shot="category" data-ext="png" src="images/category-de.png" width="942" height="1099" alt="" loading="lazy"></figure>
+          <figure class="shot"><img data-shot="category" data-ext="png" src="images/category-de.png" width="942" height="1099" alt="Gefundene Artikel der Kategorie „Brunnen in Rom“, fünf davon ausgewählt" loading="lazy"></figure>
           <figure class="shot">
-            <img data-shot="book" data-ext="png" src="images/book-de.png" width="1130" height="574" alt="" loading="lazy">
+            <img data-shot="book" data-ext="png" src="images/book-de.png" width="1130" height="695" alt="Buch-Inhalt mit Vorwort und sieben Kapiteln" loading="lazy">
             <figcaption>
               <span data-lang="de">Das Ergebnis: Vorwort plus sieben Kapitel. Die Reihenfolge lässt sich per Drag &amp; Drop ändern.</span>
               <span data-lang="en">The result: a foreword plus seven chapters. Reorder them by drag &amp; drop.</span>
@@ -295,7 +355,7 @@ dialog.zoom img { display: block; max-width: 96vw; max-height: 94vh; border-radi
             </ul>
           </div>
         </div>
-        <figure class="shot"><img data-shot="cover" data-ext="jpg" src="images/cover-de.jpg" width="1130" height="950" alt="" loading="lazy">
+        <figure class="shot"><img data-shot="cover" data-ext="jpg" src="images/cover-de.jpg" width="1130" height="950" alt="Cover-Editor mit einer Collage aus Bildern des Kolosseums" loading="lazy">
           <figcaption>
             <span class="credit" data-lang="de">Enthält Vorschaubilder aus dem Wikipedia-Artikel „Kolosseum“ von verschiedenen Urhebern, lizenziert unter CC BY-SA, CC BY, CC0 oder gemeinfrei. <a href="credits.html#de-kolosseum">Bildnachweise</a>: Urheber, genaue Lizenz und Link zu jeder Datei.</span>
         <span class="credit" data-lang="en">Contains thumbnails from the Wikipedia article “Colosseum” by various authors, licensed under CC BY-SA, CC BY, CC0 or public domain. <a href="credits.html#en-colosseum">Image credits</a>: author, exact licence and a link to every file.</span>
@@ -324,8 +384,8 @@ dialog.zoom img { display: block; max-width: 96vw; max-height: 94vh; border-radi
           </div>
         </div>
         <div class="shots-2">
-          <figure class="shot"><img data-shot="options" data-ext="png" src="images/options-de.png" width="1130" height="621" alt="" loading="lazy"></figure>
-          <figure class="shot"><img data-shot="preview" data-ext="jpg" src="images/preview-de.jpg" width="1338" height="1100" alt="" loading="lazy">
+          <figure class="shot"><img data-shot="options" data-ext="png" src="images/options-de.png" width="1130" height="687" alt="Zielgerät Tolino und Bildqualität" loading="lazy"></figure>
+          <figure class="shot"><img data-shot="preview" data-ext="jpg" src="images/preview-de.jpg" width="1338" height="1100" alt="Kapitelvorschau des Trevi-Brunnens" loading="lazy">
             <figcaption>
               <span data-lang="de">Kapitelvorschau: So sieht der Trevi-Brunnen später im E-Book aus.</span>
               <span data-lang="en">Chapter preview: this is how the Trevi Fountain will look in the e-book.</span>
@@ -333,7 +393,7 @@ dialog.zoom img { display: block; max-width: 96vw; max-height: 94vh; border-radi
               <span class="credit" data-lang="en">Photo: “Trevi Fountain - Roma.jpg” by NikonZ7II, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.en">CC BY-SA 4.0</a>, via Wikimedia Commons (article “Trevi Fountain”). <a href="credits.html#en-trevi-fountain--trevi-fountain-roma-jpg">Image credits</a>: file page, licence and all images of the article.</span>
             </figcaption>
           </figure>
-          <figure class="shot"><img data-shot="export" data-ext="png" src="images/export-de.png" width="1130" height="375" alt="" loading="lazy"></figure>
+          <figure class="shot"><img data-shot="export" data-ext="png" src="images/export-de.png" width="1130" height="375" alt="Größenanzeige und Export-Knopf" loading="lazy"></figure>
         </div>
       </li>
     </ol>
@@ -378,6 +438,10 @@ dialog.zoom img { display: block; max-width: 96vw; max-height: 94vh; border-radi
         <h3 data-lang="de">Drei Wege zum Inhalt</h3><h3 data-lang="en">Three ways to add content</h3>
         <p data-lang="de">Einzelne Artikel, ganze Kategorien – oder alle Artikel, die eine Liste wie „Liste der Planeten“ verlinkt, in deren Reihenfolge.</p>
         <p data-lang="en">Single articles, whole categories – or every article linked from a list page such as “List of planets”, in its order.</p></div>
+      <div class="feature"><div class="ico" aria-hidden="true">🪄</div>
+        <h3 data-lang="de">KI-Zusammenstellung</h3><h3 data-lang="en">AI compilation</h3>
+        <p data-lang="de">Sieben Vorlagen vom Reiseführer bis zum Lernbuch erzeugen einen Prompt für eine KI deiner Wahl. Ihre Antwort wird zur fertigen Artikelliste.</p>
+        <p data-lang="en">Seven templates, from travel guide to study book, build a prompt for an AI of your choice. Its answer becomes a ready-made article list.</p></div>
       <div class="feature"><div class="ico" aria-hidden="true">💾</div>
         <h3 data-lang="de">Projekte speichern</h3><h3 data-lang="en">Save your projects</h3>
         <p data-lang="de">Speichere deine Zusammenstellung als kleine Datei, mach später weiter oder gib sie an Freunde weiter. Die letzte Sitzung wird automatisch gesichert.</p>
@@ -452,6 +516,39 @@ dialog.zoom img { display: block; max-width: 96vw; max-height: 94vh; border-radi
   </div>
 </section>
 
+<!-- ========== Neuigkeiten ==========
+     Bei jeder wichtigen Version einen neuen <li class="news-item"> OBEN einfügen
+     (id="neu-X-Y", data-version="X.Y", Text de + en, Nutzen als .benefit)
+     und die Versionsnummer der Plakette im Hero (.new-badge) anpassen.
+     tests/check_site.py prüft, dass beide übereinstimmen. -->
+<section id="neu">
+  <div class="wrap">
+    <div class="kicker" data-lang="de">Neuigkeiten</div>
+    <div class="kicker" data-lang="en">What's new</div>
+    <h2 data-lang="de">Neu in WikiNachEpub</h2>
+    <h2 data-lang="en">New in WikiNachEpub</h2>
+    <p class="lead" data-lang="de">Die wichtigsten Neuerungen der letzten Versionen, die neueste zuerst. Alle Änderungen im Detail stehen im <a href="https://github.com/cgdd-code/WikiNachEpub/blob/main/CHANGELOG.md">Changelog</a>.</p>
+    <p class="lead" data-lang="en">The most important additions of recent versions, newest first. Every change in detail is in the <a href="https://github.com/cgdd-code/WikiNachEpub/blob/main/CHANGELOG.md">changelog</a>.</p>
+    <ol class="news">
+      <li class="news-item" id="neu-2-4" data-version="2.4">
+        <div class="news-ver" aria-hidden="true">2.4</div>
+        <h3><span data-lang="de">KI-Zusammenstellung: Bücher per Prompt planen</span><span data-lang="en">AI compilation: plan books with a prompt</span></h3>
+        <p class="when"><span data-lang="de">Version 2.4 · Dezember 2026</span><span data-lang="en">Version 2.4 · December 2026</span></p>
+        <div>
+          <div data-lang="de">
+            <p>Ein Assistent (Zauberstab-Knopf oben) erstellt aus sieben Vorlagen einen fertigen Prompt für eine KI deiner Wahl, etwa ChatGPT, Claude, Gemini oder Le Chat: Reiseführer, Themenheft, Persönlichkeiten, Begleitbuch zu einem Werk, Lernbuch, Zeitreise und Geburtstagsbuch. Die Antwort fügst du wieder ein, und die Artikelliste steht. WikiNachEpub selbst schickt dabei nichts an eine KI.</p>
+            <p class="benefit">So kommst du in wenigen Minuten von einer Idee zur fertigen Artikelauswahl, ohne selbst suchen zu müssen.</p>
+          </div>
+          <div data-lang="en">
+            <p>A wizard (the magic-wand button at the top) builds a ready-to-use prompt for an AI of your choice, such as ChatGPT, Claude, Gemini or Le Chat, from seven templates: travel guide, topical reader, notable people, companion to a work, study book, journey through time and birthday book. Paste the answer back in and your article list is ready. WikiNachEpub itself sends nothing to any AI.</p>
+            <p class="benefit">It takes you from an idea to a finished article selection in minutes, without searching yourself.</p>
+          </div>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
 <!-- ========== Download ========== -->
 <section id="download">
   <div class="wrap">
@@ -506,14 +603,16 @@ dialog.zoom img { display: block; max-width: 96vw; max-height: 94vh; border-radi
 <script>
 (function () {
   var META = {
-    de: { title: 'WikiNachEpub – Wikipedia als E-Book für deinen Reader',
-          desc: 'WikiNachEpub macht aus Wikipedia-Artikeln und -Kategorien ein eigenes E-Book (EPUB) – kostenlos, ohne Konto, direkt im Browser.',
+    de: { title: 'WikiNachEpub – Wikipedia-Artikel als E-Book (EPUB) für Kindle, Tolino & Co.',
+          desc: 'Mach aus Wikipedia-Artikeln dein eigenes E-Book (EPUB) für Kindle, Tolino & Co. – kostenlos, ohne Konto, direkt im Browser. Mit KI-Zusammenstellung.',
+          badge: 'Neu in Version {v} – zu den Neuigkeiten',
           alt: { hero: 'Gesamtansicht von WikiNachEpub mit dem Beispielbuch „Rom“', intro: 'Dialog „Einleitung bearbeiten“ mit dem Vorwort „Unsere Romreise“',
                  articles: 'Reiter „Einzelne Artikel“ mit Kolosseum und Pantheon', category: 'Gefundene Artikel der Kategorie „Brunnen in Rom“, fünf davon ausgewählt',
                  book: 'Buch-Inhalt mit Vorwort und sieben Kapiteln', cover: 'Cover-Editor mit einer Collage aus Bildern des Kolosseums',
                  options: 'Zielgerät Tolino und Bildqualität', preview: 'Kapitelvorschau des Trevi-Brunnens', export: 'Größenanzeige und Export-Knopf' } },
-    en: { title: 'WikiNachEpub – Wikipedia as an e-book for your reader',
-          desc: 'WikiNachEpub turns Wikipedia articles and categories into your own e-book (EPUB) – free, no account, right in your browser.',
+    en: { title: 'WikiNachEpub – turn Wikipedia articles into an e-book (EPUB) for Kindle, Kobo & co.',
+          desc: 'Turn Wikipedia articles into your own e-book (EPUB) for Kindle, Kobo & co. – free, no account, right in your browser. With AI compilation.',
+          badge: 'New in version {v} – see what is new',
           alt: { hero: 'Overview of WikiNachEpub with the sample book “Rome”', intro: '“Edit introduction” dialog with the foreword “Our trip to Rome”',
                  articles: '“Single articles” tab with Colosseum and Pantheon', category: 'Found articles of the category “Fountains in Rome”, five of them selected',
                  book: 'Book contents with foreword and seven chapters', cover: 'Cover editor with a collage of Colosseum images',
@@ -525,6 +624,9 @@ dialog.zoom img { display: block; max-width: 96vw; max-height: 94vh; border-radi
     document.documentElement.lang = lang;
     document.title = META[lang].title;
     document.querySelector('meta[name="description"]').setAttribute('content', META[lang].desc);
+    document.querySelector('meta[property="og:title"]').setAttribute('content', META[lang].title);
+    document.querySelector('meta[property="og:description"]').setAttribute('content', META[lang].desc);
+    document.querySelectorAll('.new-badge').forEach(function (b) { b.setAttribute('aria-label', META[lang].badge.replace('{v}', b.dataset.version)); });
     document.querySelectorAll('[data-set-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.setLang === lang)); });
     document.querySelectorAll('img[data-shot]').forEach(function (img) {
       var src = 'images/' + img.dataset.shot + '-' + lang + '.' + img.dataset.ext;

@@ -5,6 +5,14 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 
 ## [Unreleased]
 
+### Projektseite
+- Neuer Abschnitt **Neuigkeiten** mit den wichtigsten Neuerungen je Version (neueste oben) und eine rote **„Neu in 2.4“-Plakette** neben der Überschrift, die dorthin führt. Funktionskarte für die KI-Zusammenstellung.
+- **SEO:** aussagekräftigerer Titel und Beschreibung, Canonical-URL, Open-Graph-/Twitter-Vorschaukarte mit eigenem Bild, strukturierte Daten (`SoftwareApplication`), `sitemap.xml`, `robots.txt`, Alt-Texte schon im statischen HTML, korrekte Bildmaße gegen Layoutsprünge.
+
+### Behoben
+- Projektseite: Nach einem gestörten Pages-Deployment am 13.12. lieferte GitHub Pages sechs Screenshots (u. a. das Hero-Bild) als leere Dateien aus. Die Seite wurde neu veröffentlicht; der Workflow prüft jetzt vor dem Upload auf leere Dateien und vergleicht nach dem Deploy jede Datei live mit dem Repository.
+- GitHub Actions: `actions/checkout` (v7.0.1) und `actions/upload-artifact` (v7.0.2) aktualisiert, die Warnung „Node.js 20 is deprecated“ entfällt.
+
 ## [2.4.0] – 2026-12-13
 
 ### Hinzugefügt

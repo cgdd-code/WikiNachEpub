@@ -15,6 +15,7 @@ python3 "$ROOT/tools/embed_fonts.py" --check
 python3 "$ROOT/tools/build_desktop.py" --check
 python3 "$ROOT/tests/check_markup.py"
 python3 "$ROOT/tests/check_format_doc.py"
+python3 "$ROOT/tests/check_site.py"
 python3 "$ROOT/tests/extract_app.py" "$ROOT/WikiNachEpub.html" "$OUT/app.js"
 cat "$ROOT/tests/unit/jsc_shim.js" "$OUT/doc_examples.js" "$OUT/app.js" "$ROOT/tests/unit/core.test.js" > "$OUT/unit_bundle.js"
 "$JSC" "$OUT/unit_bundle.js" > "$OUT/unit_output.txt" 2>&1 || true

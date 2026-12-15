@@ -203,6 +203,8 @@ done
 python3 tools/screenshot_credits.py --landing   # Bildnachweise → site/credits.html
 ```
 
+Der Abschnitt **Neuigkeiten** (`#neu`) wird bei jeder wichtigen Version oben ergänzt; die „Neu“-Plakette im Hero nennt dieselbe Version. `tests/check_site.py` prüft das zusammen mit Bildmaßen, JSON-LD-Version und leeren Dateien. Nach jedem Deploy vergleicht der Workflow alle Dateien live mit dem Repository.
+
 Die PNG-Dateien werden danach nach `site/images/` übernommen; `hero`, `cover` und `preview` als JPEG (z. B. mit `sips -s format jpeg`), die Vorschau auf 1100 px Höhe beschnitten.
 
 #### Hilfe pflegen
@@ -444,6 +446,8 @@ for l in de en; do
 done
 python3 tools/screenshot_credits.py --landing   # image credits → site/credits.html
 ```
+
+The **What's new** section (`#neu`) gets a new entry at the top for every important version; the “New” badge in the hero names the same version. `tests/check_site.py` checks this along with image sizes, the JSON-LD version and empty files. After each deployment the workflow compares every file live against the repository.
 
 The PNG files are then copied to `site/images/`; `hero`, `cover` and `preview` as JPEG (e.g. with `sips -s format jpeg`), the preview cropped to 1100 px height.
 

@@ -4,6 +4,8 @@
 #            https://cgdd-code.github.io/WikiNachEpub/app/    WikiNachEpub.html (Stand von main)
 # Auslöser:  Push auf main, der site/, WikiNachEpub.html oder diesen Workflow ändert; manuell über „Run workflow“.
 # Einmalig:  Repository → Settings → Pages → Source: „GitHub Actions“.
+# Prüfung:  Der Job „verify“ vergleicht nach dem Deploy jede Datei live mit dem Repository (Byte-Größe).
+#            Schlägt er fehl, war das Deployment unvollständig → Workflow erneut starten.
 # Sicherheit: Actions sind auf Commit-SHAs festgelegt (Lieferkette).
 name: GitHub Pages
 
@@ -32,7 +34,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Seite und App kopieren
         run: |
@@ -41,6 +43,11 @@ jobs:
           cp WikiNachEpub.html _site/app/index.html
           cp WikiNachEpub.html _site/WikiNachEpub.html
           touch _site/.nojekyll
+
+      - name: Leere Dateien ausschließen
+        run: |
+          EMPTY=$(find _site -type f -size 0 ! -name .nojekyll)
+          if [ -n "$EMPTY" ]; then echo "::error::Leere Dateien in der Seite: $EMPTY"; exit 1; fi
 
       - name: Pages konfigurieren
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
@@ -55,6 +62,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -62,3 +71,34 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  verify:
+    name: Live-Seite prüfen
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Dateien live mit dem Repository vergleichen
+        env:
+          BASE: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          BASE="${BASE%/}/"
+          check() {
+            BAD=0
+            while IFS= read -r f; do
+              rel="${f#site/}"; [ "$f" = WikiNachEpub.html ] && rel="app/index.html"
+              want=$(stat -c %s "$f")
+              got=$(curl -s -o /dev/null -w '%{size_download}' "${BASE}${rel}?v=${GITHUB_SHA}")
+              if [ "$got" != "$want" ]; then echo "  $rel: live $got Bytes, erwartet $want"; BAD=1; fi
+            done < <( (find site -type f; echo WikiNachEpub.html) | sort )
+            return $BAD
+          }
+          for i in 1 2 3 4 5 6; do
+            if check; then echo "Alle Dateien live vollständig."; exit 0; fi
+            echo "Versuch $i: Abweichungen, neuer Versuch in 20 s …"; sleep 20
+          done
+          echo "::error::Pages-Deployment unvollständig – Workflow „GitHub Pages“ erneut starten."
+          exit 1

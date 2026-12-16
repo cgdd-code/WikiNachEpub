@@ -5,6 +5,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 
 ## [Unreleased]
 
+## [2.6.0] – 2026-12-16
+
 ### Hinzugefügt
 - **Cover-Editor mit drei Arten:** Oben im Cover-Bereich wählst du zuerst **Artikelbilder** (wie bisher), **Grafik** oder **Eigene Bilder**. Ein Wechsel verwirft nichts; ins Buch kommt das Cover der gewählten Art.
 - **Grafik-Cover ohne Bilder:** fünf Gestaltungen (Zentriert, Initiale, Taschenbuch-Bänder, Schweizer Raster, Doppelrahmen), Hintergrund einfarbig, als linearer oder radialer Farbverlauf von einer Seite, Ecke oder der Mitte oder mit dezentem Muster (Streifen, Punkte, Wellen, Raster, Schraffur), neun geometrische Formen mit frei wählbaren Farben, Text in oder neben der Form, oben, mittig oder unten. **Titel**, **Autor/Ersteller** und **Jahr** sind aus den Metadaten vorbelegt und lassen sich nur fürs Cover ändern, dazu kommt ein **Freitext** (z. B. Reihe oder Widmung). Die Schriftfarbe richtet sich automatisch nach dem besten Kontrast.
@@ -289,7 +291,8 @@ Erste vollständige Version (Release Candidate).
 
 Versionen bis 1.7.1 erschienen unter dem Namen **wiki2epub**; ihre Einträge oben sind unverändert übernommen.
 
-[Unreleased]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.5.0...HEAD
+[Unreleased]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.6.0...HEAD
+[2.6.0]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.2.0...v2.3.0

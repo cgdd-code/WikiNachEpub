@@ -294,8 +294,27 @@ Infoboxes are never affected by this setting. Narrow tables with fewer than 5 co
 
 ## 6. Cover
 
+At the top of the **Cover** section, first choose the type of cover:
+
+| Type | Based on |
+|---|---|
+| **Article images** | images from an article in your book (6.1) |
+| **Graphic** | no image: colours, gradients, patterns and shapes with the texts from the metadata (6.2) |
+| **Own images** | up to four images from your computer (6.3) |
+
+Switching the type loses nothing: when you switch back, your previous draft is still there. The book gets the cover of the type currently selected.
+
+For all types:
+
+- **Roll the dice** randomly recombines the design. Keep rolling until you like a draft, then fine-tune it with the selection fields.
+- **Show book title on the cover** turns the texts on the cover on or off.
+- **Remove cover** builds the book without a cover.
+- **Ask before exporting when no cover is selected:** if no cover is selected, WikiNachEpub asks on export whether the book should really be created without one. **Choose cover** takes you back to the cover section, **Create without cover** exports. Ticking **Don’t ask again** in the dialog turns the question off; this checkbox turns it back on. The setting applies to this browser or to the desktop app. The type **Own images** also counts as “no cover” as long as no image has been chosen.
+
+### 6.1 Article images
+
 1. Under **Pick images from article**, choose an article from your book. Its images appear as a grid.
-2. Click an image. It becomes the main image. The preview shows the finished 2:3 cover, optionally with the book title overlaid (**Show book title on the cover**).
+2. Click an image. It becomes the main image. The preview shows the finished 2:3 cover.
 3. Design the cover in the **cover editor**:
    - **Layout:**
      - **Full bleed**, **Title band**, **Framed**: with one image
@@ -306,11 +325,46 @@ Infoboxes are never affected by this setting. Narrow tables with fewer than 5 co
    - **Subtitle**: empty means the publisher, i.e. “Wikipedia”.
    - **Title size**: 60–140 %.
    - **Title position**: Automatic, Top, Middle or Bottom. For collages, the title band moves to the top or bottom.
-5. **Roll the dice** randomly recombines layout, font, colours, title position and the choice of images; subtitle and title size are kept. Keep rolling until you like a draft, then fine-tune it with the selection fields.
-6. **Remove cover** builds the book without a cover.
-7. **Ask before exporting when no cover is selected:** if no cover is selected, WikiNachEpub asks on export whether the book should really be created without one. **Choose cover** takes you back to the cover section, **Create without cover** exports. Ticking **Don’t ask again** in the dialog turns the question off; this checkbox turns it back on. The setting applies to this browser or to the desktop app.
+5. **Roll the dice** randomly recombines layout, font, colours, title position and the choice of images; subtitle and title size are kept.
 
 All images used on the cover are credited with author and licence in the "Sources and Licenses" appendix.
+
+### 6.2 Graphic cover
+
+A graphic cover needs no image. It is created as soon as you choose the type **Graphic**.
+
+- **Design:**
+  - **Centred**: texts set in the middle
+  - **Initial letter**: the first letter of the title large in the shape colour, opposite the texts (faint behind them with text position Middle); there is no shape here
+  - **Paperback bands**: coloured bands at the top and bottom, title in the light middle field; there is no shape here
+  - **Swiss grid**: left-aligned with a bold bar and fine grid lines
+  - **Double frame**: two frame lines around the cover
+- **Font:** the same five fonts as for article images.
+- **Background:**
+  - **Solid**: colour 1
+  - **Gradient (linear)**: from colour 2 to colour 1; **Gradient from** picks the side (top, bottom, left, right) or a corner
+  - **Gradient (radial)**: circular from a side, a corner or the centre
+  - **Pattern**: subtle stripes, dots, waves, a grid or hatching in colour 2 on colour 1
+- **Shape** and **Shape colour:** None, Circle, Rings, Half circle, Triangles, Band, Arcs, Slant or Blocks.
+- **Text:** **inside the shape** puts the texts into the shape, **beside the shape** into the free area next to it.
+- **Text position:** Top, Middle or Bottom.
+- **Title size:** 60–140 %.
+
+**Cover texts:** the fields **Title**, **Author/creator** and **Year/date** are pre-filled from the metadata (chapter 7). The year is the first four digits of the date. If you change a field, the change applies only to the cover; the e-book’s metadata stay unchanged. The **↺** button next to the field takes the value from the metadata again. Use **Free text** to add, for example, a series, a dedication or a motto. An empty field does not appear on the cover.
+
+**Readability:** WikiNachEpub picks the text colour (light or dark) automatically for the best contrast. If the contrast is still too low, it places a semi-transparent area behind the texts.
+
+**Roll the dice** picks a new design, background, pattern or gradient direction, shape, text placement, font and colours. The colours follow a harmony rule: complementary, analogous, triadic, split complementary or tone on tone. Every roll reaches a contrast ratio of at least 4.5 : 1 (WCAG AA) where the text is. Cover texts and title size are kept.
+
+### 6.3 Own images
+
+1. Choose the type **Own images** and click **Choose images …**. You can select up to four images (JPEG, PNG, WebP or GIF), also in several steps.
+2. WikiNachEpub scales each image down to at most 1600 pixels on the longest side. It stays on your computer and is not uploaded anywhere.
+3. The first image is the main image. Clicking a thumbnail makes that image the main image. **×** removes it.
+4. You design layout, font, colours and text as for article images (6.1). Collages use all of your own images.
+5. **Roll the dice** picks a new layout, font, colours and title position and shuffles the order of the images.
+
+You need the rights to the images. Own images do not appear in the "Sources and Licenses" appendix. The project file contains the scaled-down images (chapter 12), the automatic backup in the browser does not.
 
 ## 7. Metadata
 
@@ -390,14 +444,15 @@ A **project file** (`….wikinachepub.json`) contains your compilation:
 - the articles in their order
 - the introduction and your custom texts including their positions
 - the settings (preset, scope, links, image quality, attribution)
-- the cover including its design
+- the cover including its design and cover texts
 - the metadata
 
-It contains no article text and no images. It is therefore small, easy to **share**, and always loads the current state of Wikipedia when opened.
+It contains no article text and no Wikipedia images. It is therefore small, easy to **share**, and always loads the current state of Wikipedia when opened.
 
 - **Save** (book contents section): stores the project file. In the desktop app you choose the location in a dialog.
-- **Open**: loads a project file. If your book is not empty, WikiNachEpub asks first; opening can be reverted with **Undo**. Afterwards the articles are loaded from Wikipedia and the cover is restored from the image file names.
-- **Automatic backup:** WikiNachEpub remembers the current compilation in the browser or app. On the next start, “Last session from …” appears with **Restore** or **Discard**.
+- **Open**: loads a project file. If your book is not empty, WikiNachEpub asks first; opening can be reverted with **Undo**. Afterwards the articles are loaded from Wikipedia and the cover is restored from the image file names. Graphic covers appear immediately.
+- **Own cover images** (chapter 6.3) are included in the project file, scaled down. Each image makes the file a few hundred kilobytes larger.
+- **Automatic backup:** WikiNachEpub remembers the current compilation in the browser or app. On the next start, “Last session from …” appears with **Restore** or **Discard**. Own cover images are not included; after restoring, choose them again.
 - **Older and newer versions:**
   - Project files from newer WikiNachEpub versions with the same major format version can be opened. Unknown entries are ignored but kept when saving.
   - Invalid entries are skipped and reported in the log.

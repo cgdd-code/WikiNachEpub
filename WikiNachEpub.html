@@ -246,6 +246,9 @@ legend { font-weight: 600; font-size: 13px; padding: 0 4px; }
 .cover-grid button { padding: 0; border: 2px solid transparent; border-radius: 6px; background: var(--surface-2); cursor: pointer; aspect-ratio: 1; overflow: hidden; }
 .cover-grid button.selected { border-color: var(--accent); }
 .cover-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cover-up { position: relative; }
+.cover-up > button[data-idx] { width: 100%; }
+.cover-grid .cover-up-del { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; aspect-ratio: auto; border: none; border-radius: 50%; background: rgba(0,0,0,.62); color: #fff; font-size: 15px; line-height: 22px; text-align: center; }
 
 /* Export */
 .size-box { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
@@ -323,6 +326,23 @@ label.inline { flex-direction: row; align-items: center; gap: 6px; }
 .cover-editor { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .cover-editor select { padding: 5px 6px; }
 .cover-dice-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cover-pane { display: flex; flex-direction: column; gap: 8px; }
+.cover-pane[hidden] { display: none; }
+.cover-modes { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; align-self: flex-start; }
+.cover-modes label { flex-direction: row; align-items: center; gap: 0; margin: 0; font-weight: 500; cursor: pointer; }
+.cover-modes input { position: absolute; opacity: 0; pointer-events: none; }
+.cover-modes span { display: block; padding: 5px 12px; font-size: 13px; }
+.cover-modes label + label span { border-left: 1px solid var(--border); }
+.cover-modes input:checked + span { background: var(--accent); color: #fff; }
+.cover-modes input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -3px; }
+.cover-editor input[type=color] { width: 100%; height: 30px; padding: 2px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); cursor: pointer; }
+.cover-editor label[hidden] { display: none; }
+.cover-texts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cover-texts .hint { grid-column: 1 / -1; }
+.cover-text-row { display: flex; gap: 4px; }
+.cover-text-row input { flex: 1; min-width: 0; }
+.cover-text-row .btn { padding: 2px 8px; }
+@media (max-width: 560px) { .cover-texts { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .cover-editor { grid-template-columns: 1fr; } }
 
 /* Einklappbare Bereiche, Exportleiste, Sortierung */
@@ -686,10 +706,49 @@ dialog.help-dialog[open] { display: flex; flex-direction: column; }
       <div class="cover-wrap">
         <div class="cover-preview" id="coverPreview">Kein Cover</div>
         <div class="cover-side">
-          <label><span data-i18n="cover.pick">Bilder aus Artikel wählen</span>
-            <select id="coverArticle"><option value="">— Artikel wählen —</option></select>
-          </label>
-          <div class="cover-grid" id="coverGrid"></div>
+          <div class="cover-modes" id="coverModes" role="radiogroup" data-i18n-aria="cover.modeLabel" aria-label="Cover-Art">
+            <label><input type="radio" name="coverMode" value="article" checked> <span data-i18n="cover.mode.article">Artikelbilder</span></label>
+            <label><input type="radio" name="coverMode" value="graphic"> <span data-i18n="cover.mode.graphic">Grafik</span></label>
+            <label><input type="radio" name="coverMode" value="upload"> <span data-i18n="cover.mode.upload">Eigene Bilder</span></label>
+          </div>
+          <div class="cover-pane" id="coverPaneArticle">
+            <label><span data-i18n="cover.pick">Bilder aus Artikel wählen</span>
+              <select id="coverArticle"><option value="">— Artikel wählen —</option></select>
+            </label>
+            <div class="cover-grid" id="coverGrid"></div>
+          </div>
+          <div class="cover-pane" id="coverPaneUpload" hidden>
+            <div class="cover-dice-row">
+              <button type="button" class="btn small" id="btnCoverUpload"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> <span data-i18n="cover.uploadBtn">Bilder wählen …</span></button>
+              <input type="file" id="coverFile" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+              <span class="hint" data-i18n="cover.uploadHint">Bis zu 4 Bilder (JPEG, PNG, WebP, GIF). Klick auf ein Bild macht es zum Hauptbild. Du brauchst die Rechte an den Bildern.</span>
+            </div>
+            <div class="cover-grid" id="coverUploadGrid"></div>
+          </div>
+          <div class="cover-pane" id="coverPaneGraphic" hidden>
+            <div class="cover-editor">
+              <label><span data-i18n="cover.typo">Gestaltung</span><select id="coverGTypo" disabled></select></label>
+              <label><span data-i18n="cover.font">Schrift</span><select id="coverGFont" disabled></select></label>
+              <label><span data-i18n="cover.bg">Hintergrund</span><select id="coverGBg" disabled></select></label>
+              <label><span data-i18n="cover.color1">Farbe 1</span><input type="color" id="coverGColor1" disabled></label>
+              <label id="coverGColor2Wrap"><span data-i18n="cover.color2">Farbe 2</span><input type="color" id="coverGColor2" disabled></label>
+              <label id="coverGDirWrap"><span data-i18n="cover.dir">Verlauf von</span><select id="coverGDir" disabled></select></label>
+              <label id="coverGPatternWrap"><span data-i18n="cover.pattern">Muster</span><select id="coverGPattern" disabled></select></label>
+              <label id="coverGShapeWrap"><span data-i18n="cover.shape">Form</span><select id="coverGShape" disabled></select></label>
+              <label id="coverGShapeColorWrap"><span data-i18n="cover.shapeColor">Formfarbe</span><input type="color" id="coverGShapeColor" disabled></label>
+              <label id="coverGPlaceWrap"><span data-i18n="cover.place">Text</span><select id="coverGPlace" disabled></select></label>
+              <label id="coverGPosWrap"><span data-i18n="cover.textPos">Textposition</span><select id="coverGPos" disabled></select></label>
+              <label class="cover-text"><span data-i18n="cover.titleSize">Titelgröße</span><input type="range" id="coverGTitleScale" min="60" max="140" step="5" value="100" disabled></label>
+            </div>
+            <div class="cover-texts" id="coverGTexts">
+              <label><span data-i18n="cover.text.title">Titel</span><span class="cover-text-row"><input type="text" id="coverTextTitle" data-cover-text="title" disabled><button type="button" class="btn small icon-only" data-cover-reset="title" data-i18n-title="cover.text.reset" title="Aus den Metadaten übernehmen" hidden>↺</button></span></label>
+              <label><span data-i18n="cover.text.creator">Autor/Ersteller</span><span class="cover-text-row"><input type="text" id="coverTextCreator" data-cover-text="creator" disabled><button type="button" class="btn small icon-only" data-cover-reset="creator" data-i18n-title="cover.text.reset" title="Aus den Metadaten übernehmen" hidden>↺</button></span></label>
+              <label><span data-i18n="cover.text.date">Jahr/Datum</span><span class="cover-text-row"><input type="text" id="coverTextDate" data-cover-text="date" disabled><button type="button" class="btn small icon-only" data-cover-reset="date" data-i18n-title="cover.text.reset" title="Aus den Metadaten übernehmen" hidden>↺</button></span></label>
+              <label><span data-i18n="cover.text.free">Freitext</span><span class="cover-text-row"><input type="text" id="coverTextFree" data-cover-text="free" data-i18n-placeholder="cover.text.freePh" placeholder="z. B. Reihe, Widmung, Motto" disabled></span></label>
+              <p class="hint flush" data-i18n="cover.text.hint">Die Covertexte sind aus den Metadaten vorbelegt. Änderungen hier gelten nur für das Cover.</p>
+            </div>
+          </div>
+          <div class="cover-pane" id="coverPaneImage">
           <div class="cover-editor">
             <label><span data-i18n="cover.layout">Layout</span><select id="coverLayout" disabled></select></label>
             <label><span data-i18n="cover.font">Schrift</span><select id="coverFont" disabled></select></label>
@@ -705,9 +764,10 @@ dialog.help-dialog[open] { display: flex; flex-direction: column; }
               <option value="bottom" data-i18n="cover.pos.bottom">Unten</option>
             </select></label>
           </div>
+          </div>
           <div class="cover-dice-row">
             <button type="button" class="btn small" id="btnCoverDice" disabled data-i18n-title="cover.diceTitle" title="Layout, Schrift, Farben und Bildauswahl zufällig neu kombinieren"><svg class="icon" aria-hidden="true"><use href="#i-dice"/></svg> <span data-i18n="cover.dice">Würfeln</span></button>
-            <span class="hint" data-i18n="cover.editorHint">Collagen verwenden weitere Bilder des gewählten Artikels.</span>
+            <span class="hint" id="coverEditorHint" data-i18n="cover.editorHint">Collagen verwenden weitere Bilder des gewählten Artikels.</span>
           </div>
           <label class="check"><input type="checkbox" id="coverTitle" checked> <span data-i18n="cover.overlay">Buchtitel auf dem Cover einblenden</span></label>
           <div><button type="button" class="btn small" id="btnCoverRemove" disabled><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg> <span data-i18n="cover.remove">Cover entfernen</span></button></div>
@@ -1499,8 +1559,23 @@ Apache License
 <table><thead><tr><th>Einstellung</th><th>Wirkung</th></tr></thead><tbody><tr><td><strong>Wie Preset</strong> (Standard)</td><td>Das Preset entscheidet: Tolino/PocketBook wandelt breite Tabellen in Datensätze um, Apple und Desktop behalten sie wie im Original, die übrigen zeigen kompakte Tabellen.</td></tr><tr><td><strong>Original</strong></td><td>Tabellen bleiben weitgehend wie in Wikipedia.</td></tr><tr><td><strong>Lesefreundlich</strong></td><td>Tabellen ab 5 Spalten werden zu Datensätzen untereinander. Die erste Spalte wird zum fett gedruckten Titel, die übrigen Spalten erscheinen als „Spalte: Wert“, Bilder ohne Beschriftung. Mehrzeilige Kopfzeilen werden zusammengefasst (z. B. „COS – Ref.“), über mehrere Zeilen verbundene Zellen werden in jedem Datensatz wiederholt. <strong>Empfohlen für E-Reader.</strong></td></tr><tr><td><strong>Entfernen</strong></td><td>Datentabellen werden durch einen kurzen Hinweis „[Tabelle ausgelassen]“ ersetzt.</td></tr></tbody></table>
 <p>Infoboxen sind von dieser Einstellung nie betroffen. Schmale Tabellen mit weniger als 5 Spalten bleiben auch bei „Lesefreundlich“ Tabellen.</p>
 <h2 id="help-sec-6">6. Cover</h2>
-<ol><li>Wähle unter <strong>Cover</strong> einen Artikel aus deinem Buch. Seine Bilder erscheinen als Raster.</li><li>Klicke ein Bild an. Es wird zum Hauptbild. Die Vorschau zeigt das fertige Cover im Format 2:3, auf Wunsch mit eingeblendetem <strong>Buchtitel</strong>.</li><li>Gestalte das Cover im <strong>Cover-Editor</strong>:<ul><li><strong>Layout:</strong><ul><li><strong>Vollbild</strong>, <strong>Titelleiste</strong>, <strong>Gerahmt</strong>: mit einem Bild</li><li><strong>Collage 2 × 2</strong>, <strong>Mosaik 1 + 2</strong>, <strong>Streifen</strong>: mit drei bis vier Bildern des Artikels</li></ul></li><li><strong>Schrift:</strong> Playfair (Antiqua), Oswald (schmal, Versalien), Lobster (Schreibschrift), Special Elite (Schreibmaschine) oder System (Grotesk). Die Schriften sind eingebettet und sehen auf jedem Gerät gleich aus.</li><li><strong>Farben:</strong> Nacht, Papier, Ozean, Wald, Bordeaux oder Schwarzweiß.</li></ul></li><li><strong>Text auf dem Cover:</strong><ul><li><strong>Untertitel</strong>: leer bedeutet den Herausgeber, also „Wikipedia“.</li><li><strong>Titelgröße</strong>: 60–140 %.</li><li><strong>Titelposition</strong>: Automatisch, Oben, Mitte oder Unten. Bei Collagen wandert die Titelleiste nach oben oder unten.</li></ul></li><li><strong>Würfeln</strong> kombiniert Layout, Schrift, Farben, Titelposition und die Bildauswahl zufällig neu; Untertitel und Titelgröße bleiben. Du kannst so lange würfeln, bis dir ein Entwurf gefällt, und ihn dann über die Auswahlfelder feinjustieren.</li><li><strong>Cover entfernen</strong> erstellt das Buch ohne Cover.</li><li><strong>Vor dem Export nachfragen, wenn kein Cover gewählt ist:</strong> Ist kein Cover gewählt, fragt WikiNachEpub beim Export nach, ob das Buch wirklich ohne Cover entstehen soll. <strong>Cover wählen</strong> führt zurück zum Cover-Bereich, <strong>Ohne Cover erstellen</strong> exportiert. Mit <strong>Nicht mehr nachfragen</strong> im Dialog entfällt die Frage künftig; mit diesem Ankreuzfeld schaltest du sie wieder ein. Die Einstellung gilt für diesen Browser bzw. die Desktop-App.</li></ol>
+<p>Wähle oben im Bereich <strong>Cover</strong> zuerst die Art des Covers:</p>
+<table><thead><tr><th>Art</th><th>Grundlage</th></tr></thead><tbody><tr><td><strong>Artikelbilder</strong></td><td>Bilder eines Artikels aus deinem Buch (6.1)</td></tr><tr><td><strong>Grafik</strong></td><td>kein Bild: Farben, Verläufe, Muster und Formen mit den Texten aus den Metadaten (6.2)</td></tr><tr><td><strong>Eigene Bilder</strong></td><td>bis zu vier Bilder von deinem Rechner (6.3)</td></tr></tbody></table>
+<p>Beim Wechseln der Art geht nichts verloren: Wechselst du zurück, ist dein vorheriger Entwurf noch da. Ins Buch kommt das Cover der gerade gewählten Art.</p>
+<p>Für alle Arten gilt:</p>
+<ul><li><strong>Würfeln</strong> kombiniert die Gestaltung zufällig neu. Du kannst so lange würfeln, bis dir ein Entwurf gefällt, und ihn dann über die Auswahlfelder feinjustieren.</li><li><strong>Buchtitel auf dem Cover einblenden</strong> schaltet die Texte auf dem Cover ein oder aus.</li><li><strong>Cover entfernen</strong> erstellt das Buch ohne Cover.</li><li><strong>Vor dem Export nachfragen, wenn kein Cover gewählt ist:</strong> Ist kein Cover gewählt, fragt WikiNachEpub beim Export nach, ob das Buch wirklich ohne Cover entstehen soll. <strong>Cover wählen</strong> führt zurück zum Cover-Bereich, <strong>Ohne Cover erstellen</strong> exportiert. Mit <strong>Nicht mehr nachfragen</strong> im Dialog entfällt die Frage künftig; mit diesem Ankreuzfeld schaltest du sie wieder ein. Die Einstellung gilt für diesen Browser bzw. die Desktop-App. Als „kein Cover“ zählt auch die Art <strong>Eigene Bilder</strong>, solange noch kein Bild gewählt ist.</li></ul>
+<h3 id="help-sec-6-1">6.1 Artikelbilder</h3>
+<ol><li>Wähle unter <strong>Bilder aus Artikel wählen</strong> einen Artikel aus deinem Buch. Seine Bilder erscheinen als Raster.</li><li>Klicke ein Bild an. Es wird zum Hauptbild. Die Vorschau zeigt das fertige Cover im Format 2:3.</li><li>Gestalte das Cover im <strong>Cover-Editor</strong>:<ul><li><strong>Layout:</strong><ul><li><strong>Vollbild</strong>, <strong>Titelleiste</strong>, <strong>Gerahmt</strong>: mit einem Bild</li><li><strong>Collage 2 × 2</strong>, <strong>Mosaik 1 + 2</strong>, <strong>Streifen</strong>: mit drei bis vier Bildern des Artikels</li></ul></li><li><strong>Schrift:</strong> Playfair (Antiqua), Oswald (schmal, Versalien), Lobster (Schreibschrift), Special Elite (Schreibmaschine) oder System (Grotesk). Die Schriften sind eingebettet und sehen auf jedem Gerät gleich aus.</li><li><strong>Farben:</strong> Nacht, Papier, Ozean, Wald, Bordeaux oder Schwarzweiß.</li></ul></li><li><strong>Text auf dem Cover:</strong><ul><li><strong>Untertitel</strong>: leer bedeutet den Herausgeber, also „Wikipedia“.</li><li><strong>Titelgröße</strong>: 60–140 %.</li><li><strong>Titelposition</strong>: Automatisch, Oben, Mitte oder Unten. Bei Collagen wandert die Titelleiste nach oben oder unten.</li></ul></li><li><strong>Würfeln</strong> kombiniert Layout, Schrift, Farben, Titelposition und die Bildauswahl zufällig neu; Untertitel und Titelgröße bleiben.</li></ol>
 <p>Alle für das Cover verwendeten Bilder werden im Anhang „Quellen und Lizenzen“ mit Urheber und Lizenz genannt.</p>
+<h3 id="help-sec-6-2">6.2 Grafik-Cover</h3>
+<p>Ein Grafik-Cover braucht kein Bild. Es entsteht sofort, wenn du die Art <strong>Grafik</strong> wählst.</p>
+<ul><li><strong>Gestaltung:</strong><ul><li><strong>Zentriert</strong>: Texte mittig gesetzt</li><li><strong>Initiale</strong>: der erste Buchstabe des Titels groß in der Formfarbe, gegenüber den Texten (bei Textposition Mitte blass dahinter); die Form entfällt hier</li><li><strong>Taschenbuch-Bänder</strong>: farbige Bänder oben und unten, Titel im hellen Mittelfeld; die Form entfällt hier</li><li><strong>Schweizer Raster</strong>: linksbündig mit kräftigem Balken und feinen Rasterlinien</li><li><strong>Doppelrahmen</strong>: zwei Rahmenlinien um das Cover</li></ul></li><li><strong>Schrift:</strong> dieselben fünf Schriften wie bei den Artikelbildern.</li><li><strong>Hintergrund:</strong><ul><li><strong>Einfarbig</strong>: Farbe 1</li><li><strong>Verlauf (linear)</strong>: von Farbe 2 zu Farbe 1; <strong>Verlauf von</strong> wählt die Seite (oben, unten, links, rechts) oder eine Ecke</li><li><strong>Verlauf (radial)</strong>: kreisförmig aus einer Seite, einer Ecke oder der Mitte</li><li><strong>Muster</strong>: dezente Streifen, Punkte, Wellen, ein Raster oder eine Schraffur in Farbe 2 auf Farbe 1</li></ul></li><li><strong>Form</strong> und <strong>Formfarbe:</strong> Keine, Kreis, Ringe, Halbkreis, Dreiecke, Band, Bögen, Schräge oder Blöcke.</li><li><strong>Text:</strong> <strong>in der Form</strong> setzt die Texte in die Form, <strong>neben der Form</strong> in die freie Fläche daneben.</li><li><strong>Textposition:</strong> Oben, Mitte oder Unten.</li><li><strong>Titelgröße:</strong> 60–140 %.</li></ul>
+<p><strong>Covertexte:</strong> Die Felder <strong>Titel</strong>, <strong>Autor/Ersteller</strong> und <strong>Jahr/Datum</strong> sind aus den Metadaten (Kapitel 7) vorbelegt. Das Jahr sind die ersten vier Ziffern des Datums. Änderst du ein Feld, gilt die Änderung nur für das Cover; die Metadaten des E-Books bleiben unverändert. Die Schaltfläche <strong>↺</strong> neben dem Feld übernimmt wieder den Wert aus den Metadaten. Im <strong>Freitext</strong> kannst du z. B. eine Reihe, eine Widmung oder ein Motto ergänzen. Ein leeres Feld erscheint nicht auf dem Cover.</p>
+<p><strong>Lesbarkeit:</strong> Die Schriftfarbe (hell oder dunkel) wählt WikiNachEpub automatisch nach dem besten Kontrast. Reicht der Kontrast trotzdem nicht, legt es eine halbtransparente Fläche unter die Texte.</p>
+<p><strong>Würfeln</strong> wählt Gestaltung, Hintergrund, Muster bzw. Verlaufsrichtung, Form, Textlage, Schrift und Farben neu. Die Farben folgen einer Harmonieregel: komplementär, analog, triadisch, geteilt komplementär oder Ton in Ton. Jeder Wurf erreicht an der Textstelle mindestens das Kontrastverhältnis 4,5 : 1 (WCAG AA). Covertexte und Titelgröße bleiben erhalten.</p>
+<h3 id="help-sec-6-3">6.3 Eigene Bilder</h3>
+<ol><li>Wähle die Art <strong>Eigene Bilder</strong> und klicke auf <strong>Bilder wählen …</strong>. Du kannst bis zu vier Bilder (JPEG, PNG, WebP oder GIF) auswählen, auch in mehreren Schritten.</li><li>WikiNachEpub verkleinert jedes Bild auf höchstens 1600 Pixel an der längsten Seite. Es bleibt auf deinem Rechner und wird nirgends hochgeladen.</li><li>Das erste Bild ist das Hauptbild. Ein Klick auf eine Miniatur macht dieses Bild zum Hauptbild. <strong>×</strong> entfernt es.</li><li>Layout, Schrift, Farben und Text gestaltest du wie bei den Artikelbildern (6.1). Collagen verwenden alle eigenen Bilder.</li><li><strong>Würfeln</strong> wählt Layout, Schrift, Farben und Titelposition neu und mischt die Reihenfolge der Bilder.</li></ol>
+<p>Du brauchst die Rechte an den Bildern. Eigene Bilder erscheinen nicht im Anhang „Quellen und Lizenzen“. Die Projektdatei enthält die verkleinerten Bilder (Kapitel 12), die automatische Sicherung im Browser nicht.</p>
 <h2 id="help-sec-7">7. Metadaten</h2>
 <p>Der Bereich ist eingeklappt und zeigt Titel und Sprachen als Kurzfassung. Alle Felder sind automatisch vorbelegt und frei editierbar:</p>
 <table><thead><tr><th>Feld</th><th>Automatische Vorbelegung</th></tr></thead><tbody><tr><td>Buchtitel</td><td>Kategoriename, Basisartikel oder Titel des ersten Artikels</td></tr><tr><td>Autor</td><td>„Wikipedia-Mitwirkende“</td></tr><tr><td>Herausgeber</td><td>„Wikipedia“</td></tr><tr><td>Sprache(n)</td><td>ISO-Codes aller enthaltenen Artikel; der erste Code ist die Hauptsprache des Buches</td></tr><tr><td>Beschreibung</td><td>Zusammenfassung der Quellen und der ersten Artikeltitel</td></tr><tr><td>Datum</td><td>heute</td></tr><tr><td>Identifier</td><td>zufällige UUID (mit ↻ neu erzeugen)</td></tr></tbody></table>
@@ -1527,9 +1602,9 @@ Apache License
 <table><thead><tr><th>Problem</th><th>Lösung</th></tr></thead><tbody><tr><td>„Ungültiger Sprachcode“</td><td>Bei „Andere …“ einen Wikipedia-Code wie <code>fr</code> oder <code>zh-yue</code> eingeben</td></tr><tr><td>Kategorie nicht gefunden</td><td>Name prüfen. Der Kategoriename muss zur gewählten Sprache passen, am einfachsten die URL einfügen.</td></tr><tr><td>Formeln erscheinen als Text</td><td>Der Browser kann Formeln nicht als Bild rendern (meldet das Protokoll). Firefox oder Chrome verwenden oder das Preset „Apple Books“/„Desktop“ (MathML) wählen.</td></tr><tr><td>E-Book zu groß</td><td>Bildqualität senken (Stufe 1–2 genügt für E-Ink) oder Artikel entfernen</td></tr><tr><td>Kindle</td><td>Die Datei über „Send to Kindle“ (App oder Web) übertragen. Amazon konvertiert EPUB automatisch.</td></tr><tr><td>Desktop-App startet nicht (macOS, „nicht geöffnet“)</td><td><strong>Systemeinstellungen → Datenschutz &amp; Sicherheit → Dennoch öffnen</strong> (siehe Kapitel 1)</td></tr><tr><td>macOS meldet „beschädigt“</td><td>Im Terminal <code>xattr -dr com.apple.quarantine /Applications/WikiNachEpub.app</code> ausführen (siehe Kapitel 1)</td></tr><tr><td>Desktop-App: Warnung unter Windows</td><td><strong>Weitere Informationen → Trotzdem ausführen</strong> (siehe Kapitel 1)</td></tr></tbody></table>
 <h2 id="help-sec-12">12. Projekte speichern, öffnen und austauschen</h2>
 <p>Eine <strong>Projektdatei</strong> (<code>….wikinachepub.json</code>) enthält deine Zusammenstellung:</p>
-<ul><li>die Artikel in ihrer Reihenfolge</li><li>die Einleitung und deine eigenen Texte samt Position</li><li>die Einstellungen (Preset, Umfang, Links, Bildqualität, Namensnennung)</li><li>das Cover samt Gestaltung</li><li>die Metadaten</li></ul>
-<p>Artikeltexte und Bilder enthält sie nicht. Sie ist deshalb klein, lässt sich gut <strong>weitergeben</strong> und lädt beim Öffnen immer den aktuellen Stand von Wikipedia.</p>
-<ul><li><strong>Speichern</strong> (Bereich Buch-Inhalt): speichert die Projektdatei. In der Desktop-App wählst du den Speicherort im Dialog.</li><li><strong>Öffnen</strong>: lädt eine Projektdatei. Ist dein Buch nicht leer, fragt WikiNachEpub nach; das Öffnen lässt sich mit <strong>Rückgängig</strong> zurücknehmen. Die Artikel werden danach von Wikipedia geladen und das Cover über die Dateinamen der Bilder wiederhergestellt.</li><li><strong>Automatisches Sichern:</strong> WikiNachEpub merkt sich die aktuelle Zusammenstellung im Browser bzw. in der App. Beim nächsten Start erscheint der Hinweis „Letzte Sitzung vom …“ mit <strong>Wiederherstellen</strong> oder <strong>Verwerfen</strong>.</li><li><strong>Ältere und neuere Versionen:</strong><ul><li>Projektdateien neuerer WikiNachEpub-Versionen mit derselben Hauptversion des Formats lassen sich öffnen. Unbekannte Angaben werden ignoriert, aber beim Speichern beibehalten.</li><li>Ungültige Einträge werden übersprungen und im Protokoll gemeldet.</li></ul></li><li><strong>Für Fortgeschrittene:</strong> Das Format ist offen dokumentiert, siehe <code>docs/PROJECT_FORMAT.md</code> im Projekt. So lassen sich Projektdateien z. B. mit einem Skript erzeugen. Eine Minimaldatei braucht nur <code>format</code>, <code>formatVersion</code> und eine Artikelliste.</li></ul>
+<ul><li>die Artikel in ihrer Reihenfolge</li><li>die Einleitung und deine eigenen Texte samt Position</li><li>die Einstellungen (Preset, Umfang, Links, Bildqualität, Namensnennung)</li><li>das Cover samt Gestaltung und Covertexten</li><li>die Metadaten</li></ul>
+<p>Artikeltexte und Wikipedia-Bilder enthält sie nicht. Sie ist deshalb klein, lässt sich gut <strong>weitergeben</strong> und lädt beim Öffnen immer den aktuellen Stand von Wikipedia.</p>
+<ul><li><strong>Speichern</strong> (Bereich Buch-Inhalt): speichert die Projektdatei. In der Desktop-App wählst du den Speicherort im Dialog.</li><li><strong>Öffnen</strong>: lädt eine Projektdatei. Ist dein Buch nicht leer, fragt WikiNachEpub nach; das Öffnen lässt sich mit <strong>Rückgängig</strong> zurücknehmen. Die Artikel werden danach von Wikipedia geladen und das Cover über die Dateinamen der Bilder wiederhergestellt. Grafik-Cover erscheinen sofort.</li><li><strong>Eigene Cover-Bilder</strong> (Kapitel 6.3) sind verkleinert in der Projektdatei enthalten. Die Datei wird dadurch je Bild einige hundert Kilobyte größer.</li><li><strong>Automatisches Sichern:</strong> WikiNachEpub merkt sich die aktuelle Zusammenstellung im Browser bzw. in der App. Beim nächsten Start erscheint der Hinweis „Letzte Sitzung vom …“ mit <strong>Wiederherstellen</strong> oder <strong>Verwerfen</strong>. Eigene Cover-Bilder sind darin nicht enthalten; nach dem Wiederherstellen wählst du sie erneut.</li><li><strong>Ältere und neuere Versionen:</strong><ul><li>Projektdateien neuerer WikiNachEpub-Versionen mit derselben Hauptversion des Formats lassen sich öffnen. Unbekannte Angaben werden ignoriert, aber beim Speichern beibehalten.</li><li>Ungültige Einträge werden übersprungen und im Protokoll gemeldet.</li></ul></li><li><strong>Für Fortgeschrittene:</strong> Das Format ist offen dokumentiert, siehe <code>docs/PROJECT_FORMAT.md</code> im Projekt. So lassen sich Projektdateien z. B. mit einem Skript erzeugen. Eine Minimaldatei braucht nur <code>format</code>, <code>formatVersion</code> und eine Artikelliste.</li></ul>
 <h2 id="help-sec-13">13. KI-Zusammenstellung</h2>
 <p>Mit <strong>KI-Zusammenstellung</strong> (Zauberstab in der Kopfzeile) lässt du dir ein Buch von einem KI-Assistenten deiner Wahl zusammenstellen, z. B. ChatGPT, Claude, Gemini oder Le Chat. WikiNachEpub selbst ruft dabei keine KI auf: Es erzeugt einen ausgefeilten <strong>Prompt</strong>, den du in die KI kopierst. Die KI antwortet mit einer Projektdatei (JSON), die du wieder in WikiNachEpub importierst.</p>
 <p>Es gibt sieben Vorlagen:</p>
@@ -1648,8 +1723,23 @@ Apache License
 <table><thead><tr><th>Setting</th><th>Effect</th></tr></thead><tbody><tr><td><strong>As preset</strong> (default)</td><td>The preset decides: Tolino/PocketBook turns wide tables into records, Apple and Desktop keep them close to the original, the others show compact tables.</td></tr><tr><td><strong>Original</strong></td><td>Tables stay close to Wikipedia.</td></tr><tr><td><strong>Reader-friendly</strong></td><td>Tables with 5 or more columns become records listed one below the other. The first column becomes a bold title, the other columns appear as “Column: value”, images without a label. Multi-row headers are combined (e.g. “COS – Ref.”), cells spanning several rows are repeated in each record. <strong>Recommended for e-readers.</strong></td></tr><tr><td><strong>Remove</strong></td><td>Data tables are replaced by a short note “[Table omitted]”.</td></tr></tbody></table>
 <p>Infoboxes are never affected by this setting. Narrow tables with fewer than 5 columns stay tables even with “Reader-friendly”.</p>
 <h2 id="help-sec-6">6. Cover</h2>
-<ol><li>Under <strong>Pick images from article</strong>, choose an article from your book. Its images appear as a grid.</li><li>Click an image. It becomes the main image. The preview shows the finished 2:3 cover, optionally with the book title overlaid (<strong>Show book title on the cover</strong>).</li><li>Design the cover in the <strong>cover editor</strong>:<ul><li><strong>Layout:</strong><ul><li><strong>Full bleed</strong>, <strong>Title band</strong>, <strong>Framed</strong>: with one image</li><li><strong>Collage 2 × 2</strong>, <strong>Mosaic 1 + 2</strong>, <strong>Strips</strong>: with three to four images from the article</li></ul></li><li><strong>Font:</strong> Playfair (serif), Oswald (condensed caps), Lobster (script), Special Elite (typewriter) or System (sans). The fonts are embedded and look the same on every device.</li><li><strong>Colours:</strong> Night, Paper, Ocean, Forest, Burgundy or Black &amp; white.</li></ul></li><li><strong>Text on the cover:</strong><ul><li><strong>Subtitle</strong>: empty means the publisher, i.e. “Wikipedia”.</li><li><strong>Title size</strong>: 60–140 %.</li><li><strong>Title position</strong>: Automatic, Top, Middle or Bottom. For collages, the title band moves to the top or bottom.</li></ul></li><li><strong>Roll the dice</strong> randomly recombines layout, font, colours, title position and the choice of images; subtitle and title size are kept. Keep rolling until you like a draft, then fine-tune it with the selection fields.</li><li><strong>Remove cover</strong> builds the book without a cover.</li><li><strong>Ask before exporting when no cover is selected:</strong> if no cover is selected, WikiNachEpub asks on export whether the book should really be created without one. <strong>Choose cover</strong> takes you back to the cover section, <strong>Create without cover</strong> exports. Ticking <strong>Don’t ask again</strong> in the dialog turns the question off; this checkbox turns it back on. The setting applies to this browser or to the desktop app.</li></ol>
+<p>At the top of the <strong>Cover</strong> section, first choose the type of cover:</p>
+<table><thead><tr><th>Type</th><th>Based on</th></tr></thead><tbody><tr><td><strong>Article images</strong></td><td>images from an article in your book (6.1)</td></tr><tr><td><strong>Graphic</strong></td><td>no image: colours, gradients, patterns and shapes with the texts from the metadata (6.2)</td></tr><tr><td><strong>Own images</strong></td><td>up to four images from your computer (6.3)</td></tr></tbody></table>
+<p>Switching the type loses nothing: when you switch back, your previous draft is still there. The book gets the cover of the type currently selected.</p>
+<p>For all types:</p>
+<ul><li><strong>Roll the dice</strong> randomly recombines the design. Keep rolling until you like a draft, then fine-tune it with the selection fields.</li><li><strong>Show book title on the cover</strong> turns the texts on the cover on or off.</li><li><strong>Remove cover</strong> builds the book without a cover.</li><li><strong>Ask before exporting when no cover is selected:</strong> if no cover is selected, WikiNachEpub asks on export whether the book should really be created without one. <strong>Choose cover</strong> takes you back to the cover section, <strong>Create without cover</strong> exports. Ticking <strong>Don’t ask again</strong> in the dialog turns the question off; this checkbox turns it back on. The setting applies to this browser or to the desktop app. The type <strong>Own images</strong> also counts as “no cover” as long as no image has been chosen.</li></ul>
+<h3 id="help-sec-6-1">6.1 Article images</h3>
+<ol><li>Under <strong>Pick images from article</strong>, choose an article from your book. Its images appear as a grid.</li><li>Click an image. It becomes the main image. The preview shows the finished 2:3 cover.</li><li>Design the cover in the <strong>cover editor</strong>:<ul><li><strong>Layout:</strong><ul><li><strong>Full bleed</strong>, <strong>Title band</strong>, <strong>Framed</strong>: with one image</li><li><strong>Collage 2 × 2</strong>, <strong>Mosaic 1 + 2</strong>, <strong>Strips</strong>: with three to four images from the article</li></ul></li><li><strong>Font:</strong> Playfair (serif), Oswald (condensed caps), Lobster (script), Special Elite (typewriter) or System (sans). The fonts are embedded and look the same on every device.</li><li><strong>Colours:</strong> Night, Paper, Ocean, Forest, Burgundy or Black &amp; white.</li></ul></li><li><strong>Text on the cover:</strong><ul><li><strong>Subtitle</strong>: empty means the publisher, i.e. “Wikipedia”.</li><li><strong>Title size</strong>: 60–140 %.</li><li><strong>Title position</strong>: Automatic, Top, Middle or Bottom. For collages, the title band moves to the top or bottom.</li></ul></li><li><strong>Roll the dice</strong> randomly recombines layout, font, colours, title position and the choice of images; subtitle and title size are kept.</li></ol>
 <p>All images used on the cover are credited with author and licence in the "Sources and Licenses" appendix.</p>
+<h3 id="help-sec-6-2">6.2 Graphic cover</h3>
+<p>A graphic cover needs no image. It is created as soon as you choose the type <strong>Graphic</strong>.</p>
+<ul><li><strong>Design:</strong><ul><li><strong>Centred</strong>: texts set in the middle</li><li><strong>Initial letter</strong>: the first letter of the title large in the shape colour, opposite the texts (faint behind them with text position Middle); there is no shape here</li><li><strong>Paperback bands</strong>: coloured bands at the top and bottom, title in the light middle field; there is no shape here</li><li><strong>Swiss grid</strong>: left-aligned with a bold bar and fine grid lines</li><li><strong>Double frame</strong>: two frame lines around the cover</li></ul></li><li><strong>Font:</strong> the same five fonts as for article images.</li><li><strong>Background:</strong><ul><li><strong>Solid</strong>: colour 1</li><li><strong>Gradient (linear)</strong>: from colour 2 to colour 1; <strong>Gradient from</strong> picks the side (top, bottom, left, right) or a corner</li><li><strong>Gradient (radial)</strong>: circular from a side, a corner or the centre</li><li><strong>Pattern</strong>: subtle stripes, dots, waves, a grid or hatching in colour 2 on colour 1</li></ul></li><li><strong>Shape</strong> and <strong>Shape colour:</strong> None, Circle, Rings, Half circle, Triangles, Band, Arcs, Slant or Blocks.</li><li><strong>Text:</strong> <strong>inside the shape</strong> puts the texts into the shape, <strong>beside the shape</strong> into the free area next to it.</li><li><strong>Text position:</strong> Top, Middle or Bottom.</li><li><strong>Title size:</strong> 60–140 %.</li></ul>
+<p><strong>Cover texts:</strong> the fields <strong>Title</strong>, <strong>Author/creator</strong> and <strong>Year/date</strong> are pre-filled from the metadata (chapter 7). The year is the first four digits of the date. If you change a field, the change applies only to the cover; the e-book’s metadata stay unchanged. The <strong>↺</strong> button next to the field takes the value from the metadata again. Use <strong>Free text</strong> to add, for example, a series, a dedication or a motto. An empty field does not appear on the cover.</p>
+<p><strong>Readability:</strong> WikiNachEpub picks the text colour (light or dark) automatically for the best contrast. If the contrast is still too low, it places a semi-transparent area behind the texts.</p>
+<p><strong>Roll the dice</strong> picks a new design, background, pattern or gradient direction, shape, text placement, font and colours. The colours follow a harmony rule: complementary, analogous, triadic, split complementary or tone on tone. Every roll reaches a contrast ratio of at least 4.5 : 1 (WCAG AA) where the text is. Cover texts and title size are kept.</p>
+<h3 id="help-sec-6-3">6.3 Own images</h3>
+<ol><li>Choose the type <strong>Own images</strong> and click <strong>Choose images …</strong>. You can select up to four images (JPEG, PNG, WebP or GIF), also in several steps.</li><li>WikiNachEpub scales each image down to at most 1600 pixels on the longest side. It stays on your computer and is not uploaded anywhere.</li><li>The first image is the main image. Clicking a thumbnail makes that image the main image. <strong>×</strong> removes it.</li><li>You design layout, font, colours and text as for article images (6.1). Collages use all of your own images.</li><li><strong>Roll the dice</strong> picks a new layout, font, colours and title position and shuffles the order of the images.</li></ol>
+<p>You need the rights to the images. Own images do not appear in the "Sources and Licenses" appendix. The project file contains the scaled-down images (chapter 12), the automatic backup in the browser does not.</p>
 <h2 id="help-sec-7">7. Metadata</h2>
 <p>The section is collapsed and shows title and languages in short form. All fields are pre-filled automatically and can be edited:</p>
 <table><thead><tr><th>Field</th><th>Automatic default</th></tr></thead><tbody><tr><td>Title</td><td>category name, base article or title of the first article</td></tr><tr><td>Author / creator</td><td>"Wikipedia contributors" (English books) or "Wikipedia-Mitwirkende" (German books)</td></tr><tr><td>Publisher</td><td>"Wikipedia"</td></tr><tr><td>Language(s)</td><td>ISO codes of all included articles; the first code is the book's main language</td></tr><tr><td>Description</td><td>summary of the sources and the first article titles</td></tr><tr><td>Date</td><td>today</td></tr><tr><td>Identifier (UUID)</td><td>random UUID (↻ creates a new one)</td></tr></tbody></table>
@@ -1676,9 +1766,9 @@ Apache License
 <table><thead><tr><th>Problem</th><th>Solution</th></tr></thead><tbody><tr><td>"Invalid language code"</td><td>Under <strong>Other …</strong>, enter a Wikipedia code such as <code>fr</code> or <code>zh-yue</code></td></tr><tr><td>Category not found</td><td>Check the name. It must match the selected language; pasting the URL is easiest.</td></tr><tr><td>Formulas appear as text</td><td>Your browser cannot render formulas as images (the log says so). Use Firefox or Chrome, or choose the Apple Books/Desktop preset (MathML).</td></tr><tr><td>E-book too large</td><td>Lower the image quality (level 1–2 is enough for e-ink) or remove articles</td></tr><tr><td>Kindle</td><td>Transfer the file with "Send to Kindle" (app or web). Amazon converts EPUB automatically.</td></tr><tr><td>Desktop app does not start (macOS, “Not Opened”)</td><td><strong>System Settings → Privacy &amp; Security → Open Anyway</strong> (see chapter 1)</td></tr><tr><td>macOS says the app “is damaged”</td><td>Run <code>xattr -dr com.apple.quarantine /Applications/WikiNachEpub.app</code> in Terminal (see chapter 1)</td></tr><tr><td>Desktop app: warning on Windows</td><td><strong>More info → Run anyway</strong> (see chapter 1)</td></tr></tbody></table>
 <h2 id="help-sec-12">12. Saving, opening and sharing projects</h2>
 <p>A <strong>project file</strong> (<code>….wikinachepub.json</code>) contains your compilation:</p>
-<ul><li>the articles in their order</li><li>the introduction and your custom texts including their positions</li><li>the settings (preset, scope, links, image quality, attribution)</li><li>the cover including its design</li><li>the metadata</li></ul>
-<p>It contains no article text and no images. It is therefore small, easy to <strong>share</strong>, and always loads the current state of Wikipedia when opened.</p>
-<ul><li><strong>Save</strong> (book contents section): stores the project file. In the desktop app you choose the location in a dialog.</li><li><strong>Open</strong>: loads a project file. If your book is not empty, WikiNachEpub asks first; opening can be reverted with <strong>Undo</strong>. Afterwards the articles are loaded from Wikipedia and the cover is restored from the image file names.</li><li><strong>Automatic backup:</strong> WikiNachEpub remembers the current compilation in the browser or app. On the next start, “Last session from …” appears with <strong>Restore</strong> or <strong>Discard</strong>.</li><li><strong>Older and newer versions:</strong><ul><li>Project files from newer WikiNachEpub versions with the same major format version can be opened. Unknown entries are ignored but kept when saving.</li><li>Invalid entries are skipped and reported in the log.</li></ul></li><li><strong>For advanced users:</strong> the format is openly documented in <code>docs/PROJECT_FORMAT.md</code> in the project, so project files can, for example, be generated by a script. A minimal file only needs <code>format</code>, <code>formatVersion</code> and a list of articles.</li></ul>
+<ul><li>the articles in their order</li><li>the introduction and your custom texts including their positions</li><li>the settings (preset, scope, links, image quality, attribution)</li><li>the cover including its design and cover texts</li><li>the metadata</li></ul>
+<p>It contains no article text and no Wikipedia images. It is therefore small, easy to <strong>share</strong>, and always loads the current state of Wikipedia when opened.</p>
+<ul><li><strong>Save</strong> (book contents section): stores the project file. In the desktop app you choose the location in a dialog.</li><li><strong>Open</strong>: loads a project file. If your book is not empty, WikiNachEpub asks first; opening can be reverted with <strong>Undo</strong>. Afterwards the articles are loaded from Wikipedia and the cover is restored from the image file names. Graphic covers appear immediately.</li><li><strong>Own cover images</strong> (chapter 6.3) are included in the project file, scaled down. Each image makes the file a few hundred kilobytes larger.</li><li><strong>Automatic backup:</strong> WikiNachEpub remembers the current compilation in the browser or app. On the next start, “Last session from …” appears with <strong>Restore</strong> or <strong>Discard</strong>. Own cover images are not included; after restoring, choose them again.</li><li><strong>Older and newer versions:</strong><ul><li>Project files from newer WikiNachEpub versions with the same major format version can be opened. Unknown entries are ignored but kept when saving.</li><li>Invalid entries are skipped and reported in the log.</li></ul></li><li><strong>For advanced users:</strong> the format is openly documented in <code>docs/PROJECT_FORMAT.md</code> in the project, so project files can, for example, be generated by a script. A minimal file only needs <code>format</code>, <code>formatVersion</code> and a list of articles.</li></ul>
 <h2 id="help-sec-13">13. AI compilation</h2>
 <p>With <strong>AI compilation</strong> (magic wand in the header) you let an AI assistant of your choice compile a book, e.g. ChatGPT, Claude, Gemini or Le Chat. WikiNachEpub itself does not call any AI: it creates a carefully designed <strong>prompt</strong> that you copy into the AI. The AI answers with a project file (JSON) that you import back into WikiNachEpub.</p>
 <p>There are seven templates:</p>
@@ -2124,6 +2214,32 @@ const UI_TEXTS = {
     'cand.lenTitle': 'Umfang des Wikitexts',
     'cover.subtitle': 'Untertitel', 'cover.titleSize': 'Titelgröße', 'cover.titlePos': 'Titelposition',
     'cover.pos.auto': 'Automatisch', 'cover.pos.top': 'Oben', 'cover.pos.middle': 'Mitte', 'cover.pos.bottom': 'Unten',
+    'cover.modeLabel': 'Art des Covers', 'cover.mode.article': 'Artikelbilder', 'cover.mode.graphic': 'Grafik', 'cover.mode.upload': 'Eigene Bilder',
+    'cover.uploadBtn': 'Bilder wählen …',
+    'cover.uploadHint': 'Bis zu 4 Bilder (JPEG, PNG, WebP, GIF). Klick auf ein Bild macht es zum Hauptbild. Du brauchst die Rechte an den Bildern.',
+    'cover.uploadNone': 'Noch keine eigenen Bilder gewählt.', 'cover.uploadMax': 'Höchstens {n} Bilder – weitere wurden ignoriert.',
+    'cover.uploadBad': '„{name}“ konnte nicht als Bild gelesen werden.', 'cover.uploading': 'Bilder werden eingelesen …',
+    'cover.incomplete.article': 'Bild aus einem Artikel wählen', 'cover.incomplete.upload': 'Eigene Bilder wählen',
+    'cover.editorHint.upload': 'Collagen verwenden alle eigenen Bilder.', 'cover.editorHint.graphic': 'Würfeln kombiniert Farben nach Harmonieregeln und achtet auf lesbaren Text.',
+    'cover.diceTitle.graphic': 'Gestaltung, Hintergrund, Form, Farben und Schrift zufällig neu kombinieren',
+    'cover.typo': 'Gestaltung', 'cover.typo.centered': 'Zentriert', 'cover.typo.initial': 'Initiale', 'cover.typo.classicBands': 'Taschenbuch-Bänder',
+    'cover.typo.swiss': 'Schweizer Raster', 'cover.typo.framed': 'Doppelrahmen',
+    'cover.bg': 'Hintergrund', 'cover.bg.solid': 'Einfarbig', 'cover.bg.linear': 'Verlauf (linear)', 'cover.bg.radial': 'Verlauf (radial)', 'cover.bg.pattern': 'Muster',
+    'cover.color1': 'Farbe 1', 'cover.color2': 'Farbe 2', 'cover.dir': 'Verlauf von',
+    'cover.dir.top': 'Oben', 'cover.dir.bottom': 'Unten', 'cover.dir.left': 'Links', 'cover.dir.right': 'Rechts',
+    'cover.dir.tl': 'Ecke oben links', 'cover.dir.tr': 'Ecke oben rechts', 'cover.dir.bl': 'Ecke unten links', 'cover.dir.br': 'Ecke unten rechts', 'cover.dir.center': 'Mitte',
+    'cover.pattern': 'Muster', 'cover.pattern.stripes': 'Streifen', 'cover.pattern.dots': 'Punkte', 'cover.pattern.waves': 'Wellen',
+    'cover.pattern.grid': 'Raster', 'cover.pattern.diagonal': 'Schraffur',
+    'cover.shape': 'Form', 'cover.shape.none': 'Keine', 'cover.shape.circle': 'Kreis', 'cover.shape.rings': 'Ringe', 'cover.shape.halfCircle': 'Halbkreis',
+    'cover.shape.triangles': 'Dreiecke', 'cover.shape.band': 'Band', 'cover.shape.arcs': 'Bögen', 'cover.shape.diagonal': 'Schräge', 'cover.shape.blocks': 'Blöcke',
+    'cover.shapeColor': 'Formfarbe', 'cover.place': 'Text', 'cover.place.inside': 'in der Form', 'cover.place.outside': 'neben der Form',
+    'cover.textPos': 'Textposition',
+    'cover.text.title': 'Titel', 'cover.text.creator': 'Autor/Ersteller', 'cover.text.date': 'Jahr/Datum', 'cover.text.free': 'Freitext',
+    'cover.text.freePh': 'z. B. Reihe, Widmung, Motto', 'cover.text.reset': 'Aus den Metadaten übernehmen',
+    'cover.text.hint': 'Die Covertexte sind aus den Metadaten vorbelegt. Änderungen hier gelten nur für das Cover.',
+    'log.coverRolledGraphic': 'Grafik-Cover gewürfelt: {typo} · {shape} · {bg}.', 'log.coverUploaded': '{n} eigene(s) Cover-Bild(er) übernommen.',
+    'proj.warn.badUpload': 'Ungültiges eigenes Cover-Bild übersprungen.',
+    'proj.warn.uploadNotSaved': 'Eigene Cover-Bilder sind in der automatischen Sicherung nicht enthalten – bitte erneut wählen.',
     'hist.group': 'Änderungen', 'hist.undo': 'Rückgängig', 'hist.redo': 'Wiederholen',
     'hist.undoTitle': 'Rückgängig: {what} (Strg/⌘+Z)', 'hist.redoTitle': 'Wiederholen: {what} (Strg/⌘+Umschalt+Z)',
     'hist.nothing': 'Nichts rückgängig zu machen', 'hist.nothingRedo': 'Nichts zu wiederholen',
@@ -2458,6 +2574,32 @@ const UI_TEXTS = {
     'cand.lenTitle': 'Size of the wikitext',
     'cover.subtitle': 'Subtitle', 'cover.titleSize': 'Title size', 'cover.titlePos': 'Title position',
     'cover.pos.auto': 'Automatic', 'cover.pos.top': 'Top', 'cover.pos.middle': 'Middle', 'cover.pos.bottom': 'Bottom',
+    'cover.modeLabel': 'Cover type', 'cover.mode.article': 'Article images', 'cover.mode.graphic': 'Graphic', 'cover.mode.upload': 'Own images',
+    'cover.uploadBtn': 'Choose images …',
+    'cover.uploadHint': 'Up to 4 images (JPEG, PNG, WebP, GIF). Click an image to make it the main image. You need the rights to the images.',
+    'cover.uploadNone': 'No own images chosen yet.', 'cover.uploadMax': 'At most {n} images – further ones were ignored.',
+    'cover.uploadBad': '“{name}” could not be read as an image.', 'cover.uploading': 'Reading images …',
+    'cover.incomplete.article': 'Pick an image from an article', 'cover.incomplete.upload': 'Choose your own images',
+    'cover.editorHint.upload': 'Collages use all of your own images.', 'cover.editorHint.graphic': 'The dice combine colours by harmony rules and keep the text readable.',
+    'cover.diceTitle.graphic': 'Randomly recombine design, background, shape, colours and font',
+    'cover.typo': 'Design', 'cover.typo.centered': 'Centred', 'cover.typo.initial': 'Initial letter', 'cover.typo.classicBands': 'Paperback bands',
+    'cover.typo.swiss': 'Swiss grid', 'cover.typo.framed': 'Double frame',
+    'cover.bg': 'Background', 'cover.bg.solid': 'Solid', 'cover.bg.linear': 'Gradient (linear)', 'cover.bg.radial': 'Gradient (radial)', 'cover.bg.pattern': 'Pattern',
+    'cover.color1': 'Colour 1', 'cover.color2': 'Colour 2', 'cover.dir': 'Gradient from',
+    'cover.dir.top': 'Top', 'cover.dir.bottom': 'Bottom', 'cover.dir.left': 'Left', 'cover.dir.right': 'Right',
+    'cover.dir.tl': 'Top left corner', 'cover.dir.tr': 'Top right corner', 'cover.dir.bl': 'Bottom left corner', 'cover.dir.br': 'Bottom right corner', 'cover.dir.center': 'Centre',
+    'cover.pattern': 'Pattern', 'cover.pattern.stripes': 'Stripes', 'cover.pattern.dots': 'Dots', 'cover.pattern.waves': 'Waves',
+    'cover.pattern.grid': 'Grid', 'cover.pattern.diagonal': 'Hatching',
+    'cover.shape': 'Shape', 'cover.shape.none': 'None', 'cover.shape.circle': 'Circle', 'cover.shape.rings': 'Rings', 'cover.shape.halfCircle': 'Half circle',
+    'cover.shape.triangles': 'Triangles', 'cover.shape.band': 'Band', 'cover.shape.arcs': 'Arcs', 'cover.shape.diagonal': 'Slant', 'cover.shape.blocks': 'Blocks',
+    'cover.shapeColor': 'Shape colour', 'cover.place': 'Text', 'cover.place.inside': 'inside the shape', 'cover.place.outside': 'beside the shape',
+    'cover.textPos': 'Text position',
+    'cover.text.title': 'Title', 'cover.text.creator': 'Author/creator', 'cover.text.date': 'Year/date', 'cover.text.free': 'Free text',
+    'cover.text.freePh': 'e.g. series, dedication, motto', 'cover.text.reset': 'Take from the metadata',
+    'cover.text.hint': 'The cover texts are pre-filled from the metadata. Changes here only apply to the cover.',
+    'log.coverRolledGraphic': 'Graphic cover rolled: {typo} · {shape} · {bg}.', 'log.coverUploaded': '{n} own cover image(s) applied.',
+    'proj.warn.badUpload': 'Invalid own cover image skipped.',
+    'proj.warn.uploadNotSaved': 'Own cover images are not included in the automatic backup – please choose them again.',
     'hist.group': 'Changes', 'hist.undo': 'Undo', 'hist.redo': 'Redo',
     'hist.undoTitle': 'Undo: {what} (Ctrl/⌘+Z)', 'hist.redoTitle': 'Redo: {what} (Ctrl/⌘+Shift+Z)',
     'hist.nothing': 'Nothing to undo', 'hist.nothingRedo': 'Nothing to redo',
@@ -3106,7 +3248,11 @@ class Store extends Emitter {
     this.book = this.book.filter((k) => !drop.has(k));
     let textsChanged = false;
     for (const k of drop) if (Store.isTextKey(k)) { this.texts.delete(k); textsChanged = true; }
-    if (this.cover && drop.has(this.cover.articleKey)) this.setCover(null);
+    if (this.cover && drop.has(this.cover.articleKey)) {
+      // Nur der Artikelbild-Modus hängt am Artikel; Grafik- und Upload-Cover behalten ihre Gestaltung
+      if ((this.cover.mode || 'article') === 'article') this.setCover(null);
+      else this.setCover({ ...this.cover, articleKey: null, ref: null, refs: [], pool: [] });
+    }
     if (!this.book.some((k) => !Store.isTextKey(k))) this.sources = [];
     if (textsChanged) this.emit('texts', '*');
     this.emit('book');
@@ -3170,12 +3316,26 @@ class Store extends Emitter {
     this.options[name] = value;
     this.emit('options', name);
   }
-  /** cover: { articleKey, ref (Hauptbild), refs (Bildfolge), pool (alle Artikelbilder), design } */
+  /**
+   * cover: { mode ('article' | 'graphic' | 'upload'),
+   *          articleKey, ref (Hauptbild), refs (Bildfolge), pool (alle Artikelbilder)  – Modus „article“
+   *          uploads (eigene Bilder, Hauptbild zuerst)                              – Modus „upload“
+   *          design (Bild-Design), graphic (Grafik-Design), texts (Covertext-Überschreibungen) }
+   * Alle Modi liegen im selben Objekt, damit ein Moduswechsel nichts verwirft.
+   */
   setCover(cover) {
     if (cover) {
-      cover.pool = cover.pool && cover.pool.length ? cover.pool : [cover.ref];
-      cover.refs = cover.refs && cover.refs.length ? cover.refs : CoverDesign.pickRefs(cover.ref, cover.pool);
+      cover.mode = CoverDesign.MODES.includes(cover.mode) ? cover.mode : 'article';
+      if (cover.ref) {
+        cover.pool = cover.pool && cover.pool.length ? cover.pool : [cover.ref];
+        cover.refs = cover.refs && cover.refs.length ? cover.refs : CoverDesign.pickRefs(cover.ref, cover.pool);
+      } else {
+        cover.ref = null; cover.refs = []; cover.pool = []; cover.articleKey = cover.articleKey || null;
+      }
+      cover.uploads = Array.isArray(cover.uploads) ? cover.uploads.slice(0, CoverDesign.MAX_UPLOADS) : [];
       cover.design = { ...CoverDesign.DEFAULT, ...(cover.design || {}) };
+      cover.graphic = CoverDesign.normalizeGraphic(cover.graphic);
+      cover.texts = { ...(cover.texts || {}) };
     }
     this.cover = cover;
     this.emit('cover');
@@ -3183,6 +3343,34 @@ class Store extends Emitter {
   updateCoverDesign(patch) {
     if (!this.cover) return;
     this.cover = { ...this.cover, design: { ...this.cover.design, ...patch } };
+    this.emit('cover');
+  }
+  /** Wechselt den Cover-Modus; ohne Cover entsteht im Grafik-Modus sofort eines. */
+  setCoverMode(mode) {
+    if (!CoverDesign.MODES.includes(mode)) return;
+    if (!this.cover) { if (mode === 'graphic') this.setCover({ mode }); return; }
+    if (this.cover.mode === mode) return;
+    this.cover = { ...this.cover, mode };
+    this.emit('cover');
+  }
+  updateCoverGraphic(patch) {
+    if (!this.cover) return;
+    this.cover = { ...this.cover, graphic: CoverDesign.normalizeGraphic({ ...this.cover.graphic, ...patch }) };
+    this.emit('cover');
+  }
+  /** Covertext überschreiben (String) oder mit undefined/null auf die Metadaten zurücksetzen. Die Metadaten bleiben unverändert. */
+  setCoverText(field, value) {
+    if (!this.cover || !CoverDesign.TEXT_FIELDS.includes(field)) return;
+    const texts = { ...this.cover.texts };
+    if (typeof value === 'string') texts[field] = value; else delete texts[field];
+    this.cover = { ...this.cover, texts };
+    this.emit('cover');
+  }
+  /** Eigene Bilder setzen (Hauptbild zuerst, max. 4) und in den Upload-Modus wechseln. */
+  setCoverUploads(uploads) {
+    const list = (uploads || []).slice(0, CoverDesign.MAX_UPLOADS);
+    if (!this.cover) { this.setCover({ mode: 'upload', uploads: list }); return; }
+    this.cover = { ...this.cover, mode: 'upload', uploads: list };
     this.emit('cover');
   }
   /**
@@ -3279,14 +3467,15 @@ class ProjectError extends Error {
  *    aber beim erneuten Speichern unverändert zurückgeschrieben (Round-Trip).
  *  - „extensions“ ist ein Namensraum für Zusatzdaten (Schlüssel z. B. „org.example.tool“).
  *  - Ungültige Werte führen zu Warnungen und Standardwerten, nie zum Abbruch.
- *  - Die Datei enthält keine Artikelinhalte und keine Bilder, nur Verweise (Sprache + Titel).
+ *  - Die Datei enthält keine Artikelinhalte und keine Wikipedia-Bilder, nur Verweise (Sprache + Titel).
+ *    Ausnahme (ab 2.3): eigene Cover-Bilder werden verkleinert als Data-URL eingebettet.
  */
 const ProjectFormat = {
   FORMAT: 'wikinachepub-project',
   /** Frühere Kennung (Formatversion 1.x, als das Programm „wiki2epub“ hieß) – wird weiterhin gelesen. */
   LEGACY_FORMATS: ['wiki2epub-project'],
   MAJOR: 2,
-  MINOR: 2,
+  MINOR: 3,
   FILE_SUFFIX: '.wikinachepub.json',
   MIME: 'application/json',
   SOURCE_TYPES: ['category', 'base', 'manual'],
@@ -3304,11 +3493,14 @@ const ProjectFormat = {
     return out;
   },
   emptyExtras() {
-    return { top: {}, extensions: {}, options: {}, metadata: {}, introduction: {}, articles: new Map(), cover: {}, coverDesign: {}, createdAt: '' };
+    return { top: {}, extensions: {}, options: {}, metadata: {}, introduction: {}, articles: new Map(), cover: {}, coverDesign: {}, coverGraphic: {}, createdAt: '' };
   },
 
-  /** Erzeugt das Projektobjekt aus dem aktuellen Zustand. */
-  fromStore(store) {
+  /**
+   * Erzeugt das Projektobjekt aus dem aktuellen Zustand.
+   * embedUploads: eigene Cover-Bilder als Data-URL einbetten (Datei ja, automatische Sicherung nein).
+   */
+  fromStore(store, { embedUploads = true } = {}) {
     const ex = store.projectExtras || ProjectFormat.emptyExtras();
     const now = Util.isoSeconds();
     const md = store.metadata;
@@ -3362,13 +3554,19 @@ const ProjectFormat = {
     else delete project.texts;
     const c = store.cover;
     if (c) {
-      const a = store.articles.get(c.articleKey);
+      const a = c.articleKey ? store.articles.get(c.articleKey) : null;
       project.cover = {
         ...ex.cover,
+        mode: c.mode || 'article',
         article: a ? { lang: a.lang, title: a.title } : null,
-        images: c.refs.map((r) => (r.fileName ? { file: r.fileName, repo: r.repo || '' } : { url: r.thumbUrl || r.urls[0] })),
+        images: (c.refs || []).map((r) => (r.fileName ? { file: r.fileName, repo: r.repo || '' } : { url: r.thumbUrl || r.urls[0] })),
         design: { ...ex.coverDesign, ...c.design },
+        graphic: { ...ex.coverGraphic, ...CoverDesign.normalizeGraphic(c.graphic) },
       };
+      const texts = {};
+      for (const k of CoverDesign.TEXT_FIELDS) if (c.texts && typeof c.texts[k] === 'string') texts[k] = c.texts[k];
+      if (Object.keys(texts).length) project.cover.texts = texts;
+      if (embedUploads && c.uploads && c.uploads.length) project.cover.uploads = c.uploads.map((u) => ({ name: u.name, data: u.data }));
     }
     // Unbekannte Felder der obersten Ebene zurückschreiben (ohne bekannte zu überschreiben)
     for (const [k, v] of Object.entries(ex.top)) if (!(k in project)) project[k] = v;
@@ -3488,8 +3686,10 @@ const ProjectFormat = {
       const lang = art ? String(art.lang || '').toLowerCase() : '';
       const title = art ? Util.normalizeTitle(art.title) : '';
       const images = ProjectFormat.isObj(c) && Array.isArray(c.images) ? c.images.filter((i) => ProjectFormat.isObj(i) && (typeof i.file === 'string' || typeof i.url === 'string')) : [];
-      if (Util.isValidLang(lang) && title && images.length) {
-        ex.cover = ProjectFormat.unknown(c, ['article', 'images', 'design']);
+      const mode = ProjectFormat.isObj(c) && CoverDesign.MODES.includes(c.mode) ? c.mode : 'article';
+      const hasArticle = Util.isValidLang(lang) && !!title && images.length > 0;
+      if (hasArticle || (ProjectFormat.isObj(c) && mode !== 'article')) {
+        ex.cover = ProjectFormat.unknown(c, ['mode', 'article', 'images', 'design', 'graphic', 'texts', 'uploads']);
         const d = ProjectFormat.isObj(c.design) ? c.design : {};
         ex.coverDesign = ProjectFormat.unknown(d, Object.keys(CoverDesign.DEFAULT));
         const design = { ...CoverDesign.DEFAULT };
@@ -3499,7 +3699,19 @@ const ProjectFormat = {
         if (CoverDesign.POSITIONS.includes(d.titlePos)) design.titlePos = d.titlePos;
         if (typeof d.titleScale === 'number' && d.titleScale >= 0.5 && d.titleScale <= 1.6) design.titleScale = d.titleScale;
         if (typeof d.subtitle === 'string') design.subtitle = d.subtitle;
-        cover = { articleKey: Util.articleKey(lang, title), lang, title, images, design };
+        const gr = ProjectFormat.isObj(c.graphic) ? c.graphic : {};
+        ex.coverGraphic = ProjectFormat.unknown(gr, Object.keys(CoverDesign.GRAPHIC_DEFAULT));
+        const graphic = CoverDesign.normalizeGraphic(gr);
+        const texts = {};
+        if (ProjectFormat.isObj(c.texts)) for (const k of CoverDesign.TEXT_FIELDS) if (typeof c.texts[k] === 'string') texts[k] = c.texts[k];
+        const uploads = [];
+        if (Array.isArray(c.uploads)) {
+          for (const u of c.uploads.slice(0, CoverDesign.MAX_UPLOADS)) {
+            if (ProjectFormat.isObj(u) && CoverDesign.isUploadData(u.data)) uploads.push({ name: typeof u.name === 'string' ? u.name : '', data: u.data });
+            else warnings.push(t('proj.warn.badUpload'));
+          }
+        }
+        cover = { mode, articleKey: hasArticle ? Util.articleKey(lang, title) : null, lang, title, images: hasArticle ? images : [], design, graphic, texts, uploads };
       } else {
         warnings.push(t('proj.warn.badCover'));
       }
@@ -4085,7 +4297,7 @@ class History extends Emitter {
     };
   }
   sig(snap) {
-    return JSON.stringify({ ...snap, cover: snap.cover ? [snap.cover.articleKey, CoverDesign.key(snap.cover, true)] : null });
+    return JSON.stringify({ ...snap, cover: snap.cover ? [snap.cover.articleKey, CoverDesign.key(snap.cover, true), (snap.cover.uploads || []).map((r) => r.id).join(','), JSON.stringify(snap.cover.texts || {})] : null });
   }
   get canUndo() { return this.undoStack.length > 0 || this.sig(this.snapshot()) !== this.sig(this.current); }
   get canRedo() { return this.redoStack.length > 0; }
@@ -5876,8 +6088,368 @@ const CoverDesign = {
   },
   key(cover, overlay) {
     if (!cover) return '';
+    const mode = cover.mode || 'article';
+    if (mode === 'graphic') {
+      const g = { ...CoverDesign.GRAPHIC_DEFAULT, ...(cover.graphic || {}) };
+      return ['graphic', JSON.stringify(g), JSON.stringify(cover.texts || {}), overlay ? 1 : 0].join('|');
+    }
     const d = cover.design || CoverDesign.DEFAULT;
-    return [cover.refs.map((r) => r.id).join(','), d.layout, d.font, d.palette, d.titlePos, d.titleScale, d.subtitle, overlay ? 1 : 0].join('|');
+    return [mode, CoverDesign.imageRefs(cover).map((r) => r.id).join(','), d.layout, d.font, d.palette, d.titlePos, d.titleScale, d.subtitle, overlay ? 1 : 0].join('|');
+  },
+
+  /* ---- Cover-Modi: Artikelbilder („article“), Grafik ohne Bilder („graphic“), eigene Bilder („upload“) ---- */
+  MODES: Object.freeze(['article', 'graphic', 'upload']),
+  MAX_UPLOADS: 4,
+  /** Bildfolge des aktiven Modus (Grafik-Cover: keine Bilder). */
+  imageRefs(cover) {
+    if (!cover) return [];
+    if (cover.mode === 'upload') return cover.uploads || [];
+    if (cover.mode === 'graphic') return [];
+    return cover.refs || [];
+  },
+  /** true, wenn das Cover im aktiven Modus vollständig ist (sonst: Export ohne Cover). */
+  ready(cover) {
+    if (!cover) return false;
+    if (cover.mode === 'graphic') return true;
+    return CoverDesign.imageRefs(cover).length > 0;
+  },
+  /** Bildreferenz für ein eigenes (eingebettetes) Bild; data = Data-URL. */
+  uploadRef(name, data) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < data.length; i += 7) { h ^= data.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return { id: `upload:${h.toString(16)}:${data.length}`, name: String(name || 'Bild'), data, isUpload: true, urls: [], thumbUrl: data };
+  },
+  isUploadData(v) {
+    return typeof v === 'string' && v.length < 8000000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(v);
+  },
+
+  /* ---- Grafik-Cover: Kataloge ---- */
+  TYPO_LAYOUTS: Object.freeze(['centered', 'initial', 'classicBands', 'swiss', 'framed']),
+  BACKGROUNDS: Object.freeze(['solid', 'linear', 'radial', 'pattern']),
+  GRADIENT_DIRS: Object.freeze(['top', 'bottom', 'left', 'right', 'tl', 'tr', 'bl', 'br', 'center']),
+  PATTERNS: Object.freeze(['stripes', 'dots', 'waves', 'grid', 'diagonal']),
+  SHAPES: Object.freeze(['none', 'circle', 'rings', 'halfCircle', 'triangles', 'band', 'arcs', 'diagonal', 'blocks']),
+  TEXT_PLACES: Object.freeze(['inside', 'outside']),
+  TEXT_POSITIONS: Object.freeze(['top', 'middle', 'bottom']),
+  TEXT_FIELDS: Object.freeze(['title', 'creator', 'date', 'free']),
+  HARMONIES: Object.freeze(['complementary', 'analogous', 'triadic', 'split', 'mono']),
+  GRAPHIC_DEFAULT: Object.freeze({
+    typo: 'centered', bg: 'linear', color1: '#1b2a41', color2: '#3d5a80', dir: 'tl', pattern: 'stripes',
+    shape: 'circle', shapeColor: '#e0b84f', textPlace: 'inside', textPos: 'middle', font: 'playfair', titleScale: 1,
+  }),
+  /** Prüft ein Grafik-Design gegen die Kataloge; ungültige Werte → Standard. */
+  normalizeGraphic(g) {
+    const D = CoverDesign.GRAPHIC_DEFAULT;
+    const src = g && typeof g === 'object' ? g : {};
+    const pick = (k, list) => (list.includes(src[k]) ? src[k] : D[k]);
+    const col = (k) => (CoverDesign.isColor(src[k]) ? src[k].toLowerCase() : D[k]);
+    const out = {
+      typo: pick('typo', CoverDesign.TYPO_LAYOUTS), bg: pick('bg', CoverDesign.BACKGROUNDS),
+      color1: col('color1'), color2: col('color2'), dir: pick('dir', CoverDesign.GRADIENT_DIRS),
+      pattern: pick('pattern', CoverDesign.PATTERNS), shape: pick('shape', CoverDesign.SHAPES), shapeColor: col('shapeColor'),
+      textPlace: pick('textPlace', CoverDesign.TEXT_PLACES), textPos: pick('textPos', CoverDesign.TEXT_POSITIONS),
+      font: CoverDesign.FONTS.some((f) => f.id === src.font) ? src.font : D.font,
+      titleScale: typeof src.titleScale === 'number' && src.titleScale >= 0.5 && src.titleScale <= 1.6 ? src.titleScale : D.titleScale,
+    };
+    return out;
+  },
+  /** Covertexte: Überschreibungen (Strings) oder Vorbelegung aus den Metadaten. */
+  coverTexts(cover, md) {
+    const o = (cover && cover.texts) || {};
+    const m = md || {};
+    const year = (String(m.date || '').match(/^\d{4}/) || [''])[0];
+    const pick = (k, def) => (typeof o[k] === 'string' ? o[k] : def);
+    return { title: pick('title', String(m.title || '')), creator: pick('creator', String(m.creator || '')), date: pick('date', year), free: pick('free', '') };
+  },
+
+  /* ---- Farbhelfer (WCAG 2.x) ---- */
+  isColor(v) { return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v); },
+  hexToRgb(hex) {
+    const n = parseInt(String(hex).slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  },
+  rgbToHex(rgb) {
+    return '#' + rgb.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  },
+  rgbToHsl([r, g, b]) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const l = (max + min) / 2;
+    if (max === min) return [0, 0, l];
+    const d = max - min;
+    const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    let h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [h * 60, s, l];
+  },
+  hslToHex(h, s, l) {
+    h = ((h % 360) + 360) % 360;
+    const c = (1 - Math.abs(2 * l - 1)) * s;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m = l - c / 2;
+    const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return CoverDesign.rgbToHex([(r + m) * 255, (g + m) * 255, (b + m) * 255]);
+  },
+  mix(a, b, f) {
+    const x = CoverDesign.hexToRgb(a);
+    const y = CoverDesign.hexToRgb(b);
+    return CoverDesign.rgbToHex(x.map((v, i) => v + (y[i] - v) * f));
+  },
+  luminance(hex) {
+    const ch = (v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    const [r, g, b] = CoverDesign.hexToRgb(hex);
+    return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
+  },
+  contrast(a, b) {
+    const la = CoverDesign.luminance(a);
+    const lb = CoverDesign.luminance(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  },
+  /** Farbtöne (Grad) eines Harmonieschemas zum Basiston. */
+  harmony(hue, scheme) {
+    const H = (d) => ((hue + d) % 360 + 360) % 360;
+    switch (scheme) {
+      case 'complementary': return [H(0), H(180)];
+      case 'analogous': return [H(0), H(30), H(-30)];
+      case 'triadic': return [H(0), H(120), H(240)];
+      case 'split': return [H(0), H(150), H(210)];
+      default: return [H(0), H(0)];
+    }
+  },
+  /** Textfarbe mit dem besten Mindestkontrast zu allen Hintergrundfarben. */
+  textColor(bgColors) {
+    let best = { color: '#ffffff', contrast: 0 };
+    for (const c of ['#ffffff', '#141414']) {
+      const k = Math.min(...bgColors.map((b) => CoverDesign.contrast(c, b)));
+      if (k > best.contrast) best = { color: c, contrast: k };
+    }
+    return best;
+  },
+
+  /**
+   * Zeichenplan des Grafik-Covers (rein, ohne Canvas): Hintergrund, Formen als Primitive
+   * (rect, circle, ring, poly, arc, line, letter) und Textboxen je Rolle.
+   * @param {object} graphic  Grafik-Design (normalizeGraphic)
+   * @param {object} texts    { title, creator, date, free } (coverTexts)
+   */
+  graphicPlan(graphic, texts, W, H, overlay = true) {
+    const g = CoverDesign.normalizeGraphic(graphic);
+    const tx = texts || {};
+    const m = W * 0.08;
+    const c1 = g.color1;
+    const c2 = g.color2;
+    const sc = g.shapeColor;
+    const shapes = [];
+    // Hintergrund
+    let background;
+    let under = [c1];
+    if (g.bg === 'linear' || g.bg === 'radial') {
+      const P = { top: [W / 2, 0], bottom: [W / 2, H], left: [0, H / 2], right: [W, H / 2], tl: [0, 0], tr: [W, 0], bl: [0, H], br: [W, H], center: [W / 2, H / 2] };
+      const [x0, y0] = P[g.dir];
+      const stops = [[0, c2], [1, c1]];
+      if (g.bg === 'radial') {
+        const r = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => Math.hypot(x - x0, y - y0)));
+        background = { type: 'radial', x: x0, y: y0, r, stops };
+      } else {
+        const dir = g.dir === 'center' ? 'top' : g.dir;
+        const [ax, ay] = P[dir];
+        background = { type: 'linear', x0: ax, y0: ay, x1: W - ax, y1: H - ay, stops };
+      }
+      under = [c1, c2];
+    } else if (g.bg === 'pattern') {
+      background = { type: 'pattern', color: c1, ink: c2, pattern: g.pattern, unit: W * 0.05, alpha: 0.28 };
+      under = [c1, CoverDesign.mix(c1, c2, 0.28)];
+    } else {
+      background = { type: 'solid', color: c1 };
+    }
+    const accent = CoverDesign.contrast(sc, c1) >= 1.6 ? sc : CoverDesign.textColor([c1]).color;
+    // Typo-Layouts mit eigener Struktur
+    let textBox;
+    let onShape = false;
+    let align = 'center';
+    if (g.typo === 'classicBands') {
+      const bh = H * 0.26;
+      shapes.push({ type: 'rect', x: 0, y: 0, w: W, h: bh, fill: sc });
+      shapes.push({ type: 'rect', x: 0, y: H - bh, w: W, h: bh, fill: sc });
+      shapes.push({ type: 'rect', x: 0, y: bh, w: W, h: H * 0.008, fill: accent === sc ? CoverDesign.textColor([c1]).color : accent });
+      shapes.push({ type: 'rect', x: 0, y: H - bh - H * 0.008, w: W, h: H * 0.008, fill: accent === sc ? CoverDesign.textColor([c1]).color : accent });
+      textBox = { x: m, y: bh + H * 0.04, w: W - 2 * m, h: H - 2 * bh - H * 0.08 };
+    } else {
+      // Bei der Initiale ist der große Buchstabe die Form
+      const placed = CoverDesign.placeShape(g.typo === 'initial' ? { ...g, shape: 'none' } : g, W, H, m);
+      shapes.push(...placed.shapes);
+      textBox = placed.textBox;
+      onShape = placed.onShape;
+    }
+    if (g.typo === 'framed') {
+      shapes.push({ type: 'rect', x: m * 0.45, y: m * 0.45, w: W - m * 0.9, h: H - m * 0.9, stroke: accent, lw: W * 0.012 });
+      shapes.push({ type: 'rect', x: m * 0.7, y: m * 0.7, w: W - m * 1.4, h: H - m * 1.4, stroke: accent, lw: W * 0.004 });
+    }
+    if (g.typo === 'swiss') {
+      align = 'left';
+      shapes.push({ type: 'rect', x: textBox.x, y: textBox.y - H * 0.02, w: textBox.w * 0.4, h: H * 0.012, fill: onShape ? CoverDesign.textColor([sc]).color : accent });
+      for (let i = 1; i <= 3; i++) shapes.push({ type: 'line', x0: (W * i) / 4, y0: 0, x1: (W * i) / 4, y1: H, stroke: CoverDesign.textColor(under).color, lw: W * 0.002, alpha: 0.18 });
+    }
+    // Textfarbe: auf der Form oder auf dem Hintergrund
+    const textUnder = onShape ? [sc] : under;
+    const tc = CoverDesign.textColor(textUnder);
+    let panel = null;
+    const anyText = overlay && CoverDesign.TEXT_FIELDS.some((k) => tx[k]);
+    if (anyText && tc.contrast < 4.5) {
+      panel = { type: 'rect', x: textBox.x - W * 0.03, y: textBox.y - W * 0.03, w: textBox.w + W * 0.06, h: textBox.h + W * 0.06,
+        fill: tc.color === '#ffffff' ? '#000000' : '#ffffff', alpha: tc.color === '#ffffff' ? 0.5 : 0.65 };
+    }
+    if (g.typo === 'initial' && overlay && tx.title) {
+      // Große Initiale im Hintergrund, möglichst gegenüber der Textfläche
+      const ch = String(tx.title).trim().charAt(0).toUpperCase();
+      const mid = textBox.y + textBox.h / 2;
+      const y = mid > H * 0.6 ? H * 0.29 : mid < H * 0.4 ? H * 0.72 : H / 2;
+      const behind = y === H / 2;
+      if (ch) shapes.unshift({ type: 'letter', char: ch, x: W / 2, y, size: behind ? H * 0.5 : H * 0.42, fill: accent, alpha: behind ? 0.16 : 1 });
+    }
+    // Textboxen je Rolle (nur vorhandene Texte), von oben nach unten
+    const weights = { free: 0.13, title: 0.55, creator: 0.17, date: 0.11 };
+    const roles = overlay ? ['free', 'title', 'creator', 'date'].filter((k) => tx[k]) : [];
+    const sum = roles.reduce((s, k) => s + weights[k], 0) || 1;
+    let y = textBox.y;
+    const valign = g.typo === 'classicBands' ? 'middle' : g.textPos === 'top' ? 'top' : g.textPos === 'bottom' ? 'bottom' : 'middle';
+    const boxes = roles.map((role) => {
+      const h = (textBox.h * weights[role]) / sum;
+      const b = { role, x: textBox.x, y, w: textBox.w, h, align, color: tc.color };
+      y += h;
+      return b;
+    });
+    return {
+      W, H, background, shapes, panel, textBox, textBoxes: boxes, onShape, valign,
+      textColor: tc.color, contrast: panel ? Math.max(tc.contrast, 4.5) : tc.contrast, rawContrast: tc.contrast, accent: onShape ? tc.color : accent,
+    };
+  },
+  /** Platziert die gewählte Form und liefert die Textbox innerhalb oder außerhalb der Form. */
+  placeShape(g, W, H, m) {
+    const sc = g.shapeColor;
+    const shapes = [];
+    const full = W - 2 * m;
+    const bandFor = (pos) => (pos === 'top' ? { y: m, h: H * 0.36 - m } : pos === 'bottom' ? { y: H * 0.64, h: H * 0.36 - m } : { y: H * 0.34, h: H * 0.32 });
+    if (g.shape === 'none') {
+      const b = g.textPos === 'top' ? { y: m * 1.5, h: H * 0.4 } : g.textPos === 'bottom' ? { y: H * 0.58, h: H * 0.42 - m * 1.5 } : { y: H * 0.3, h: H * 0.4 };
+      return { shapes, textBox: { x: m, y: b.y, w: full, h: b.h }, onShape: false };
+    }
+    const inside = g.textPlace === 'inside';
+    // Formbereich: Quadrat (Seitenlänge s) um den Mittelpunkt (cx, cy)
+    const regions = [];
+    let textBox;
+    if (inside) {
+      const s = full;
+      const cy = g.textPos === 'top' ? m + s / 2 : g.textPos === 'bottom' ? H - m - s / 2 : H / 2;
+      regions.push({ cx: W / 2, cy, s });
+    } else {
+      const band = bandFor(g.textPos);
+      textBox = { x: m, y: band.y, w: full, h: band.h };
+      if (g.textPos === 'middle') {
+        const s = Math.min(full * 0.62, H * 0.34 - m * 1.3);
+        regions.push({ cx: W - m - s / 2, cy: m + s / 2, s }, { cx: m + s * 0.4, cy: H - m - s * 0.4, s: s * 0.8 });
+      } else {
+        const top = g.textPos === 'top' ? H * 0.36 + m * 0.6 : m;
+        const bottom = g.textPos === 'top' ? H - m : H * 0.64 - m * 0.6;
+        const s = Math.min(full, bottom - top);
+        regions.push({ cx: W / 2, cy: (top + bottom) / 2, s });
+      }
+    }
+    let inner = null;
+    regions.forEach((R, idx) => {
+      let r = R.s / 2;
+      const { cx, cy, s } = R;
+      let box;
+      switch (g.shape) {
+        case 'circle':
+          shapes.push({ type: 'circle', x: cx, y: cy, r, fill: sc });
+          box = { x: cx - r * 0.7, y: cy - r * 0.62, w: r * 1.4, h: r * 1.24 };
+          break;
+        case 'rings':
+          shapes.push({ type: 'circle', x: cx, y: cy, r: r * 0.7, fill: sc });
+          shapes.push({ type: 'ring', x: cx, y: cy, r: r * 0.84, stroke: sc, lw: s * 0.022 });
+          shapes.push({ type: 'ring', x: cx, y: cy, r: r * 0.98, stroke: sc, lw: s * 0.012 });
+          box = { x: cx - r * 0.5, y: cy - r * 0.44, w: r, h: r * 0.88 };
+          break;
+        case 'halfCircle': {
+          r = s * 0.56;
+          const by = cy + r * 0.45;
+          shapes.push({ type: 'arc', x: cx, y: by, r, a0: Math.PI, a1: 2 * Math.PI, fill: sc });
+          shapes.push({ type: 'rect', x: cx - r, y: by + s * 0.03, w: 2 * r, h: s * 0.025, fill: sc });
+          box = { x: cx - r * 0.68, y: by - r * 0.66, w: r * 1.36, h: r * 0.6 };
+          break;
+        }
+        case 'triangles': {
+          const top = cy - r;
+          const base = cy + r;
+          shapes.push({ type: 'poly', points: [[cx + s * 0.08, top + s * 0.06], [cx + r + s * 0.08, base + s * 0.02], [cx - r + s * 0.08, base + s * 0.02]], fill: CoverDesign.mix(sc, g.color1, 0.45) });
+          shapes.push({ type: 'poly', points: [[cx, top], [cx + r, base], [cx - r, base]], fill: sc });
+          box = { x: cx - r * 0.48, y: cy + r * 0.04, w: r * 0.96, h: r * 0.86 };
+          break;
+        }
+        case 'band': {
+          const bh = s * 0.56;
+          shapes.push({ type: 'rect', x: 0, y: cy - bh / 2, w: W, h: bh, fill: sc });
+          shapes.push({ type: 'rect', x: 0, y: cy - bh / 2 - s * 0.05, w: W, h: s * 0.015, fill: sc });
+          shapes.push({ type: 'rect', x: 0, y: cy + bh / 2 + s * 0.035, w: W, h: s * 0.015, fill: sc });
+          box = { x: m, y: cy - bh / 2 + s * 0.05, w: W - 2 * m, h: bh - s * 0.1 };
+          break;
+        }
+        case 'arcs': {
+          const ox = cx - r;
+          const oy = cy + r;
+          shapes.push({ type: 'arc', x: ox, y: oy, r: s * 0.86, a0: -Math.PI / 2, a1: 0, fill: sc, pie: true });
+          shapes.push({ type: 'arc', x: ox, y: oy, r: s * 0.93, a0: -Math.PI / 2, a1: 0, stroke: sc, lw: s * 0.014 });
+          shapes.push({ type: 'arc', x: ox, y: oy, r: s, a0: -Math.PI / 2, a1: 0, stroke: sc, lw: s * 0.008 });
+          const q = (s * 0.86) / Math.SQRT2;
+          box = { x: ox + s * 0.06, y: oy - q + s * 0.04, w: q - s * 0.08, h: q - s * 0.1 };
+          break;
+        }
+        case 'diagonal': {
+          const half = s * 0.36;
+          const tilt = Math.min(W * 0.1, s * 0.12);
+          shapes.push({ type: 'poly', points: [[0, cy - half + tilt], [W, cy - half - tilt], [W, cy + half - tilt], [0, cy + half + tilt]], fill: sc });
+          box = { x: m, y: cy - half + tilt + s * 0.03, w: W - 2 * m, h: 2 * (half - tilt) - s * 0.06 };
+          break;
+        }
+        default: { // blocks
+          shapes.push({ type: 'rect', x: cx - r, y: cy - r, w: s, h: s, fill: sc });
+          shapes.push({ type: 'rect', x: cx + r - s * 0.16, y: cy - r - s * 0.08, w: s * 0.24, h: s * 0.24, fill: CoverDesign.mix(sc, g.color1, 0.5) });
+          shapes.push({ type: 'rect', x: cx - r - s * 0.06, y: cy + r - s * 0.14, w: s * 0.18, h: s * 0.18, fill: CoverDesign.mix(sc, g.color2, 0.35) });
+          box = { x: cx - r * 0.82, y: cy - r * 0.8, w: r * 1.64, h: r * 1.6 };
+        }
+      }
+      if (idx === 0) inner = box;
+    });
+    if (inside) return { shapes, textBox: inner, onShape: true };
+    return { shapes, textBox, onShape: false };
+  },
+  /** Würfelt ein Grafik-Design: Farben nach Harmonieregeln, Textkontrast ≥ 4,5 (WCAG AA). */
+  rollGraphic(current) {
+    const pick = (list) => list[CoverDesign.rnd(list.length)];
+    const f = (a, b) => a + (CoverDesign.rnd(1000) / 1000) * (b - a);
+    const probe = { title: 'Titel', creator: 'Autor', date: '2026', free: '' };
+    for (let i = 0; i < 60; i++) {
+      const hue = CoverDesign.rnd(360);
+      const hues = CoverDesign.harmony(hue, pick(CoverDesign.HARMONIES));
+      const dark = CoverDesign.rnd(2) === 0;
+      const l1 = dark ? f(0.12, 0.28) : f(0.86, 0.95);
+      const color1 = CoverDesign.hslToHex(hues[0], f(0.3, 0.7), l1);
+      const color2 = CoverDesign.hslToHex(hues[hues.length > 2 ? 2 : 1], f(0.35, 0.75), dark ? l1 + f(0.06, 0.18) : l1 - f(0.06, 0.16));
+      const shapeColor = CoverDesign.hslToHex(hues[1], f(0.5, 0.85), dark ? f(0.55, 0.72) : f(0.3, 0.48));
+      const bg = pick(CoverDesign.BACKGROUNDS);
+      const g = {
+        typo: pick(CoverDesign.TYPO_LAYOUTS), bg, color1, color2,
+        dir: bg === 'radial' ? pick(CoverDesign.GRADIENT_DIRS) : pick(CoverDesign.GRADIENT_DIRS.filter((d) => d !== 'center')),
+        pattern: pick(CoverDesign.PATTERNS), shape: CoverDesign.rnd(8) === 0 ? 'none' : pick(CoverDesign.SHAPES.filter((s) => s !== 'none')),
+        shapeColor, textPlace: pick(CoverDesign.TEXT_PLACES), textPos: pick(CoverDesign.TEXT_POSITIONS), font: pick(CoverDesign.FONTS).id,
+        titleScale: current && typeof current.titleScale === 'number' ? current.titleScale : 1,
+      };
+      if (current && g.typo === current.typo && g.shape === current.shape && g.bg === current.bg) continue;
+      if (CoverDesign.graphicPlan(g, probe, 1600, 2400).rawContrast >= 4.5) return g;
+    }
+    const p = pick(CoverDesign.PALETTES);
+    return { ...CoverDesign.GRAPHIC_DEFAULT, color1: p.bg, color2: CoverDesign.mix(p.bg, p.fg, 0.15), shapeColor: p.accent, bg: 'solid', shape: 'none', typo: 'framed' };
   },
 };
 
@@ -5956,11 +6528,14 @@ class CoverComposer {
     let size = (base || box.w * 0.13) * font.scale;
     let lines;
     let lh;
+    const words = t0.split(/\s+/).filter(Boolean);
     for (;;) {
       ctx.font = this.fontCss(font, size);
       lines = this.wrapText(ctx, t0, box.w);
       lh = size * 1.14;
-      if ((lines.length <= 4 && lines.length * lh <= box.h) || size <= box.w * 0.045) break;
+      // Erst verkleinern, bis jedes Wort ganz in eine Zeile passt; Trennung mitten im Wort nur als letzter Ausweg
+      const wordsFit = words.every((w) => ctx.measureText(w).width <= box.w);
+      if ((wordsFit && lines.length <= 4 && lines.length * lh <= box.h) || size <= box.w * 0.045) break;
       size *= 0.93;
     }
     if (lines.length > 4) { lines = lines.slice(0, 4); lines[3] = lines[3].replace(/\s*\S*$/, '') + ' …'; }
@@ -5987,8 +6562,151 @@ class CoverComposer {
   }
 
   async loadPic(ref, maxSide, signal) {
+    if (ref.isUpload) {
+      const comma = ref.data.indexOf(',');
+      const mime = ref.data.slice(5, ref.data.indexOf(';'));
+      const bin = atob(ref.data.slice(comma + 1));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return this.p.decodeRaster(new Blob([bytes], { type: mime }));
+    }
     const src = await this.p.fetchSource(ref, signal);
     return src.isSvg ? this.p.loadSvg(await src.blob.text(), maxSide, maxSide * 1.5) : this.p.decodeRaster(src.blob);
+  }
+
+  /** Erzeugt das Cover im aktiven Modus (gemeinsam für Vorschau und Export). */
+  composeCover(cover, md, { overlay = true, width = 1600, height = 2400, quality = 0.86 } = {}, signal) {
+    const size = { overlay, width, height, quality };
+    if (cover.mode === 'graphic') return this.composeGraphic(cover.graphic, CoverDesign.coverTexts(cover, md), size);
+    return this.compose(CoverDesign.imageRefs(cover), { ...size, title: md.title, subtitle: cover.design.subtitle || md.publisher, design: cover.design }, signal);
+  }
+
+  /** Einzeilige Textzeile, die bis zur Boxbreite schrumpft (Autor, Jahr, Freitext). */
+  drawLine(ctx, text, box, font, color, align, { size, upper = false, spaced = false }) {
+    let str = String(text);
+    if (upper || (font && font.upper)) str = str.toUpperCase();
+    if (spaced) str = str.split('').join('\u2009');
+    let px = Math.min(size, box.h * 0.7);
+    const css = (n) => (font ? this.fontCss(font, n * (font.scale || 1)) : `600 ${Math.round(n)}px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif`);
+    ctx.save();
+    for (;;) {
+      ctx.font = css(px);
+      if (ctx.measureText(str).width <= box.w || px <= 8) break;
+      px *= 0.92;
+    }
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'middle';
+    const x = align === 'center' ? box.x + box.w / 2 : align === 'right' ? box.x + box.w : box.x;
+    ctx.fillText(str, x, box.y + box.h / 2);
+    ctx.restore();
+  }
+  drawBackground(ctx, bg, W, H) {
+    if (bg.type === 'linear' || bg.type === 'radial') {
+      const gr = bg.type === 'linear' ? ctx.createLinearGradient(bg.x0, bg.y0, bg.x1, bg.y1) : ctx.createRadialGradient(bg.x, bg.y, 0, bg.x, bg.y, bg.r);
+      for (const [o, c] of bg.stops) gr.addColorStop(o, c);
+      ctx.fillStyle = gr;
+      ctx.fillRect(0, 0, W, H);
+      return;
+    }
+    ctx.fillStyle = bg.color;
+    ctx.fillRect(0, 0, W, H);
+    if (bg.type !== 'pattern') return;
+    const u = bg.unit;
+    ctx.save();
+    ctx.globalAlpha = bg.alpha;
+    ctx.fillStyle = bg.ink;
+    ctx.strokeStyle = bg.ink;
+    ctx.beginPath();
+    switch (bg.pattern) {
+      case 'dots':
+        for (let y = u / 2, row = 0; y < H + u; y += u, row++) {
+          for (let x = (row % 2 ? u : u / 2); x < W + u; x += u) { ctx.moveTo(x + u * 0.16, y); ctx.arc(x, y, u * 0.16, 0, 2 * Math.PI); }
+        }
+        ctx.fill();
+        break;
+      case 'waves':
+        ctx.lineWidth = u * 0.12;
+        for (let y = u / 2; y < H + u; y += u * 1.2) {
+          ctx.moveTo(0, y);
+          for (let x = 0; x < W + u; x += u * 2) { ctx.quadraticCurveTo(x + u / 2, y - u * 0.3, x + u, y); ctx.quadraticCurveTo(x + u * 1.5, y + u * 0.3, x + u * 2, y); }
+        }
+        ctx.stroke();
+        break;
+      case 'grid':
+        ctx.lineWidth = u * 0.06;
+        for (let x = u * 0.75; x < W; x += u * 1.5) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+        for (let y = u * 0.75; y < H; y += u * 1.5) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+        ctx.stroke();
+        break;
+      case 'diagonal':
+        ctx.lineWidth = u * 0.2;
+        for (let x = -H; x < W; x += u * 1.2) { ctx.moveTo(x, H); ctx.lineTo(x + H, 0); }
+        ctx.stroke();
+        break;
+      default: // stripes
+        for (let x = u * 0.5; x < W; x += u * 1.5) ctx.rect(x, 0, u * 0.5, H);
+        ctx.fill();
+    }
+    ctx.restore();
+  }
+  drawShape(ctx, sh, font) {
+    ctx.save();
+    if (sh.alpha != null) ctx.globalAlpha = sh.alpha;
+    ctx.beginPath();
+    switch (sh.type) {
+      case 'rect': ctx.rect(sh.x, sh.y, sh.w, sh.h); break;
+      case 'circle': case 'ring': ctx.arc(sh.x, sh.y, sh.r, 0, 2 * Math.PI); break;
+      case 'arc':
+        if (sh.pie) ctx.moveTo(sh.x, sh.y);
+        ctx.arc(sh.x, sh.y, sh.r, sh.a0, sh.a1);
+        if (sh.fill) ctx.closePath();
+        break;
+      case 'poly': sh.points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); break;
+      case 'line': ctx.moveTo(sh.x0, sh.y0); ctx.lineTo(sh.x1, sh.y1); break;
+      case 'letter':
+        ctx.font = this.fontCss(font, sh.size);
+        ctx.fillStyle = sh.fill;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(sh.char, sh.x, sh.y);
+        ctx.restore();
+        return;
+      default: break;
+    }
+    if (sh.fill) { ctx.fillStyle = sh.fill; ctx.fill(); }
+    if (sh.stroke) { ctx.strokeStyle = sh.stroke; ctx.lineWidth = sh.lw || 1; ctx.stroke(); }
+    ctx.restore();
+  }
+  /** Grafik-Cover ohne Bilder: arbeitet den Zeichenplan aus CoverDesign.graphicPlan ab. */
+  async composeGraphic(graphic, texts, { overlay = true, width = 1600, height = 2400, quality = 0.86 } = {}) {
+    const g = CoverDesign.normalizeGraphic(graphic);
+    const font = CoverDesign.font(g.font);
+    await CoverFonts.ensure();
+    const W = width;
+    const H = height;
+    const plan = CoverDesign.graphicPlan(g, texts, W, H, overlay);
+    const canvas = this.p.canvas(W, H);
+    const ctx = canvas.getContext('2d');
+    this.drawBackground(ctx, plan.background, W, H);
+    for (const sh of plan.shapes) this.drawShape(ctx, sh, font);
+    if (plan.panel) this.drawShape(ctx, plan.panel, font);
+    for (const b of plan.textBoxes) {
+      const text = texts[b.role];
+      if (b.role === 'title') {
+        this.drawTitle(ctx, text, b, font, b.color, { align: b.align, valign: 'middle', base: W * 0.1 * g.titleScale });
+      } else if (b.role === 'creator') {
+        ctx.fillStyle = plan.accent;
+        const rw = W * 0.1;
+        ctx.fillRect(b.align === 'center' ? b.x + (b.w - rw) / 2 : b.x, b.y + b.h * 0.08, rw, Math.max(1, H * 0.004));
+        this.drawLine(ctx, text, { ...b, y: b.y + b.h * 0.15, h: b.h * 0.85 }, font, b.color, b.align, { size: W * 0.05 });
+      } else {
+        this.drawLine(ctx, text, b, null, b.color, b.align, { size: W * (b.role === 'free' ? 0.032 : 0.03), upper: true, spaced: true });
+      }
+    }
+    const blob = await this.p.toBlob(canvas, 'image/jpeg', quality);
+    const data = new Uint8Array(await blob.arrayBuffer());
+    return { data, mime: 'image/jpeg', ext: 'jpg', width: W, height: H, bytes: data.length, blob };
   }
 
   /**
@@ -7022,7 +7740,7 @@ class SizeEstimator extends Emitter {
     if (store.hasIntro()) other += ZipPackager.entryOverhead('OEBPS/introduction.xhtml') + Util.utf8Length(store.intro.text) * 0.45 + 600;
     let coverExact = true;
     let coverEst = 0;
-    if (store.cover) {
+    if (CoverDesign.ready(store.cover)) {
       const cb = this.getCoverBytes();
       coverExact = cb != null;
       if (!coverExact) coverEst = COVER_EST_BYTES;
@@ -7060,7 +7778,7 @@ class ExportService {
     const c = this.store.cover;
     if (!c) return '';
     const md = this.store.metadata;
-    return [CoverDesign.key(c, this.store.options.coverTitle), md.title, md.publisher].join('|');
+    return [CoverDesign.key(c, this.store.options.coverTitle), md.title, md.publisher, md.creator, md.date].join('|');
   }
   coverBytes() {
     const k = this.coverKey();
@@ -7070,9 +7788,7 @@ class ExportService {
     const k = this.coverKey();
     if (this.coverCache && this.coverCache.key === k) return this.coverCache.result;
     const md = this.store.metadata;
-    const result = await this.composer.compose(this.store.cover.refs, {
-      title: md.title, subtitle: this.store.cover.design.subtitle || md.publisher, overlay: this.store.options.coverTitle, design: this.store.cover.design,
-    }, signal);
+    const result = await this.composer.composeCover(this.store.cover, md, { overlay: this.store.options.coverTitle }, signal);
     delete result.blob;
     this.coverCache = { key: k, result };
     return result;
@@ -7174,7 +7890,7 @@ class ExportService {
     const hrefMap = Planner.bookHrefMap(this.store);
     const list = await this.collectRefs(ready, hrefMap, signal, progress);
     const results = await this.renderAll(list, this.store.options.imageLevel, signal, progress);
-    if (this.store.cover) {
+    if (CoverDesign.ready(this.store.cover)) {
       progress(t('prog.cover'), null);
       try { await this.renderCover(signal); } catch (e) { if (Util.isAbort(e)) throw e; this.logger.warn(t('log.coverFailed'), e.message); }
     }
@@ -7226,7 +7942,7 @@ class ExportService {
 
     let infos = new Map();
     const imageEntries = list.filter((x) => x.ref.kind === 'image' && results.has(x.ref.id));
-    const coverRefs = store.cover ? store.cover.refs.slice(0, CoverDesign.layout(store.cover.design.layout).images) : [];
+    const coverRefs = CoverDesign.ready(store.cover) ? CoverDesign.imageRefs(store.cover).slice(0, CoverDesign.layout(store.cover.design.layout).images) : [];
     if (o.attribution === 'full') {
       const byLang = new Map();
       const want = imageEntries.map((x) => x.ref).concat(coverRefs).filter((r) => r.fileName);
@@ -7248,7 +7964,7 @@ class ExportService {
     }
 
     let cover = null;
-    if (store.cover) {
+    if (CoverDesign.ready(store.cover)) {
       progress(t('prog.cover'), null);
       try {
         const r = await this.renderCover(signal);
@@ -7603,7 +8319,7 @@ class UIController {
       if (name === 'coverTitle') this.renderCoverPreview();
     });
     s.on('cover', () => { this.renderCoverState(); this.renderCoverPreview(); this.app.estimator.schedule(); });
-    s.on('metadata', () => { this.renderMeta(); this.renderIntro(); this.scheduleCoverPreview(); });
+    s.on('metadata', () => { this.renderMeta(); this.renderIntro(); this.renderCoverTexts(); this.scheduleCoverPreview(); });
     s.on('intro', () => { this.renderIntro(); this.app.estimator.schedule(); });
     s.on('texts', (key) => { if (key !== '*') this.updateTextItem(key); this.renderIntro(); this.app.estimator.schedule(); });
     this.app.estimator.on('size', (r) => this.renderSize(r));
@@ -8438,6 +9154,7 @@ class UIController {
       const ref = this.coverRefs[Number(b.dataset.idx)];
       const prev = this.store.cover;
       this.store.setCover({
+        ...(prev || {}), mode: 'article',
         articleKey: this.$('coverArticle').value, ref, pool: this.coverRefs,
         refs: CoverDesign.pickRefs(ref, this.coverRefs), design: prev ? prev.design : undefined,
       });
@@ -8455,16 +9172,124 @@ class UIController {
     this.$('coverTitle').addEventListener('change', (e) => this.store.setOption('coverTitle', e.target.checked));
     this.$('btnCoverRemove').addEventListener('click', () => this.store.setCover(null));
     this.scheduleCoverPreview = Util.debounce(() => this.renderCoverPreview(), 700);
+    // Cover-Modus (Artikelbilder · Grafik · eigene Bilder)
+    this.coverModeUi = 'article';
+    for (const r of document.querySelectorAll('input[name=coverMode]')) {
+      r.addEventListener('change', (e) => { if (e.target.checked) this.chooseCoverMode(e.target.value); });
+    }
+    // Eigene Bilder
+    this.$('btnCoverUpload').addEventListener('click', () => this.$('coverFile').click());
+    this.$('coverFile').addEventListener('change', (e) => {
+      const files = [...e.target.files];
+      e.target.value = '';
+      this.addCoverUploads(files);
+    });
+    this.$('coverUploadGrid').addEventListener('click', (e) => {
+      const c = this.store.cover;
+      if (!c) return;
+      const del = e.target.closest('button[data-del]');
+      const pick = e.target.closest('button[data-idx]');
+      const ups = [...c.uploads];
+      if (del) ups.splice(Number(del.dataset.del), 1);
+      else if (pick) ups.unshift(...ups.splice(Number(pick.dataset.idx), 1));
+      else return;
+      this.store.setCoverUploads(ups);
+    });
+    // Grafik-Cover
+    for (const [id, field] of [['coverGTypo', 'typo'], ['coverGFont', 'font'], ['coverGBg', 'bg'], ['coverGDir', 'dir'], ['coverGPattern', 'pattern'],
+      ['coverGShape', 'shape'], ['coverGPlace', 'textPlace'], ['coverGPos', 'textPos']]) {
+      this.$(id).addEventListener('change', (e) => this.store.updateCoverGraphic({ [field]: e.target.value }));
+    }
+    for (const [id, field] of [['coverGColor1', 'color1'], ['coverGColor2', 'color2'], ['coverGShapeColor', 'shapeColor']]) {
+      const deb = Util.debounce((v) => this.store.updateCoverGraphic({ [field]: v }), 150);
+      this.$(id).addEventListener('input', (e) => deb(e.target.value));
+    }
+    const gScaleDeb = Util.debounce((v) => this.store.updateCoverGraphic({ titleScale: v }), 250);
+    this.$('coverGTitleScale').addEventListener('input', (e) => gScaleDeb(Number(e.target.value) / 100));
+    for (const el of document.querySelectorAll('[data-cover-text]')) {
+      const deb = Util.debounce((v) => this.store.setCoverText(el.dataset.coverText, v), 400);
+      el.addEventListener('input', () => deb(el.value));
+    }
+    for (const b of document.querySelectorAll('[data-cover-reset]')) {
+      b.addEventListener('click', () => this.store.setCoverText(b.dataset.coverReset, null));
+    }
   }
-  /** Würfelt Layout, Schrift, Farben sowie Haupt- und Collagenbilder neu. */
+  /** Aktiver Cover-Modus: der des Covers, ohne Cover die Auswahl im Umschalter. */
+  coverMode() { return this.store.cover ? this.store.cover.mode : this.coverModeUi; }
+  chooseCoverMode(mode) {
+    this.coverModeUi = mode;
+    this.store.setCoverMode(mode);
+    this.renderCoverState();
+    this.renderCoverPreview();
+  }
+  /** Liest eigene Bilder ein: verkleinert auf max. 1600 px (längste Seite), JPEG, als Data-URL. */
+  async readCoverUpload(file) {
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type || '')) throw new Error(t('err.notImage'));
+    const proc = this.app.processor;
+    const pic = await proc.decodeRaster(file);
+    try {
+      const s = Math.min(1, 1600 / Math.max(pic.width, pic.height));
+      const w = Math.max(1, Math.round(pic.width * s));
+      const h = Math.max(1, Math.round(pic.height * s));
+      const canvas = proc.canvas(w, h);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(s < 0.5 ? proc.drawScaled(pic.source, pic.width, pic.height, w, h) : pic.source, 0, 0, w, h);
+      const blob = await proc.toBlob(canvas, 'image/jpeg', 0.88);
+      return await new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(String(fr.result));
+        fr.onerror = () => reject(fr.error || new Error(t('err.decode')));
+        fr.readAsDataURL(blob);
+      });
+    } finally { pic.close(); }
+  }
+  async addCoverUploads(files) {
+    if (!files.length) return;
+    const existing = this.store.cover ? this.store.cover.uploads : [];
+    const room = CoverDesign.MAX_UPLOADS - existing.length;
+    if (files.length > room) this.logger.warn(t('cover.uploadMax', { n: CoverDesign.MAX_UPLOADS }));
+    const added = [];
+    this.$('coverPreview').classList.add('busy');
+    try {
+      for (const f of files.slice(0, Math.max(0, room))) {
+        try { added.push(CoverDesign.uploadRef(f.name, await this.readCoverUpload(f))); } catch (e) { this.logger.warn(t('cover.uploadBad', { name: f.name }), e.message); }
+      }
+    } finally { this.$('coverPreview').classList.remove('busy'); }
+    if (!added.length) return;
+    const cur = this.store.cover;
+    this.store.setCoverUploads([...(cur ? cur.uploads : []), ...added.filter((r) => !(cur && cur.uploads.some((u) => u.id === r.id)))]);
+    this.logger.info(t('log.coverUploaded', { n: added.length }));
+  }
+  /** Würfelt je nach Modus: Bild-Design und Bildauswahl bzw. ein Grafik-Design. */
   rollCover() {
     const cur = this.store.cover;
+    const mode = this.coverMode();
+    if (mode === 'graphic') {
+      const g = CoverDesign.rollGraphic(cur ? cur.graphic : null);
+      if (cur) this.store.updateCoverGraphic(g); else this.store.setCover({ mode: 'graphic', graphic: g });
+      this.logger.info(t('log.coverRolledGraphic', { typo: t(`cover.typo.${g.typo}`), shape: t(`cover.shape.${g.shape}`), bg: t(`cover.bg.${g.bg}`) }));
+      return;
+    }
+    if (mode === 'upload') {
+      if (!cur || !cur.uploads.length) return;
+      const design = { ...cur.design, ...CoverDesign.roll(cur.design) };
+      this.store.setCover({ ...cur, uploads: CoverDesign.shuffle(cur.uploads), design });
+      this.logger.info(t('log.coverRolled', {
+        layout: t(`cover.layout.${design.layout}`), font: t(`cover.font.${design.font}`), palette: t(`cover.palette.${design.palette}`),
+      }));
+      return;
+    }
     const sameArticle = cur && cur.articleKey === this.$('coverArticle').value;
     const pool = (this.coverRefs && this.coverRefs.length ? this.coverRefs : null) || (cur && cur.pool) || [];
     if (!pool.length) return;
     const primary = pool[CoverDesign.rnd(pool.length)];
     const design = { ...(cur ? cur.design : CoverDesign.DEFAULT), ...CoverDesign.roll(cur ? cur.design : null) };
     this.store.setCover({
+      ...(cur || {}), mode: 'article',
       articleKey: sameArticle || !cur ? (this.$('coverArticle').value || (cur && cur.articleKey)) : this.$('coverArticle').value,
       ref: primary, pool, refs: CoverDesign.pickRefs(primary, pool), design,
     });
@@ -8482,6 +9307,15 @@ class UIController {
     fill('coverLayout', CoverDesign.LAYOUTS, 'cover.layout');
     fill('coverFont', CoverDesign.FONTS, 'cover.font');
     fill('coverPalette', CoverDesign.PALETTES, 'cover.palette');
+    const ids = (list) => list.map((id) => ({ id }));
+    fill('coverGTypo', ids(CoverDesign.TYPO_LAYOUTS), 'cover.typo');
+    fill('coverGFont', CoverDesign.FONTS, 'cover.font');
+    fill('coverGBg', ids(CoverDesign.BACKGROUNDS), 'cover.bg');
+    fill('coverGDir', ids(CoverDesign.GRADIENT_DIRS), 'cover.dir');
+    fill('coverGPattern', ids(CoverDesign.PATTERNS), 'cover.pattern');
+    fill('coverGShape', ids(CoverDesign.SHAPES), 'cover.shape');
+    fill('coverGPlace', ids(CoverDesign.TEXT_PLACES), 'cover.place');
+    fill('coverGPos', ids(CoverDesign.TEXT_POSITIONS), 'cover.pos');
   }
   renderCoverArticles() {
     const sel = this.$('coverArticle');
@@ -8518,14 +9352,27 @@ class UIController {
     this.coverRefs = refs;
     if (!refs.length) { this.coverMessage('cover.noImages'); this.renderCoverState(); return; }
     const cur = this.store.cover;
-    grid.innerHTML = refs.map((r, i) => `<button type="button" data-idx="${i}" title="${this.esc(r.name)}"${cur && cur.ref.id === r.id ? ' class="selected"' : ''}>`
+    grid.innerHTML = refs.map((r, i) => `<button type="button" data-idx="${i}" title="${this.esc(r.name)}"${cur && cur.ref && cur.ref.id === r.id ? ' class="selected"' : ''}>`
       + `<img src="${this.esc(r.thumbUrl)}" alt="${this.esc(r.alt || r.name)}" loading="lazy" referrerpolicy="no-referrer"></button>`).join('');
     this.renderCoverState();
   }
   renderCoverState() {
     const c = this.store.cover;
+    if (c) this.coverModeUi = c.mode;
+    const mode = this.coverMode();
+    for (const r of document.querySelectorAll('input[name=coverMode]')) r.checked = r.value === mode;
+    this.$('coverPaneArticle').hidden = mode !== 'article';
+    this.$('coverPaneUpload').hidden = mode !== 'upload';
+    this.$('coverPaneGraphic').hidden = mode !== 'graphic';
+    this.$('coverPaneImage').hidden = mode === 'graphic';
+    this.$('coverEditorHint').textContent = t(mode === 'article' ? 'cover.editorHint' : `cover.editorHint.${mode}`);
+    this.$('btnCoverDice').title = t(mode === 'graphic' ? 'cover.diceTitle.graphic' : 'cover.diceTitle');
+    this.$('coverCard').querySelector('.help-btn').dataset.help = mode === 'graphic' ? 'sec-6-2' : mode === 'upload' ? 'sec-6-3' : 'sec-6';
     this.$('btnCoverRemove').disabled = !c;
-    for (const id of ['coverLayout', 'coverFont', 'coverPalette', 'coverSubtitle', 'coverTitleScale', 'coverTitlePos']) this.$(id).disabled = !c;
+    const imageOn = !!c && mode !== 'graphic' && CoverDesign.ready(c);
+    for (const id of ['coverLayout', 'coverFont', 'coverPalette', 'coverSubtitle', 'coverTitleScale', 'coverTitlePos']) this.$(id).disabled = !imageOn;
+    this.renderCoverGraphicState();
+    this.renderCoverUploads();
     if (c) {
       this.$('coverLayout').value = c.design.layout;
       this.$('coverFont').value = c.design.font;
@@ -8535,29 +9382,75 @@ class UIController {
       if (document.activeElement !== this.$('coverSubtitle')) this.$('coverSubtitle').value = c.design.subtitle || '';
       this.$('coverSubtitle').placeholder = this.store.metadata.publisher || '';
     }
-    this.$('btnCoverDice').disabled = !((this.coverRefs && this.coverRefs.length) || (c && c.pool && c.pool.length));
+    this.$('btnCoverDice').disabled = mode === 'graphic' ? false : mode === 'upload' ? !(c && c.uploads.length)
+      : !((this.coverRefs && this.coverRefs.length) || (c && c.pool && c.pool.length));
     for (const b of this.$('coverGrid').querySelectorAll('button[data-idx]')) {
       const r = this.coverRefs && this.coverRefs[Number(b.dataset.idx)];
-      b.classList.toggle('selected', !!(c && r && r.id === c.ref.id));
+      b.classList.toggle('selected', !!(c && c.ref && r && r.id === c.ref.id));
     }
+  }
+  renderCoverGraphicState() {
+    const c = this.store.cover;
+    const on = !!c && c.mode === 'graphic';
+    for (const el of this.$('coverPaneGraphic').querySelectorAll('select, input')) el.disabled = !on;
+    const g = on ? c.graphic : CoverDesign.GRAPHIC_DEFAULT;
+    const set = (id, v) => { if (this.$(id).value !== v) this.$(id).value = v; };
+    set('coverGTypo', g.typo); set('coverGFont', g.font); set('coverGBg', g.bg); set('coverGDir', g.dir); set('coverGPattern', g.pattern);
+    set('coverGShape', g.shape); set('coverGPlace', g.textPlace); set('coverGPos', g.textPos);
+    set('coverGColor1', g.color1); set('coverGColor2', g.color2); set('coverGShapeColor', g.shapeColor);
+    set('coverGTitleScale', String(Math.round((g.titleScale || 1) * 100)));
+    const bands = g.typo === 'classicBands';
+    const noShape = bands || g.typo === 'initial';
+    this.$('coverGColor2Wrap').hidden = g.bg === 'solid';
+    this.$('coverGDirWrap').hidden = g.bg !== 'linear' && g.bg !== 'radial';
+    this.$('coverGPatternWrap').hidden = g.bg !== 'pattern';
+    const center = this.$('coverGDir').querySelector('option[value=center]');
+    if (center) center.disabled = g.bg !== 'radial';
+    this.$('coverGShapeWrap').hidden = noShape;
+    this.$('coverGPlaceWrap').hidden = noShape || g.shape === 'none';
+    this.$('coverGPosWrap').hidden = bands;
+    this.renderCoverTexts();
+  }
+  /** Covertexte: zeigen die Metadaten, solange sie nicht überschrieben sind. */
+  renderCoverTexts() {
+    const c = this.store.cover;
+    const on = !!c && c.mode === 'graphic';
+    const eff = CoverDesign.coverTexts(c, this.store.metadata);
+    for (const el of document.querySelectorAll('[data-cover-text]')) {
+      const v = eff[el.dataset.coverText] || '';
+      if (document.activeElement !== el && el.value !== v) el.value = v;
+    }
+    for (const b of document.querySelectorAll('[data-cover-reset]')) {
+      b.hidden = !(on && c.texts && typeof c.texts[b.dataset.coverReset] === 'string');
+    }
+  }
+  renderCoverUploads() {
+    const c = this.store.cover;
+    const grid = this.$('coverUploadGrid');
+    const ups = c ? c.uploads : [];
+    const sig = ups.map((u) => u.id).join(',');
+    if (grid.dataset.sig === sig && grid.childElementCount) return;
+    grid.dataset.sig = sig;
+    if (!ups.length) { this.$('coverUploadGrid').innerHTML = `<span class="muted small">${this.esc(t('cover.uploadNone'))}</span>`; return; }
+    grid.innerHTML = ups.map((u, i) => `<div class="cover-up"><button type="button" data-idx="${i}" title="${this.esc(u.name)}"${i === 0 ? ' class="selected"' : ''}>`
+      + `<img src="${this.esc(u.thumbUrl)}" alt="${this.esc(u.name)}"></button>`
+      + `<button type="button" class="cover-up-del" data-del="${i}" title="${this.esc(t('cover.remove'))}" aria-label="${this.esc(t('cover.remove'))}">×</button></div>`).join('');
   }
   async renderCoverPreview() {
     const box = this.$('coverPreview');
     const c = this.store.cover;
     const seq = ++this.coverPreviewSeq;
-    if (!c) {
+    if (!c || !CoverDesign.ready(c)) {
       if (this.coverPreviewUrl) { URL.revokeObjectURL(this.coverPreviewUrl); this.coverPreviewUrl = null; }
-      box.textContent = t('cover.none');
+      box.textContent = c ? t(`cover.incomplete.${c.mode}`) : t('cover.none');
+      box.classList.remove('busy');
       return;
     }
     if (!box.querySelector('img')) box.textContent = t('cover.rendering');
     box.classList.add('busy');
     try {
       const md = this.store.metadata;
-      const r = await this.app.composer.compose(c.refs, {
-        title: md.title, subtitle: c.design.subtitle || md.publisher, overlay: this.store.options.coverTitle, design: c.design,
-        width: 400, height: 600, quality: 0.82,
-      });
+      const r = await this.app.composer.composeCover(c, md, { overlay: this.store.options.coverTitle, width: 400, height: 600, quality: 0.82 });
       if (seq !== this.coverPreviewSeq) return;
       if (this.coverPreviewUrl) URL.revokeObjectURL(this.coverPreviewUrl);
       this.coverPreviewUrl = URL.createObjectURL(r.blob);
@@ -8567,10 +9460,13 @@ class UIController {
       box.replaceChildren(img);
     } catch (e) {
       if (seq !== this.coverPreviewSeq) return;
-      const img = document.createElement('img');
-      img.src = c.ref.thumbUrl;
-      img.alt = t('cover.title');
-      box.replaceChildren(img);
+      const fallback = CoverDesign.imageRefs(c)[0];
+      if (fallback) {
+        const img = document.createElement('img');
+        img.src = fallback.thumbUrl;
+        img.alt = t('cover.title');
+        box.replaceChildren(img);
+      } else box.textContent = t('cover.none');
       this.logger.warn(t('log.coverPreviewFailed'), e.message);
     } finally {
       if (seq === this.coverPreviewSeq) box.classList.remove('busy');
@@ -8928,7 +9824,7 @@ class UIController {
   async exportEpub() {
     if (!this.store.book.length) { Dialogs.alert({ title: t('dlg.emptyBook.title'), message: t('dlg.emptyBook.msg') }); return; }
     if (this.tasks.isRunning('export')) return;
-    if (!this.store.cover && this.askMissingCover()) {
+    if (!CoverDesign.ready(this.store.cover) && this.askMissingCover()) {
       const r = await Dialogs.open({
         title: t('dlg.noCover.title'), message: t('dlg.noCover.msg'),
         ok: t('dlg.noCover.ok'), cancel: t('dlg.noCover.cancel'), check: t('dlg.noCover.dontAsk'),
@@ -9026,7 +9922,7 @@ class UIController {
     if (this.autosaveBlocked) return;
     try {
       if (!this.store.book.length) { localStorage.removeItem('w2e.autosave'); return; }
-      localStorage.setItem('w2e.autosave', ProjectFormat.stringify(ProjectFormat.fromStore(this.store)));
+      localStorage.setItem('w2e.autosave', ProjectFormat.stringify(ProjectFormat.fromStore(this.store, { embedUploads: false })));
     } catch (e) { /* Speicher nicht verfügbar – Autosave ist optional */ }
   }
   checkAutosave() {
@@ -9121,8 +10017,18 @@ class UIController {
     if (p.cover) await this.restoreCover(p.cover);
     return true;
   }
-  /** Löst das gespeicherte Cover über die Dateinamen der Artikelbilder wieder auf. */
+  /**
+   * Stellt das gespeicherte Cover wieder her: Grafik- und Upload-Cover sofort, Artikelbilder
+   * nach dem Laden des Artikels über die Dateinamen.
+   */
   async restoreCover(spec) {
+    const base = {
+      mode: spec.mode || 'article', design: spec.design, graphic: spec.graphic, texts: spec.texts,
+      uploads: (spec.uploads || []).map((u) => CoverDesign.uploadRef(u.name, u.data)),
+    };
+    if (base.mode === 'upload' && !base.uploads.length) this.logger.warn(t('proj.warn.uploadNotSaved'));
+    if (base.mode !== 'article') { this.store.setCover(base); this.app.history.amend(); }
+    if (!spec.articleKey) return;
     const rec = this.store.articles.get(spec.articleKey) || this.store.ensureArticle(spec.lang, spec.title);
     try { await this.app.loader.load(rec.key); } catch (e) { return; }
     const art = this.store.articles.get(rec.key);
@@ -9138,7 +10044,8 @@ class UIController {
     if (!refs.length && pool.length) refs.push(pool[0]);
     if (!refs.length) return;
     const filled = refs.length >= 4 ? refs : [...refs, ...CoverDesign.shuffle(pool.filter((r) => !refs.includes(r))).slice(0, 4 - refs.length)];
-    this.store.setCover({ articleKey: art.key, ref: filled[0], pool, refs: filled, design: spec.design });
+    const prev = this.store.cover || base;
+    this.store.setCover({ ...prev, articleKey: art.key, ref: filled[0], pool, refs: filled, design: prev.design });
     this.app.history.amend();
     if (this.store.book.includes(art.key)) {
       this.$('coverArticle').value = art.key;

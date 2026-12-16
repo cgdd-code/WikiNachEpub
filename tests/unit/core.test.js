@@ -105,6 +105,98 @@
     ok(list.every((x) => UI_TEXTS.de[`cover.${id}.${x.id}`] && UI_TEXTS.en[`cover.${id}.${x.id}`]), `cover: Übersetzungen ${id}`);
   }
 
+  // --- Grafik-Cover (2.6): Farben, Zeichenplan, Würfel, Texte, Modi
+  {
+    const CD = CoverDesign;
+    eq([CD.contrast('#ffffff', '#000000').toFixed(1), CD.contrast('#777777', '#ffffff').toFixed(2), CD.contrast('#123456', '#123456')], ['21.0', '4.48', 1], 'grafik: WCAG-Kontrast');
+    eq([CD.hslToHex(0, 1, 0.5), CD.hslToHex(120, 1, 0.25), CD.rgbToHex(CD.hexToRgb('#a1b2c3'))], ['#ff0000', '#008000', '#a1b2c3'], 'grafik: Farbumrechnung');
+    const hsl = CD.rgbToHsl(CD.hexToRgb('#3366cc'));
+    eq(CD.hslToHex(...hsl), '#3366cc', 'grafik: HSL-Round-Trip');
+    ok(CD.HARMONIES.every((h) => CD.harmony(350, h).every((x) => x >= 0 && x < 360)), 'grafik: Harmonien liefern Farbtöne 0–359');
+    eq(CD.harmony(10, 'complementary'), [10, 190], 'grafik: Komplementärfarbe');
+    eq(CD.textColor(['#101010']).color, '#ffffff', 'grafik: helle Schrift auf dunklem Grund');
+    for (const [list, prefix] of [[CD.TYPO_LAYOUTS, 'typo'], [CD.BACKGROUNDS, 'bg'], [CD.GRADIENT_DIRS, 'dir'], [CD.PATTERNS, 'pattern'], [CD.SHAPES, 'shape'], [CD.TEXT_PLACES, 'place']]) {
+      ok(list.every((id) => UI_TEXTS.de[`cover.${prefix}.${id}`] && UI_TEXTS.en[`cover.${prefix}.${id}`]), `grafik: Übersetzungen ${prefix}`);
+    }
+    const g0 = CD.normalizeGraphic({ typo: 'quatsch', color1: 'rot', shape: 'rings', titleScale: 9 });
+    eq([g0.typo, g0.color1, g0.shape, g0.titleScale], ['centered', CD.GRAPHIC_DEFAULT.color1, 'rings', 1], 'grafik: normalizeGraphic');
+    // Würfel: Kontrast an der Textfläche immer ≥ 4,5, alle Werte im Katalog
+    let rollsOk = true;
+    let rollsValid = true;
+    const probe = { title: 'Ein ziemlich langer Buchtitel', creator: 'Wikipedia', date: '2026', free: 'Reihe' };
+    for (let i = 0; i < 300; i++) {
+      const g = CD.rollGraphic(i % 2 ? null : g0);
+      if (CD.graphicPlan(g, probe, 1600, 2400).rawContrast < 4.5) rollsOk = false;
+      if (JSON.stringify(CD.normalizeGraphic(g)) !== JSON.stringify(g)) rollsValid = false;
+    }
+    ok(rollsOk, 'grafik: Würfeln hält Textkontrast ≥ 4,5');
+    ok(rollsValid, 'grafik: Würfeln liefert nur Katalogwerte');
+    // Zeichenplan: Textboxen in der Leinwand, innerhalb bzw. außerhalb der Form
+    const inBox = (b, W, H) => b.x >= 0 && b.y >= 0 && b.x + b.w <= W + 0.5 && b.y + b.h <= H + 0.5 && b.w > 0 && b.h > 0;
+    let planOk = true;
+    let planMsg = '';
+    for (const typo of CD.TYPO_LAYOUTS) {
+      for (const shape of CD.SHAPES) {
+        for (const textPlace of CD.TEXT_PLACES) {
+          for (const textPos of CD.TEXT_POSITIONS) {
+            for (const bg of CD.BACKGROUNDS) {
+              const p = CD.graphicPlan({ typo, shape, textPlace, textPos, bg }, probe, 1600, 2400);
+              const good = inBox(p.textBox, 1600, 2400) && p.textBoxes.length === 4 && p.textBoxes.every((b) => inBox(b, 1600, 2400));
+              if (!good && planOk) { planOk = false; planMsg = [typo, shape, textPlace, textPos, bg].join('/'); }
+            }
+          }
+        }
+      }
+    }
+    ok(planOk, 'grafik: Textboxen liegen in der Leinwand ' + planMsg);
+    const pin = CD.graphicPlan({ shape: 'circle', textPlace: 'inside', textPos: 'middle' }, probe, 1600, 2400);
+    const circ = pin.shapes.find((x) => x.type === 'circle');
+    const corners = [[pin.textBox.x, pin.textBox.y], [pin.textBox.x + pin.textBox.w, pin.textBox.y + pin.textBox.h]];
+    ok(pin.onShape && corners.every(([x, y]) => Math.hypot(x - circ.x, y - circ.y) <= circ.r), 'grafik: Text innerhalb des Kreises');
+    for (const textPos of CD.TEXT_POSITIONS) {
+      const pout = CD.graphicPlan({ shape: 'circle', textPlace: 'outside', textPos }, probe, 1600, 2400);
+      const tb = pout.textBox;
+      const clear = pout.shapes.filter((x) => x.type === 'circle').every((c) => c.y + c.r <= tb.y + 1 || c.y - c.r >= tb.y + tb.h - 1);
+      ok(!pout.onShape && clear, `grafik: Text außerhalb der Form (${textPos})`);
+    }
+    ok(CD.graphicPlan({ typo: 'initial' }, probe, 1600, 2400).shapes.some((x) => x.type === 'letter' && x.char === 'E'), 'grafik: Initiale aus dem Titel');
+    eq(CD.graphicPlan({}, probe, 1600, 2400, false).textBoxes, [], 'grafik: ohne Titel-Overlay keine Texte');
+    const lowC = CD.graphicPlan({ bg: 'linear', color1: '#000000', color2: '#ffffff', shape: 'none' }, probe, 1600, 2400);
+    ok(lowC.panel && lowC.contrast >= 4.5, 'grafik: Hinterlegung bei schwachem Kontrast');
+    // Covertexte: Vorbelegung aus Metadaten, Überschreibung ohne Metadatenänderung
+    const md = { title: 'Zwergplaneten', creator: 'Wikipedia-Mitwirkende', date: '2026-12-16' };
+    eq(CD.coverTexts(null, md), { title: 'Zwergplaneten', creator: 'Wikipedia-Mitwirkende', date: '2026', free: '' }, 'grafik: Texte aus Metadaten');
+    const sg = new W2E.Store();
+    sg.setMeta('title', 'Zwergplaneten', true);
+    sg.setCoverMode('graphic');
+    eq([sg.cover && sg.cover.mode, CD.ready(sg.cover), CD.imageRefs(sg.cover)], ['graphic', true, []], 'grafik: Moduswahl erzeugt Grafik-Cover');
+    sg.setCoverText('title', 'Kleine Welten'); sg.setCoverText('free', 'Band 1');
+    eq([CD.coverTexts(sg.cover, sg.metadata).title, CD.coverTexts(sg.cover, sg.metadata).free, sg.metadata.title], ['Kleine Welten', 'Band 1', 'Zwergplaneten'], 'grafik: Covertext überschreibt nur das Cover');
+    sg.setCoverText('title', null);
+    eq(CD.coverTexts(sg.cover, sg.metadata).title, 'Zwergplaneten', 'grafik: Covertext zurücksetzen');
+    sg.updateCoverGraphic({ shape: 'band', color1: '#ABCDEF', typo: 'falsch' });
+    eq([sg.cover.graphic.shape, sg.cover.graphic.color1, sg.cover.graphic.typo], ['band', '#abcdef', 'centered'], 'grafik: updateCoverGraphic prüft Werte');
+    // Moduswechsel behält Daten
+    const art = { id: 'file:commons/A.jpg', fileName: 'A.jpg', name: 'A.jpg', repo: 'commons', urls: [] };
+    sg.setCover({ ...sg.cover, mode: 'article', articleKey: 'de:X', ref: art, pool: [art] });
+    sg.setCoverMode('upload');
+    eq([sg.cover.mode, CD.ready(sg.cover), sg.cover.graphic.shape, sg.cover.ref.id], ['upload', false, 'band', art.id], 'modi: Upload ohne Bilder unvollständig, Daten bleiben');
+    const up = CD.uploadRef('foto.jpg', 'data:image/jpeg;base64,/9j/AAAA');
+    sg.setCoverUploads([up]);
+    eq([CD.ready(sg.cover), CD.imageRefs(sg.cover)[0].id, up.isUpload, CD.uploadRef('x', up.data).id === up.id], [true, up.id, true, true], 'modi: eigene Bilder');
+    ok(CD.key(sg.cover, true) !== CD.key({ ...sg.cover, mode: 'graphic' }, true), 'modi: Cache-Schlüssel je Modus');
+    sg.setCoverMode('article');
+    eq(CD.imageRefs(sg.cover).map((r) => r.id), [art.id], 'modi: zurück zu Artikelbildern');
+    eq([CD.isUploadData(up.data), CD.isUploadData('data:image/svg+xml;base64,AAAA'), CD.isUploadData('javascript:1')], [true, false, false], 'modi: Data-URL-Prüfung');
+    // Entfernen des Artikels: Grafik-Cover bleibt, Artikelbild-Cover entfällt
+    const sr = new W2E.Store();
+    const kx = sr.ensureArticle('de', 'X').key;
+    sr.addToBook([kx]);
+    sr.setCover({ mode: 'graphic', articleKey: kx, ref: art, pool: [art] });
+    sr.removeKeysFromBook([kx]);
+    eq([sr.cover && sr.cover.mode, sr.cover && sr.cover.ref], ['graphic', null], 'modi: Artikel entfernt → Grafik-Cover bleibt');
+  }
+
   // --- Projektformat (1.6)
   {
     const { ProjectFormat: PF, ProjectError: PE, History: H } = W2E;
@@ -120,7 +212,7 @@
     s1.setCover({ articleKey: k2, ref: pool[1], pool, refs: [pool[1], pool[0]], design: { layout: 'grid', font: 'lobster', titlePos: 'top', subtitle: 'X' } });
     const text = PF.stringify(PF.fromStore(s1));
     const obj = JSON.parse(text);
-    eq([obj.format, obj.formatVersion, obj.articles.length, obj.articles[1].revid, obj.metadata.fields.languages], ['wikinachepub-project', '2.2', 2, 4711, ['de', 'en']], 'format: Grundstruktur');
+    eq([obj.format, obj.formatVersion, obj.articles.length, obj.articles[1].revid, obj.metadata.fields.languages], ['wikinachepub-project', '2.3', 2, 4711, ['de', 'en']], 'format: Grundstruktur');
     ok(!('introduction' in obj), 'format: ohne Einleitung kein Feld introduction');
     eq(obj.cover.images.map((i) => i.file), ['B.png', 'A.jpg'], 'format: Cover-Bilder als Dateinamen');
     const r1 = PF.parse(text);
@@ -140,7 +232,36 @@
     s3.cover = s1.cover;
     const back = JSON.parse(PF.stringify(PF.fromStore(s3)));
     eq([back.formatVersion, back['x-future'], back.options.futureOption, back.articles[0].note, back.extensions['org.example.tool'].rating, back.cover.design.effect],
-      ['2.2', { a: 1 }, 'yes', 'merken', 5, 'sepia'], 'format: unbekannte Felder bleiben erhalten');
+      ['2.3', { a: 1 }, 'yes', 'merken', 5, 'sepia'], 'format: unbekannte Felder bleiben erhalten');
+    // Format 2.3: Grafik- und Upload-Cover
+    {
+      const CD = W2E.CoverDesign;
+      const sg = new W2E.Store();
+      sg.addToBook([sg.ensureArticle('de', 'Pluto').key]);
+      sg.setCover({ mode: 'graphic', graphic: { typo: 'swiss', bg: 'pattern', pattern: 'waves', shape: 'arcs', color1: '#102030' }, texts: { creator: 'Erika', free: 'Band 2' } });
+      const og = JSON.parse(PF.stringify(PF.fromStore(sg)));
+      eq([og.cover.mode, og.cover.article, og.cover.images, og.cover.graphic.typo, og.cover.graphic.color1, og.cover.texts], ['graphic', null, [], 'swiss', '#102030', { creator: 'Erika', free: 'Band 2' }], 'format 2.3: Grafik-Cover gespeichert');
+      og.cover.graphic.glow = 'soft';
+      const rg = PF.parse(JSON.stringify(og));
+      eq([rg.warnings, rg.project.cover.mode, rg.project.cover.graphic.pattern, rg.project.cover.texts.free, rg.project.cover.articleKey], [[], 'graphic', 'waves', 'Band 2', null], 'format 2.3: Grafik-Cover gelesen');
+      const sg2 = new W2E.Store(); sg2.applyProject(rg.project); sg2.setCover({ mode: 'graphic', graphic: rg.project.cover.graphic });
+      eq(JSON.parse(PF.stringify(PF.fromStore(sg2))).cover.graphic.glow, 'soft', 'format 2.3: unbekannte Grafik-Felder bleiben erhalten');
+      const bad = PF.parse(JSON.stringify({ ...og, cover: { ...og.cover, graphic: { color1: 'blau', shape: 'stern' }, uploads: [{ name: 'x', data: 'data:text/html;base64,AAAA' }] } }));
+      eq([bad.project.cover.graphic.color1, bad.project.cover.graphic.shape, bad.project.cover.uploads.length, bad.warnings.length],
+        [CD.GRAPHIC_DEFAULT.color1, CD.GRAPHIC_DEFAULT.shape, 0, 1], 'format 2.3: ungültige Farbe/Form/Data-URL → Standard + Warnung');
+      // Upload-Cover: eingebettet in die Datei, nicht in die automatische Sicherung
+      const data = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
+      sg.setCoverUploads([CD.uploadRef('foto.jpg', data)]);
+      const ou = JSON.parse(PF.stringify(PF.fromStore(sg)));
+      eq([ou.cover.mode, ou.cover.uploads], ['upload', [{ name: 'foto.jpg', data }]], 'format 2.3: eigene Bilder eingebettet');
+      const ru = PF.parse(JSON.stringify(ou));
+      eq([ru.warnings, ru.project.cover.uploads[0].data === data], [[], true], 'format 2.3: eigene Bilder gelesen');
+      const oa = JSON.parse(PF.stringify(PF.fromStore(sg, { embedUploads: false })));
+      eq([oa.cover.mode, 'uploads' in oa.cover], ['upload', false], 'format 2.3: automatische Sicherung ohne eigene Bilder');
+      // Ältere Dateien ohne mode bleiben Artikelbild-Cover; Artikel-Cover ohne Artikel wird verworfen
+      eq(PF.parse('{"format":"wikinachepub-project","formatVersion":"2.2","articles":[{"lang":"de","title":"A"}],"cover":{"article":{"lang":"de","title":"A"},"images":[{"file":"A.jpg"}]}}').project.cover.mode, 'article', 'format 2.3: Cover ohne mode = Artikelbilder');
+      eq(PF.parse('{"format":"wikinachepub-project","formatVersion":"2.3","articles":[{"lang":"de","title":"A"}],"cover":{"mode":"article","images":[]}}').project.cover, null, 'format 2.3: Artikel-Cover ohne Artikel verworfen');
+    }
     // Einleitung und Tabellenoption (Format 1.1)
     s1.setIntro('text', 'Hallo **Welt**'); s1.setIntro('author', 'A. Autorin'); s1.setOption('tables', 'readable');
     const o5 = JSON.parse(PF.stringify(PF.fromStore(s1)));
@@ -158,7 +279,7 @@
     const sl = new W2E.Store(); sl.applyProject(legacy.project);
     const relSaved = JSON.parse(PF.stringify(PF.fromStore(sl)));
     eq([legacy.warnings, sl.book, sl.options.tables, sl.intro.text, relSaved.format, relSaved.formatVersion],
-      [[], ['de:Pluto'], 'readable', 'Alt', 'wikinachepub-project', '2.2'], 'format: frühere Kennung wiki2epub-project lesbar, neu gespeichert als 2.2');
+      [[], ['de:Pluto'], 'readable', 'Alt', 'wikinachepub-project', '2.3'], 'format: frühere Kennung wiki2epub-project lesbar, neu gespeichert als 2.3');
     eq([PF.FILE_SUFFIX, W2E.APP.name, W2E.Colophon.ICON_HREF], ['.wikinachepub.json', 'WikiNachEpub', 'images/wikinachepub-icon.png'], 'name: Endung, App-Name, Icon-Pfad');
     // Fehler und Fallbacks
     const code = (txt) => { try { PF.parse(txt); return 'ok'; } catch (e) { return e instanceof PE ? e.code : 'other'; } };
@@ -254,7 +375,7 @@
       const leer = st.addText({ text: '' });
       const pj = JSON.parse(PF.stringify(PF.fromStore(st)));
       eq([pj.formatVersion, pj.articles.length, pj.texts.map((x) => [x.title, x.position, x.author])],
-        ['2.2', 2, [['Zwischenspiel', 2, 'Erika'], ['', 3, undefined]]], 'texte: im Projekt mit Position');
+        ['2.3', 2, [['Zwischenspiel', 2, 'Erika'], ['', 3, undefined]]], 'texte: im Projekt mit Position');
       pj.texts[0].mood = 'heiter';
       const rp = PF.parse(JSON.stringify(pj));
       eq(rp.warnings.length, 1, 'texte: leerer Text → Warnung');
@@ -467,7 +588,7 @@
     const PF = W2E.ProjectFormat;
     const st = new W2E.Store(); st.setOption('preset', 'xteink');
     const rp = PF.parse(PF.stringify(PF.fromStore(st)));
-    eq([rp.warnings, rp.project.options.preset, `${PF.MAJOR}.${PF.MINOR}`], [[], 'xteink', '2.2'], 'format 2.2: Preset xteink im Projekt');
+    eq([rp.warnings, rp.project.options.preset, `${PF.MAJOR}.${PF.MINOR}`], [[], 'xteink', '2.3'], 'format 2.2: Preset xteink im Projekt');
   }
 
   const introPage = W2E.IntroText.page({ lang: 'de', title: T.introduction, text: '## Worum es geht\nEin *kurzer* Text.' });

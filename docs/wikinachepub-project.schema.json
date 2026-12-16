@@ -103,16 +103,21 @@
         { "type": "null" },
         {
           "type": "object",
-          "required": ["article", "images"],
+          "description": "Since 2.3, 'mode' selects article images (default), a graphic cover without images or the user's own embedded images. For mode 'article', 'article' and at least one entry in 'images' are required (checked by WikiNachEpub).",
           "properties": {
+            "mode": { "type": "string", "examples": ["article", "graphic", "upload"] },
             "article": {
-              "type": "object",
-              "required": ["lang", "title"],
-              "properties": { "lang": { "type": "string" }, "title": { "type": "string" } }
+              "oneOf": [
+                { "type": "null" },
+                {
+                  "type": "object",
+                  "required": ["lang", "title"],
+                  "properties": { "lang": { "type": "string" }, "title": { "type": "string" } }
+                }
+              ]
             },
             "images": {
               "type": "array",
-              "minItems": 1,
               "items": {
                 "type": "object",
                 "anyOf": [{ "required": ["file"] }, { "required": ["url"] }],
@@ -132,6 +137,43 @@
                 "titlePos": { "type": "string", "examples": ["auto", "top", "middle", "bottom"] },
                 "titleScale": { "type": "number", "minimum": 0.5, "maximum": 1.6 },
                 "subtitle": { "type": "string" }
+              }
+            },
+            "graphic": {
+              "type": "object",
+              "properties": {
+                "typo": { "type": "string", "examples": ["centered", "initial", "classicBands", "swiss", "framed"] },
+                "bg": { "type": "string", "examples": ["solid", "linear", "radial", "pattern"] },
+                "color1": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+                "color2": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+                "shapeColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+                "dir": { "type": "string", "examples": ["top", "bottom", "left", "right", "tl", "tr", "bl", "br", "center"] },
+                "pattern": { "type": "string", "examples": ["stripes", "dots", "waves", "grid", "diagonal"] },
+                "shape": { "type": "string", "examples": ["none", "circle", "rings", "halfCircle", "triangles", "band", "arcs", "diagonal", "blocks"] },
+                "textPlace": { "type": "string", "examples": ["inside", "outside"] },
+                "textPos": { "type": "string", "examples": ["top", "middle", "bottom"] },
+                "font": { "type": "string", "examples": ["playfair", "oswald", "lobster", "specialelite", "system"] },
+                "titleScale": { "type": "number", "minimum": 0.5, "maximum": 1.6 }
+              }
+            },
+            "texts": {
+              "type": "object",
+              "properties": {
+                "title": { "type": "string" },
+                "creator": { "type": "string" },
+                "date": { "type": "string" },
+                "free": { "type": "string" }
+              }
+            },
+            "uploads": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["data"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "data": { "type": "string", "pattern": "^data:image/(jpeg|png|webp);base64," }
+                }
               }
             }
           }

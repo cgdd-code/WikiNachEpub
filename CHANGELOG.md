@@ -5,6 +5,16 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 
 ## [Unreleased]
 
+### Hinzugefügt
+- **Cover-Editor mit drei Arten:** Oben im Cover-Bereich wählst du zuerst **Artikelbilder** (wie bisher), **Grafik** oder **Eigene Bilder**. Ein Wechsel verwirft nichts; ins Buch kommt das Cover der gewählten Art.
+- **Grafik-Cover ohne Bilder:** fünf Gestaltungen (Zentriert, Initiale, Taschenbuch-Bänder, Schweizer Raster, Doppelrahmen), Hintergrund einfarbig, als linearer oder radialer Farbverlauf von einer Seite, Ecke oder der Mitte oder mit dezentem Muster (Streifen, Punkte, Wellen, Raster, Schraffur), neun geometrische Formen mit frei wählbaren Farben, Text in oder neben der Form, oben, mittig oder unten. **Titel**, **Autor/Ersteller** und **Jahr** sind aus den Metadaten vorbelegt und lassen sich nur fürs Cover ändern, dazu kommt ein **Freitext** (z. B. Reihe oder Widmung). Die Schriftfarbe richtet sich automatisch nach dem besten Kontrast.
+- **Würfeln beim Grafik-Cover:** kombiniert Gestaltung, Hintergrund, Form, Schrift und Farben nach Harmonieregeln (komplementär, analog, triadisch, geteilt komplementär, Ton in Ton) und erreicht an der Textstelle immer mindestens Kontrast 4,5 : 1 (WCAG AA).
+- **Eigene Bilder:** bis zu vier Bilder (JPEG, PNG, WebP, GIF) vom eigenen Rechner, gestaltet mit den bekannten Layouts. Die Bilder werden auf höchstens 1600 px verkleinert und verlassen den Rechner nicht.
+- Projektformat 2.3: neue optionale Cover-Felder `mode`, `graphic`, `texts` und `uploads` (eigene Bilder als Data-URL in der Projektdatei, nicht in der automatischen Sicherung).
+
+### Behoben
+- Cover-Titel: Lange Wörter werden nicht mehr mitten im Wort umbrochen; die Schrift wird zuerst verkleinert, bis jedes Wort in eine Zeile passt.
+
 ## [2.5.0] – 2026-12-15
 
 ### Hinzugefügt

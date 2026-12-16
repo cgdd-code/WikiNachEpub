@@ -1,8 +1,8 @@
 # WikiNachEpub-Projektformat (Austauschformat) – Spezifikation
 
-**Formatversion 2.2** · eingeführt mit WikiNachEpub 2.5.0 (Format 2.1 seit 2.2.0, 2.0 seit 2.0.0; zuvor als „wiki2epub“, Format 1.0/1.1) · JSON-Schema: [`wikinachepub-project.schema.json`](wikinachepub-project.schema.json)
+**Formatversion 2.3** · eingeführt mit WikiNachEpub 2.6.0 (Format 2.2 seit 2.5.0, 2.1 seit 2.2.0, 2.0 seit 2.0.0; zuvor als „wiki2epub“, Format 1.0/1.1) · JSON-Schema: [`wikinachepub-project.schema.json`](wikinachepub-project.schema.json)
 
-*English summary: a `*.wikinachepub.json` file is a small UTF-8 JSON document that describes an e-book compilation – which Wikipedia articles in which order, the export settings, cover design, metadata, an optional introduction text and optional custom text chapters – without any article content. Readers accept every file with the same major `formatVersion`, ignore unknown fields but write them back unchanged, and treat invalid values as defaults with a warning. Third-party data goes into the namespaced `extensions` object.*
+*English summary: a `*.wikinachepub.json` file is a small UTF-8 JSON document that describes an e-book compilation – which Wikipedia articles in which order, the export settings, cover design, metadata, an optional introduction text and optional custom text chapters – without any article content (only the user's own cover images, if any, are embedded as scaled-down data URLs). Readers accept every file with the same major `formatVersion`, ignore unknown fields but write them back unchanged, and treat invalid values as defaults with a warning. Third-party data goes into the namespaced `extensions` object.*
 
 ---
 
@@ -56,7 +56,7 @@ Die Datei enthält **keine Artikeltexte und keine Bilder**, nur Verweise (Sprach
 ```text
 {
   format          "wikinachepub-project"                    Pflicht
-  formatVersion   "2.2"                                  Pflicht
+  formatVersion   "2.3"                                  Pflicht
   generator       { name, version, url }                 optional, informativ
   createdAt       "2026-11-20T21:00:00Z"                 optional
   modifiedAt      "2026-11-20T21:30:00Z"                 optional
@@ -67,7 +67,7 @@ Die Datei enthält **keine Artikeltexte und keine Bilder**, nur Verweise (Sprach
   metadata        { fields: {…}, manualFields: [...] }   optional
   introduction    { title, text, author }                optional (ab 1.1)
   texts           [ { title, text, author?, position } ] optional (ab 2.1)
-  cover           { article, images[], design{} } | null optional
+  cover           { mode, article, images[], design{}, graphic{}, texts{}, uploads[] } | null   optional
   extensions      { "<namensraum>": … }                  optional
 }
 ```
@@ -157,11 +157,19 @@ Beim Lesen werden die Texte nach `position` aufsteigend in die Artikelfolge eing
 
 | Feld | Bedeutung |
 |---|---|
-| `article` | `{ lang, title }` des Artikels, aus dem die Bilder stammen |
-| `images` | Bildfolge, Hauptbild zuerst. Jedes Element ist `{ "file": "Dateiname.jpg", "repo": "commons" }` (Dateiname ohne Namensraum wie „Datei:“) oder `{ "url": "…" }` für Bilder ohne Dateinamen. Nicht mehr gefundene Bilder werden übersprungen (Warnung); bei Collagen ergänzt WikiNachEpub fehlende Bilder zufällig aus dem Artikel. |
-| `design` | siehe unten |
+| `mode` | ab 2.3: Art des Covers – `article` (Artikelbilder, Standard, wenn das Feld fehlt), `graphic` (Grafik-Cover ohne Bilder) oder `upload` (eigene Bilder). Die Felder der anderen Arten dürfen zusätzlich vorhanden sein; WikiNachEpub merkt sie sich für einen späteren Wechsel. |
+| `article` | `{ lang, title }` des Artikels, aus dem die Bilder stammen; `null`, wenn kein Artikel gewählt ist. Bei `mode` = `article` Pflicht. |
+| `images` | Bildfolge, Hauptbild zuerst. Jedes Element ist `{ "file": "Dateiname.jpg", "repo": "commons" }` (Dateiname ohne Namensraum wie „Datei:“) oder `{ "url": "…" }` für Bilder ohne Dateinamen. Nicht mehr gefundene Bilder werden übersprungen (Warnung); bei Collagen ergänzt WikiNachEpub fehlende Bilder zufällig aus dem Artikel. Bei `mode` = `article` mindestens ein Element. |
+| `design` | Gestaltung für Artikelbilder und eigene Bilder, siehe unten |
+| `graphic` | ab 2.3: Gestaltung des Grafik-Covers, siehe unten |
+| `texts` | ab 2.3: Covertexte des Grafik-Covers, die von den Metadaten abweichen: `title`, `creator`, `date`, `free` (jeweils String, auch leer). Fehlt ein Feld, gilt der Wert aus den Metadaten (`date`: die ersten vier Ziffern, `free`: leer). |
+| `uploads` | ab 2.3: eigene Bilder, Hauptbild zuerst, höchstens 4: `{ "name": "foto.jpg", "data": "data:image/jpeg;base64,…" }`. Erlaubt sind Data-URLs mit `image/jpeg`, `image/png` oder `image/webp`; ungültige Einträge werden mit Warnung übersprungen. WikiNachEpub schreibt verkleinerte JPEGs (längste Seite höchstens 1600 px). Die automatische Sicherung lässt `uploads` weg. |
 
 `design`: `layout` (`classic`, `band`, `frame`, `grid`, `mosaic`, `strips`), `font` (`playfair`, `oswald`, `lobster`, `specialelite`, `system`), `palette` (`night`, `paper`, `ocean`, `forest`, `wine`, `mono`), `titlePos` (`auto`, `top`, `middle`, `bottom`), `titleScale` (Zahl 0,5–1,6), `subtitle` (String; leer = Herausgeber). Unbekannte Werte werden durch Standardwerte ersetzt.
+
+`graphic`: `typo` (`centered`, `initial`, `classicBands`, `swiss`, `framed`), `bg` (`solid`, `linear`, `radial`, `pattern`), `color1`, `color2`, `shapeColor` (Farben als `#rrggbb`), `dir` (Verlaufsursprung: `top`, `bottom`, `left`, `right`, `tl`, `tr`, `bl`, `br`, `center`; `center` nur radial), `pattern` (`stripes`, `dots`, `waves`, `grid`, `diagonal`), `shape` (`none`, `circle`, `rings`, `halfCircle`, `triangles`, `band`, `arcs`, `diagonal`, `blocks`), `textPlace` (`inside`, `outside`), `textPos` (`top`, `middle`, `bottom`), `font` (wie bei `design`), `titleScale` (Zahl 0,5–1,6). Unbekannte Werte werden durch Standardwerte ersetzt, unbekannte Felder beim Speichern beibehalten.
+
+Ältere Programmversionen (Format bis 2.2) kennen nur Artikelbild-Cover: Ein Grafik-Cover oder ein Cover aus eigenen Bildern verwerfen sie mit einer Warnung, der Rest der Datei bleibt lesbar.
 
 ### 5.8 `extensions` (optional)
 Namensraum für **Zusatzdaten anderer Programme oder künftiger Funktionen**, die WikiNachEpub selbst nicht auswertet:
@@ -181,7 +189,7 @@ Namensraum für **Zusatzdaten anderer Programme oder künftiger Funktionen**, di
 1. Prüfen nach Abschnitt 3. Bei Fehlern erscheint eine verständliche Meldung, die Datei wird nicht übernommen.
 2. Ist das aktuelle Buch nicht leer, fragt WikiNachEpub nach. Das Öffnen ist **ein Schritt der Änderungshistorie** und lässt sich mit „Rückgängig“ zurücknehmen.
 3. Artikel, eigene Texte, Optionen, Quellen und Metadaten werden übernommen, dann die Artikel von Wikipedia geladen.
-4. Das Cover wird nach dem Laden seines Artikels über die Dateinamen wiederhergestellt.
+4. Grafik-Cover und eigene Bilder werden sofort übernommen, Artikelbilder nach dem Laden ihres Artikels über die Dateinamen.
 5. Alle Warnungen erscheinen im Meldungsprotokoll.
 
 ## 7. Beispiele
@@ -243,6 +251,25 @@ Namensraum für **Zusatzdaten anderer Programme oder künftiger Funktionen**, di
 }
 ```
 
+### 7.3 Grafik-Cover (ab 2.3)
+```json
+{
+  "format": "wikinachepub-project",
+  "formatVersion": "2.3",
+  "articles": [ { "lang": "de", "title": "Pluto" } ],
+  "cover": {
+    "mode": "graphic",
+    "article": null,
+    "images": [],
+    "graphic": {
+      "typo": "centered", "bg": "radial", "color1": "#1b2a41", "color2": "#3d5a80", "dir": "tl", "pattern": "stripes",
+      "shape": "circle", "shapeColor": "#e0b84f", "textPlace": "inside", "textPos": "middle", "font": "playfair", "titleScale": 1
+    },
+    "texts": { "creator": "Erika Muster", "free": "Band 1" }
+  }
+}
+```
+
 ## 8. Prüfen mit dem JSON-Schema
 [`wikinachepub-project.schema.json`](wikinachepub-project.schema.json) (JSON Schema 2020-12) beschreibt Pflichtfelder und Typen. Zusätzliche Eigenschaften sind dort erlaubt, damit neuere Dateien gültig bleiben. Für die Werte ist das Schema bewusst etwas großzügiger als WikiNachEpub selbst; maßgeblich ist das in Abschnitt 3 beschriebene Leseverhalten.
 
@@ -255,3 +282,4 @@ Namensraum für **Zusatzdaten anderer Programme oder künftiger Funktionen**, di
 | 2.0 | 2.0.0 | Umbenennung des Programms in WikiNachEpub: Kennung `wikinachepub-project`, Endung `.wikinachepub.json`. Inhalt wie 1.1; Dateien mit `wiki2epub-project` (1.x) bleiben lesbar. |
 | 2.1 | 2.2.0 | neues optionales Feld `texts` (eigene Kapitel mit Position); neue Option `dropWeblinks` |
 | 2.2 | 2.5.0 | neuer erlaubter Wert `xteink` für `options.preset` (ältere Versionen verwenden stattdessen `generic` mit Warnung) |
+| 2.3 | 2.6.0 | Cover-Arten: neue optionale Felder `cover.mode`, `cover.graphic`, `cover.texts`, `cover.uploads`; `cover.article` darf `null` und `cover.images` leer sein, wenn `mode` nicht `article` ist |

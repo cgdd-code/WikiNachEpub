@@ -294,6 +294,89 @@
     check('1.5: Würfeln behält Untertitel', store.cover.design.subtitle === 'Meine Sammlung');
     check('Cover: Vorschau nach Würfeln', await waitFor(() => !!$('coverPreview').querySelector('img') && !$('coverPreview').classList.contains('busy'), 30000));
 
+    // --- 2.6: Cover-Modi (Grafik-Cover, eigene Bilder)
+    {
+      const CD = W.CoverDesign;
+      const artRef = store.cover.refs[0].id;
+      const artDesign = JSON.stringify(store.cover.design);
+      const radio = (v) => document.querySelector(`input[name=coverMode][value=${v}]`);
+      radio('graphic').click();
+      check('2.6: Grafik-Modus', store.cover.mode === 'graphic' && !$('coverPaneGraphic').hidden && $('coverPaneArticle').hidden && $('coverPaneImage').hidden && !$('coverGTypo').disabled);
+      check('2.6: Covertexte aus Metadaten', $('coverTextTitle').value === store.metadata.title && $('coverTextDate').value === String(store.metadata.date).slice(0, 4), $('coverTextTitle').value);
+      const texts = { title: 'Ein ziemlich langer Buchtitel über Zwergplaneten', creator: 'Wikipedia-Mitwirkende', date: '2026', free: 'Band 1' };
+      let gErrors = [];
+      for (const typo of CD.TYPO_LAYOUTS) {
+        for (const bg of CD.BACKGROUNDS) {
+          for (const font of CD.FONTS) {
+            try {
+              const r = await app.composer.composeGraphic({ typo, bg, font: font.id, pattern: CD.PATTERNS[CD.BACKGROUNDS.indexOf(bg) % CD.PATTERNS.length] }, texts, { width: 200, height: 300 });
+              if (!r.bytes) gErrors.push(`${typo}/${bg}/${font.id}`);
+            } catch (e) { gErrors.push(`${typo}/${bg}/${font.id}: ${e.message}`); }
+          }
+        }
+      }
+      for (const shape of CD.SHAPES) {
+        for (const textPlace of CD.TEXT_PLACES) {
+          for (const textPos of CD.TEXT_POSITIONS) {
+            try { await app.composer.composeGraphic({ shape, textPlace, textPos, bg: 'pattern', pattern: 'waves' }, texts, { width: 200, height: 300 }); } catch (e) { gErrors.push(`${shape}/${textPlace}/${textPos}: ${e.message}`); }
+          }
+        }
+      }
+      check('2.6: Grafik-Cover alle Gestaltungen × Hintergründe × Formen', gErrors.length === 0, gErrors.join('; '));
+      $('coverGBg').value = 'radial';
+      fire($('coverGBg'), 'change');
+      check('2.6: Hintergrundart blendet Optionen um', store.cover.graphic.bg === 'radial' && !$('coverGDirWrap').hidden && $('coverGPatternWrap').hidden && !$('coverGColor2Wrap').hidden);
+      $('coverGColor1').value = '#336699';
+      fire($('coverGColor1'), 'input');
+      check('2.6: Farbwahl', await waitFor(() => store.cover.graphic.color1 === '#336699', 3000));
+      const mdTitle = store.metadata.title;
+      $('coverTextTitle').value = 'Nur auf dem Cover';
+      fire($('coverTextTitle'), 'input');
+      check('2.6: Covertext überschreiben, Metadaten unverändert', await waitFor(() => store.cover.texts.title === 'Nur auf dem Cover', 3000) && store.metadata.title === mdTitle
+        && !document.querySelector('[data-cover-reset=title]').hidden);
+      document.querySelector('[data-cover-reset=title]').click();
+      check('2.6: Covertext zurücksetzen', !('title' in store.cover.texts) && $('coverTextTitle').value === mdTitle && document.querySelector('[data-cover-reset=title]').hidden);
+      $('coverTextFree').value = 'Band 1';
+      fire($('coverTextFree'), 'input');
+      await waitFor(() => store.cover.texts.free === 'Band 1', 3000);
+      const gBefore = JSON.stringify(store.cover.graphic);
+      $('btnCoverDice').click();
+      check('2.6: Grafik würfeln behält Texte', JSON.stringify(store.cover.graphic) !== gBefore && store.cover.texts.free === 'Band 1' && logger.entries.some((e) => e.message.startsWith('Graphic cover rolled')));
+      check('2.6: Grafik-Vorschau', await waitFor(() => !!$('coverPreview').querySelector('img') && !$('coverPreview').classList.contains('busy'), 30000));
+      // Eigene Bilder
+      radio('upload').click();
+      check('2.6: Upload-Modus ohne Bilder unvollständig', store.cover.mode === 'upload' && !CD.ready(store.cover) && $('coverPreview').textContent === W.t('cover.incomplete.upload') && !$('coverPaneUpload').hidden);
+      const mkFile = async (name, color, w, h) => {
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const cx = cv.getContext('2d'); cx.fillStyle = color; cx.fillRect(0, 0, w, h); cx.fillStyle = '#fff'; cx.fillRect(w / 4, h / 4, w / 2, h / 2);
+        const blob = await new Promise((r) => cv.toBlob(r, 'image/png'));
+        return new File([blob], name, { type: 'image/png' });
+      };
+      const dt = new DataTransfer();
+      dt.items.add(await mkFile('rot.png', '#c0392b', 2400, 1600));
+      dt.items.add(await mkFile('blau.png', '#2c3e50', 300, 500));
+      $('coverFile').files = dt.files;
+      fire($('coverFile'), 'change');
+      check('2.6: Eigene Bilder eingelesen', await waitFor(() => store.cover.uploads.length === 2, 15000)
+        && store.cover.uploads.every((u) => u.data.startsWith('data:image/jpeg;base64,')) && CD.ready(store.cover));
+      const big = await new Promise((r) => { const im = new Image(); im.onload = () => r(im); im.src = store.cover.uploads[0].data; });
+      check('2.6: Eigene Bilder verkleinert (max. 1600 px)', big.naturalWidth === 1600 && big.naturalHeight === 1067, `${big.naturalWidth}×${big.naturalHeight}`);
+      check('2.6: Miniaturen der eigenen Bilder', await waitFor(() => $('coverUploadGrid').querySelectorAll('button[data-idx]').length === 2, 3000));
+      $('coverUploadGrid').querySelectorAll('button[data-idx]')[1].click();
+      check('2.6: Klick macht Bild zum Hauptbild', store.cover.uploads[0].name === 'blau.png');
+      check('2.6: Upload-Vorschau', await waitFor(() => !!$('coverPreview').querySelector('img') && !$('coverPreview').classList.contains('busy'), 30000));
+      const ur = await exporter.renderCover();
+      check('2.6: Upload-Cover für den Export', ur && ur.bytes > 1000 && ur.width === 1600 && ur.mime === 'image/jpeg');
+      const pt = JSON.parse(W.ProjectFormat.stringify(W.ProjectFormat.fromStore(store)));
+      const pa = JSON.parse(W.ProjectFormat.stringify(W.ProjectFormat.fromStore(store, { embedUploads: false })));
+      check('2.6: Projektdatei bettet eigene Bilder ein, Sicherung nicht', pt.cover.uploads.length === 2 && !pa.cover.uploads && pt.cover.texts.free === 'Band 1');
+      // Zurück zu den Artikelbildern: nichts ist verloren
+      radio('article').click();
+      check('2.6: Zurück zu Artikelbildern', store.cover.mode === 'article' && store.cover.refs[0].id === artRef && JSON.stringify(store.cover.design) === artDesign
+        && store.cover.uploads.length === 2 && !$('coverPaneArticle').hidden);
+      check('2.6: Vorschau Artikelbilder', await waitFor(() => !!$('coverPreview').querySelector('img') && !$('coverPreview').classList.contains('busy'), 30000));
+    }
+
     // --- 1.6: Rückgängig/Wiederholen, Projekt speichern/laden, Autosave, Vorschau
     const hist = app.history;
     hist.commit();
@@ -584,7 +667,13 @@
     ];
     for (const cfg of configs) {
       for (const [k, v] of Object.entries(cfg.options)) store.setOption(k, v);
+      if (cfg.name.startsWith('apple')) store.setCover({ mode: 'graphic', graphic: W.CoverDesign.rollGraphic(null), texts: { free: 'Band 1' } });
       if (cfg.name.startsWith('tolino')) store.setCover(null);
+      if (cfg.name.startsWith('kindle')) {
+        const cv = document.createElement('canvas'); cv.width = 800; cv.height = 600;
+        const cx = cv.getContext('2d'); cx.fillStyle = '#2a9d8f'; cx.fillRect(0, 0, 800, 600);
+        store.setCover({ mode: 'upload', uploads: [W.CoverDesign.uploadRef('eigen.jpg', cv.toDataURL('image/jpeg', 0.9))], design: { layout: 'frame' } });
+      }
       if (cfg.name.startsWith('xteink')) {
         // 2.5: Formelbilder nur als eigener Block (abgesetzte Formel), nie mitten im Absatz
         let inlineImgs = 0, displayImgs = 0, mathText = 0;
@@ -616,6 +705,8 @@
         const hasIcon = text.includes('OEBPS/images/wikinachepub-icon.png');
         check(`Colophon ${cfg.name}: Icon ${cfg.options.imageLevel > 0 ? 'vorhanden' : 'entfällt (Stufe 0)'}`, hasIcon === (cfg.options.imageLevel > 0));
         check(`Colophon ${cfg.name}: ${cfg.options.attribution === 'private' ? 'Schlussseite' : 'im Anhang'}`, text.includes(cfg.options.attribution === 'private' ? 'OEBPS/colophon.xhtml' : 'OEBPS/attribution.xhtml'));
+        const wantCover = !cfg.name.startsWith('tolino');
+        check(`Cover ${cfg.name}: ${wantCover ? 'vorhanden' : 'entfällt'}`, text.includes('OEBPS/images/cover.jpg') === wantCover);
       }
       out('EXPORT ' + JSON.stringify(entry));
       const b64 = await toB64(res.blob);

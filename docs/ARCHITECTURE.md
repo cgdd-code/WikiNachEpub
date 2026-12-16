@@ -135,7 +135,7 @@ Thumbnails liefert inzwischen `thumb.wikimedia.org`, Originale `upload.wikimedia
 
 **Formeln als PNG:** Das MathML wird im unsichtbaren `#mathHost` gemessen (Breite, Höhe, Unterlänge über eine Baseline-Sonde). Danach wird es mit dreifacher Auflösung über SVG-`foreignObject` auf `<canvas>` gerendert. Falls der Browser das Canvas dabei sperrt (Tainting), wird `mathUnsupported` gesetzt und der Textfallback greift.
 
-**Cover:** Format 1600 × 2400 (2:3), Cover-Fit, Verlauf und Titel- und Herausgeberzeile (optional), JPEG 86 %.
+**Cover:** Format 1600 × 2400 (2:3), JPEG 86 %. Drei Arten: Artikelbilder bzw. eigene Bilder (Cover-Fit, Verlauf und Titel- und Herausgeberzeile, optional) oder Grafik-Cover ohne Bilder (Hintergrund, Formen, Covertexte).
 
 ## 6. Links
 
@@ -274,10 +274,13 @@ Es werden keine Binärdaten im `localStorage` gehalten. Der gesamte Zustand lieg
   - Sind das höchstens n Einträge, nimmt die Funktion alle gefilterten Einträge. Ein erneuter Klick würfelt dadurch neu.
 - **Cover-Editor:**
   - `CoverDesign` (DOM-frei) beschreibt 6 Layouts, 5 Schriften und 6 Farbschemata. `pickRefs` liefert das Hauptbild plus bis zu 3 Zufallsbilder des Artikels, `roll` würfelt ein Design, das sich in Layout oder Schrift unterscheidet.
-  - `store.cover = { articleKey, ref, refs, pool, design }`.
-  - Der `CoverComposer` zeichnet auf `<canvas>`: Bilder werden beschnitten eingepasst, Titel automatisch umbrochen und verkleinert.
-  - Der Cover-Cache-Schlüssel enthält Bildfolge, Design, Titel und Herausgeber.
-  - Alle für das Cover genutzten Bilder erscheinen in den Bildnachweisen.
+  - `store.cover = { mode, articleKey, ref, refs, pool, uploads, design, graphic, texts }`. `mode` ist `article` (Artikelbilder), `graphic` (Grafik-Cover) oder `upload` (eigene Bilder). Alle Arten liegen im selben Objekt, ein Wechsel (`setCoverMode`) verwirft nichts. `CoverDesign.ready(cover)` sagt, ob die gewählte Art vollständig ist (Upload ohne Bilder: nein); Export, Größenschätzung und die Nachfrage „kein Cover“ richten sich danach.
+  - Der `CoverComposer` zeichnet auf `<canvas>`: Bilder werden beschnitten eingepasst, Titel automatisch umbrochen und verkleinert. `composeCover(cover, metadata, …)` ist der gemeinsame Einstieg für Vorschau (400 × 600) und Export.
+  - **Grafik-Cover (ADR-024):** `CoverDesign` enthält die Kataloge (5 Gestaltungen, 4 Hintergrundarten, 9 Verlaufsursprünge, 5 Muster, 9 Formen, Text in/neben der Form), Farbhelfer (HSL, WCAG-Kontrast, Harmonien) und `graphicPlan(graphic, texts, W, H)`. Der Plan ist rein: Hintergrund, Formen als Primitive (`rect`, `circle`, `ring`, `arc`, `poly`, `line`, `letter`) und Textboxen je Rolle (`free`, `title`, `creator`, `date`) samt Textfarbe. `composeGraphic` arbeitet ihn nur ab. `rollGraphic` würfelt Farben nach Harmonieregeln und verwirft Würfe mit Textkontrast unter 4,5.
+  - **Covertexte:** `cover.texts` hält nur Überschreibungen; `CoverDesign.coverTexts(cover, metadata)` ergänzt fehlende Felder aus den Metadaten (Jahr = erste vier Ziffern von `date`). Die Metadaten selbst ändern sich nie.
+  - **Eigene Bilder:** Der `UIController` liest bis zu 4 Dateien über `ImageProcessor.decodeRaster`, verkleinert sie auf höchstens 1600 px (JPEG 88 %) und speichert sie als Data-URL in Bildreferenzen mit `isUpload` (`CoverDesign.uploadRef`, Kennung aus einem FNV-Hash). `CoverComposer.loadPic` dekodiert sie direkt, ohne Netz.
+  - Der Cover-Cache-Schlüssel enthält Art, Bildfolge bzw. Grafik-Design und Covertexte, Design, Titel, Herausgeber, Ersteller und Datum.
+  - Alle für das Cover genutzten Wikipedia-Bilder erscheinen in den Bildnachweisen; eigene Bilder nicht.
 - **Schriften:** `tools/embed_fonts.py` bettet die WOFF2-Dateien aus `assets/fonts/` (lateinischer Zeichensatz) samt Lizenztexten als `<script type="application/json" id="w2e-fonts">` ein. `CoverFonts.ensure()` lädt sie über die FontFace-API. Fehlende Zeichen, etwa Kyrillisch oder CJK, ersetzt der Browser automatisch durch Systemschriften.
 
 ### 10.3 Projektdateien, Änderungshistorie, Autosave und Vorschau (1.6)
@@ -285,7 +288,7 @@ Es werden keine Binärdaten im `localStorage` gehalten. Der gesamte Zustand lieg
 - **Projektformat:** Die Spezifikation steht in [PROJECT_FORMAT.md](PROJECT_FORMAT.md).
   - `ProjectFormat.fromStore()` erzeugt das Objekt, `parse()` prüft und normalisiert, `Store.applyProject()` übernimmt es.
   - Unbekannte Felder kommen in `store.projectExtras` und werden beim nächsten Speichern zurückgeschrieben. Das gilt für die oberste Ebene, Optionen, Metadaten, Artikel, Cover und Cover-Design sowie `extensions`.
-  - Das Cover wird über Dateinamen gespeichert und nach dem Laden des Artikels über `listImages` wieder aufgelöst; das Design wird geprüft.
+  - Das Cover wird über Dateinamen gespeichert und nach dem Laden des Artikels über `listImages` wieder aufgelöst; das Design wird geprüft. Grafik-Cover und eigene Bilder (ab Format 2.3) werden sofort übernommen. Eigene Bilder bettet nur die Projektdatei ein (`fromStore(store, { embedUploads })`), nicht die automatische Sicherung im `localStorage`.
 - **History:**
   - **Erfasster Zustand:** Momentaufnahmen von Kapitelreihenfolge, Optionen, Cover (Objektreferenz, Änderungen erzeugen neue Objekte), Metadaten samt manueller Felder und Quellen.
   - **Nicht erfasst:** die Artikelinhalte. Sie bleiben im `Store.articles`-Cache, deshalb ist Rückgängig sofort und ohne Netz möglich.
@@ -486,3 +489,8 @@ java -jar epubcheck.jar tests/out/e2e_generic-l3-full.epub
 **Kontext:** Die Mini-Reader Xteink X3/X4 (ESP32, 480 px Lesebreite) laufen mit der Original-Firmware oder der freien Firmware CrossPoint. CrossPoint beendet vor jedem `<img>` den laufenden Textblock (`ChapterHtmlSlimParser`), Inline-Bilder gibt es dort nicht. Formel-PNGs im Fließtext würden jeden Absatz an jeder Formel umbrechen. MathML und SVG unterstützt die Firmware nicht.
 **Entscheidung:** Eigenes Preset `xteink` (Profil `compat`, Infobox als Block) mit dem Formelmodus `inline-text`: Inline-Formeln als Text über `MathFallback`, abgesetzte Formeln als PNG. Tabellen gelten schon ab 4 Spalten als breit (`wideTable`, linearisiert), die Tabellenschrift ist 0.9em. Empfohlene Bildstufe 1 (400 px); größere Bilder verkleinert das Gerät ohnehin auf die Lesebreite.
 **Konsequenz:** Komplexe Inline-Formeln (Brüche, Wurzeln) sind als Text nur angenähert lesbar. Projektformat 2.2 (neuer erlaubter Wert `xteink`); ältere Versionen fallen mit Warnung auf `generic` zurück. Grundlage ist der Quellcode von CrossPoint; die Original-Firmware ist nicht dokumentiert.
+
+### ADR-024: Grafik-Cover als reiner Zeichenplan, eigene Bilder eingebettet
+**Kontext:** Nicht jedes Buch hat passende Artikelbilder, und manche Nutzer wollen ein eigenes Foto. Gewünscht waren ein Cover ohne Bilder (Farben, Verläufe, Muster, geometrische Formen, Texte aus den Metadaten, Zufallsfunktion) und ein Cover aus eigenen Bildern. Die Unit-Tests laufen ohne Browser, Canvas ist dort nicht verfügbar.
+**Entscheidung:** Drei Cover-Arten in einem `cover`-Objekt (`mode`). Die gesamte Logik des Grafik-Covers steckt im DOM-freien `CoverDesign`: Kataloge, Farbhelfer und `graphicPlan`, der Hintergrund, Formen und Textboxen als Daten liefert. `CoverComposer.composeGraphic` zeichnet den Plan nur. Die Textfarbe (hell/dunkel) folgt dem besten WCAG-Kontrast; liegt er unter 4,5, legt der Plan eine halbtransparente Fläche unter die Texte. Der Würfel verwirft Würfe unter 4,5. Eigene Bilder werden verkleinert (max. 1600 px, JPEG) als Data-URL in der Projektdatei gespeichert (Format 2.3, `cover.uploads`), nicht aber in der automatischen Sicherung.
+**Konsequenz:** Geometrie und Kontrast sind per Unit-Test prüfbar (alle Gestaltungen × Formen × Textlagen × Hintergründe). Projektdateien mit eigenen Bildern werden je Bild einige hundert KB groß; die Regel „keine Bilder in der Projektdatei“ gilt nur noch für Wikipedia-Bilder. Das `localStorage`-Limit (~5 MB) bleibt unberührt; nach dem Wiederherstellen einer Sitzung müssen eigene Bilder neu gewählt werden. Ältere Versionen (Format ≤ 2.2) verwerfen Grafik- und Upload-Cover mit Warnung.

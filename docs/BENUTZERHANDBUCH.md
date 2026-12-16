@@ -294,8 +294,27 @@ Infoboxen sind von dieser Einstellung nie betroffen. Schmale Tabellen mit wenige
 
 ## 6. Cover
 
-1. Wähle unter **Cover** einen Artikel aus deinem Buch. Seine Bilder erscheinen als Raster.
-2. Klicke ein Bild an. Es wird zum Hauptbild. Die Vorschau zeigt das fertige Cover im Format 2:3, auf Wunsch mit eingeblendetem **Buchtitel**.
+Wähle oben im Bereich **Cover** zuerst die Art des Covers:
+
+| Art | Grundlage |
+|---|---|
+| **Artikelbilder** | Bilder eines Artikels aus deinem Buch (6.1) |
+| **Grafik** | kein Bild: Farben, Verläufe, Muster und Formen mit den Texten aus den Metadaten (6.2) |
+| **Eigene Bilder** | bis zu vier Bilder von deinem Rechner (6.3) |
+
+Beim Wechseln der Art geht nichts verloren: Wechselst du zurück, ist dein vorheriger Entwurf noch da. Ins Buch kommt das Cover der gerade gewählten Art.
+
+Für alle Arten gilt:
+
+- **Würfeln** kombiniert die Gestaltung zufällig neu. Du kannst so lange würfeln, bis dir ein Entwurf gefällt, und ihn dann über die Auswahlfelder feinjustieren.
+- **Buchtitel auf dem Cover einblenden** schaltet die Texte auf dem Cover ein oder aus.
+- **Cover entfernen** erstellt das Buch ohne Cover.
+- **Vor dem Export nachfragen, wenn kein Cover gewählt ist:** Ist kein Cover gewählt, fragt WikiNachEpub beim Export nach, ob das Buch wirklich ohne Cover entstehen soll. **Cover wählen** führt zurück zum Cover-Bereich, **Ohne Cover erstellen** exportiert. Mit **Nicht mehr nachfragen** im Dialog entfällt die Frage künftig; mit diesem Ankreuzfeld schaltest du sie wieder ein. Die Einstellung gilt für diesen Browser bzw. die Desktop-App. Als „kein Cover“ zählt auch die Art **Eigene Bilder**, solange noch kein Bild gewählt ist.
+
+### 6.1 Artikelbilder
+
+1. Wähle unter **Bilder aus Artikel wählen** einen Artikel aus deinem Buch. Seine Bilder erscheinen als Raster.
+2. Klicke ein Bild an. Es wird zum Hauptbild. Die Vorschau zeigt das fertige Cover im Format 2:3.
 3. Gestalte das Cover im **Cover-Editor**:
    - **Layout:**
      - **Vollbild**, **Titelleiste**, **Gerahmt**: mit einem Bild
@@ -306,11 +325,46 @@ Infoboxen sind von dieser Einstellung nie betroffen. Schmale Tabellen mit wenige
    - **Untertitel**: leer bedeutet den Herausgeber, also „Wikipedia“.
    - **Titelgröße**: 60–140 %.
    - **Titelposition**: Automatisch, Oben, Mitte oder Unten. Bei Collagen wandert die Titelleiste nach oben oder unten.
-5. **Würfeln** kombiniert Layout, Schrift, Farben, Titelposition und die Bildauswahl zufällig neu; Untertitel und Titelgröße bleiben. Du kannst so lange würfeln, bis dir ein Entwurf gefällt, und ihn dann über die Auswahlfelder feinjustieren.
-6. **Cover entfernen** erstellt das Buch ohne Cover.
-7. **Vor dem Export nachfragen, wenn kein Cover gewählt ist:** Ist kein Cover gewählt, fragt WikiNachEpub beim Export nach, ob das Buch wirklich ohne Cover entstehen soll. **Cover wählen** führt zurück zum Cover-Bereich, **Ohne Cover erstellen** exportiert. Mit **Nicht mehr nachfragen** im Dialog entfällt die Frage künftig; mit diesem Ankreuzfeld schaltest du sie wieder ein. Die Einstellung gilt für diesen Browser bzw. die Desktop-App.
+5. **Würfeln** kombiniert Layout, Schrift, Farben, Titelposition und die Bildauswahl zufällig neu; Untertitel und Titelgröße bleiben.
 
 Alle für das Cover verwendeten Bilder werden im Anhang „Quellen und Lizenzen“ mit Urheber und Lizenz genannt.
+
+### 6.2 Grafik-Cover
+
+Ein Grafik-Cover braucht kein Bild. Es entsteht sofort, wenn du die Art **Grafik** wählst.
+
+- **Gestaltung:**
+  - **Zentriert**: Texte mittig gesetzt
+  - **Initiale**: der erste Buchstabe des Titels groß in der Formfarbe, gegenüber den Texten (bei Textposition Mitte blass dahinter); die Form entfällt hier
+  - **Taschenbuch-Bänder**: farbige Bänder oben und unten, Titel im hellen Mittelfeld; die Form entfällt hier
+  - **Schweizer Raster**: linksbündig mit kräftigem Balken und feinen Rasterlinien
+  - **Doppelrahmen**: zwei Rahmenlinien um das Cover
+- **Schrift:** dieselben fünf Schriften wie bei den Artikelbildern.
+- **Hintergrund:**
+  - **Einfarbig**: Farbe 1
+  - **Verlauf (linear)**: von Farbe 2 zu Farbe 1; **Verlauf von** wählt die Seite (oben, unten, links, rechts) oder eine Ecke
+  - **Verlauf (radial)**: kreisförmig aus einer Seite, einer Ecke oder der Mitte
+  - **Muster**: dezente Streifen, Punkte, Wellen, ein Raster oder eine Schraffur in Farbe 2 auf Farbe 1
+- **Form** und **Formfarbe:** Keine, Kreis, Ringe, Halbkreis, Dreiecke, Band, Bögen, Schräge oder Blöcke.
+- **Text:** **in der Form** setzt die Texte in die Form, **neben der Form** in die freie Fläche daneben.
+- **Textposition:** Oben, Mitte oder Unten.
+- **Titelgröße:** 60–140 %.
+
+**Covertexte:** Die Felder **Titel**, **Autor/Ersteller** und **Jahr/Datum** sind aus den Metadaten (Kapitel 7) vorbelegt. Das Jahr sind die ersten vier Ziffern des Datums. Änderst du ein Feld, gilt die Änderung nur für das Cover; die Metadaten des E-Books bleiben unverändert. Die Schaltfläche **↺** neben dem Feld übernimmt wieder den Wert aus den Metadaten. Im **Freitext** kannst du z. B. eine Reihe, eine Widmung oder ein Motto ergänzen. Ein leeres Feld erscheint nicht auf dem Cover.
+
+**Lesbarkeit:** Die Schriftfarbe (hell oder dunkel) wählt WikiNachEpub automatisch nach dem besten Kontrast. Reicht der Kontrast trotzdem nicht, legt es eine halbtransparente Fläche unter die Texte.
+
+**Würfeln** wählt Gestaltung, Hintergrund, Muster bzw. Verlaufsrichtung, Form, Textlage, Schrift und Farben neu. Die Farben folgen einer Harmonieregel: komplementär, analog, triadisch, geteilt komplementär oder Ton in Ton. Jeder Wurf erreicht an der Textstelle mindestens das Kontrastverhältnis 4,5 : 1 (WCAG AA). Covertexte und Titelgröße bleiben erhalten.
+
+### 6.3 Eigene Bilder
+
+1. Wähle die Art **Eigene Bilder** und klicke auf **Bilder wählen …**. Du kannst bis zu vier Bilder (JPEG, PNG, WebP oder GIF) auswählen, auch in mehreren Schritten.
+2. WikiNachEpub verkleinert jedes Bild auf höchstens 1600 Pixel an der längsten Seite. Es bleibt auf deinem Rechner und wird nirgends hochgeladen.
+3. Das erste Bild ist das Hauptbild. Ein Klick auf eine Miniatur macht dieses Bild zum Hauptbild. **×** entfernt es.
+4. Layout, Schrift, Farben und Text gestaltest du wie bei den Artikelbildern (6.1). Collagen verwenden alle eigenen Bilder.
+5. **Würfeln** wählt Layout, Schrift, Farben und Titelposition neu und mischt die Reihenfolge der Bilder.
+
+Du brauchst die Rechte an den Bildern. Eigene Bilder erscheinen nicht im Anhang „Quellen und Lizenzen“. Die Projektdatei enthält die verkleinerten Bilder (Kapitel 12), die automatische Sicherung im Browser nicht.
 
 ## 7. Metadaten
 
@@ -390,14 +444,15 @@ Eine **Projektdatei** (`….wikinachepub.json`) enthält deine Zusammenstellung:
 - die Artikel in ihrer Reihenfolge
 - die Einleitung und deine eigenen Texte samt Position
 - die Einstellungen (Preset, Umfang, Links, Bildqualität, Namensnennung)
-- das Cover samt Gestaltung
+- das Cover samt Gestaltung und Covertexten
 - die Metadaten
 
-Artikeltexte und Bilder enthält sie nicht. Sie ist deshalb klein, lässt sich gut **weitergeben** und lädt beim Öffnen immer den aktuellen Stand von Wikipedia.
+Artikeltexte und Wikipedia-Bilder enthält sie nicht. Sie ist deshalb klein, lässt sich gut **weitergeben** und lädt beim Öffnen immer den aktuellen Stand von Wikipedia.
 
 - **Speichern** (Bereich Buch-Inhalt): speichert die Projektdatei. In der Desktop-App wählst du den Speicherort im Dialog.
-- **Öffnen**: lädt eine Projektdatei. Ist dein Buch nicht leer, fragt WikiNachEpub nach; das Öffnen lässt sich mit **Rückgängig** zurücknehmen. Die Artikel werden danach von Wikipedia geladen und das Cover über die Dateinamen der Bilder wiederhergestellt.
-- **Automatisches Sichern:** WikiNachEpub merkt sich die aktuelle Zusammenstellung im Browser bzw. in der App. Beim nächsten Start erscheint der Hinweis „Letzte Sitzung vom …“ mit **Wiederherstellen** oder **Verwerfen**.
+- **Öffnen**: lädt eine Projektdatei. Ist dein Buch nicht leer, fragt WikiNachEpub nach; das Öffnen lässt sich mit **Rückgängig** zurücknehmen. Die Artikel werden danach von Wikipedia geladen und das Cover über die Dateinamen der Bilder wiederhergestellt. Grafik-Cover erscheinen sofort.
+- **Eigene Cover-Bilder** (Kapitel 6.3) sind verkleinert in der Projektdatei enthalten. Die Datei wird dadurch je Bild einige hundert Kilobyte größer.
+- **Automatisches Sichern:** WikiNachEpub merkt sich die aktuelle Zusammenstellung im Browser bzw. in der App. Beim nächsten Start erscheint der Hinweis „Letzte Sitzung vom …“ mit **Wiederherstellen** oder **Verwerfen**. Eigene Cover-Bilder sind darin nicht enthalten; nach dem Wiederherstellen wählst du sie erneut.
 - **Ältere und neuere Versionen:**
   - Projektdateien neuerer WikiNachEpub-Versionen mit derselben Hauptversion des Formats lassen sich öffnen. Unbekannte Angaben werden ignoriert, aber beim Speichern beibehalten.
   - Ungültige Einträge werden übersprungen und im Protokoll gemeldet.

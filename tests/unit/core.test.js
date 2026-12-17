@@ -212,7 +212,7 @@
     s1.setCover({ articleKey: k2, ref: pool[1], pool, refs: [pool[1], pool[0]], design: { layout: 'grid', font: 'lobster', titlePos: 'top', subtitle: 'X' } });
     const text = PF.stringify(PF.fromStore(s1));
     const obj = JSON.parse(text);
-    eq([obj.format, obj.formatVersion, obj.articles.length, obj.articles[1].revid, obj.metadata.fields.languages], ['wikinachepub-project', '2.3', 2, 4711, ['de', 'en']], 'format: Grundstruktur');
+    eq([obj.format, obj.formatVersion, obj.articles.length, obj.articles[1].revid, obj.metadata.fields.languages], ['wikinachepub-project', '2.4', 2, 4711, ['de', 'en']], 'format: Grundstruktur');
     ok(!('introduction' in obj), 'format: ohne Einleitung kein Feld introduction');
     eq(obj.cover.images.map((i) => i.file), ['B.png', 'A.jpg'], 'format: Cover-Bilder als Dateinamen');
     const r1 = PF.parse(text);
@@ -232,7 +232,7 @@
     s3.cover = s1.cover;
     const back = JSON.parse(PF.stringify(PF.fromStore(s3)));
     eq([back.formatVersion, back['x-future'], back.options.futureOption, back.articles[0].note, back.extensions['org.example.tool'].rating, back.cover.design.effect],
-      ['2.3', { a: 1 }, 'yes', 'merken', 5, 'sepia'], 'format: unbekannte Felder bleiben erhalten');
+      ['2.4', { a: 1 }, 'yes', 'merken', 5, 'sepia'], 'format: unbekannte Felder bleiben erhalten');
     // Format 2.3: Grafik- und Upload-Cover
     {
       const CD = W2E.CoverDesign;
@@ -279,7 +279,7 @@
     const sl = new W2E.Store(); sl.applyProject(legacy.project);
     const relSaved = JSON.parse(PF.stringify(PF.fromStore(sl)));
     eq([legacy.warnings, sl.book, sl.options.tables, sl.intro.text, relSaved.format, relSaved.formatVersion],
-      [[], ['de:Pluto'], 'readable', 'Alt', 'wikinachepub-project', '2.3'], 'format: frühere Kennung wiki2epub-project lesbar, neu gespeichert als 2.3');
+      [[], ['de:Pluto'], 'readable', 'Alt', 'wikinachepub-project', '2.4'], 'format: frühere Kennung wiki2epub-project lesbar, neu gespeichert als 2.4');
     eq([PF.FILE_SUFFIX, W2E.APP.name, W2E.Colophon.ICON_HREF], ['.wikinachepub.json', 'WikiNachEpub', 'images/wikinachepub-icon.png'], 'name: Endung, App-Name, Icon-Pfad');
     // Fehler und Fallbacks
     const code = (txt) => { try { PF.parse(txt); return 'ok'; } catch (e) { return e instanceof PE ? e.code : 'other'; } };
@@ -375,7 +375,7 @@
       const leer = st.addText({ text: '' });
       const pj = JSON.parse(PF.stringify(PF.fromStore(st)));
       eq([pj.formatVersion, pj.articles.length, pj.texts.map((x) => [x.title, x.position, x.author])],
-        ['2.3', 2, [['Zwischenspiel', 2, 'Erika'], ['', 3, undefined]]], 'texte: im Projekt mit Position');
+        ['2.4', 2, [['Zwischenspiel', 2, 'Erika'], ['', 3, undefined]]], 'texte: im Projekt mit Position');
       pj.texts[0].mood = 'heiter';
       const rp = PF.parse(JSON.stringify(pj));
       eq(rp.warnings.length, 1, 'texte: leerer Text → Warnung');
@@ -588,7 +588,52 @@
     const PF = W2E.ProjectFormat;
     const st = new W2E.Store(); st.setOption('preset', 'xteink');
     const rp = PF.parse(PF.stringify(PF.fromStore(st)));
-    eq([rp.warnings, rp.project.options.preset, `${PF.MAJOR}.${PF.MINOR}`], [[], 'xteink', '2.3'], 'format 2.2: Preset xteink im Projekt');
+    eq([rp.warnings, rp.project.options.preset, `${PF.MAJOR}.${PF.MINOR}`], [[], 'xteink', '2.4'], 'format 2.2: Preset xteink im Projekt');
+  }
+
+  // --- Tabellen als Bild, Tabellenmodus je Artikel (2.7)
+  {
+    const PF = W2E.ProjectFormat;
+    const TT = W2E.TableTools;
+    eq([Planner.effectivePreset({ preset: 'generic', tables: 'image' }).tables, Planner.effectivePreset({ preset: 'tolino', tables: 'imageAll' }).tables],
+      ['image', 'image-all'], 'tabellenbild: Optionen image/imageAll');
+    const st = new W2E.Store();
+    const a = st.ensureArticle('de', 'Liste der Türme').key;
+    const b = st.ensureArticle('de', 'Ulm').key;
+    st.addToBook([a, b]);
+    st.setOption('tables', 'readable');
+    const hist = new W2E.History(st);
+    st.setTableMode(a, 'imageAll'); hist.commit();
+    eq([st.tableMode(a), st.tableMode(b), Planner.articleOptions(st, st.articles.get(a)).tables, Planner.articleOptions(st, st.articles.get(b)).tables,
+      Planner.context(st, st.articles.get(a), { resolveImage: () => null, hrefMap: new Map() }).preset.tables],
+    ['imageAll', '', 'imageAll', 'readable', 'image-all'], 'tabellenmodus je Artikel: überschreibt die Buch-Option');
+    eq(hist.peekUndo(), W2E.t('hist.options'), 'tabellenmodus je Artikel: in der Historie');
+    hist.undo();
+    eq(st.tableMode(a), '', 'tabellenmodus je Artikel: rückgängig');
+    hist.redo();
+    st.setTableMode(b, 'zauber');
+    eq([st.tableMode(a), st.tableMode(b)], ['imageAll', ''], 'tabellenmodus je Artikel: wiederholt, ungültiger Wert = wie Buch');
+    const obj = PF.fromStore(st);
+    eq([obj.articles[0].tables, 'tables' in obj.articles[1], obj.options.tables], ['imageAll', false, 'readable'], 'format 2.4: articles[].tables geschrieben');
+    const rp = PF.parse(PF.stringify(obj));
+    const s2 = new W2E.Store(); s2.applyProject(rp.project);
+    eq([rp.warnings, s2.tableMode(a), s2.tableMode(b)], [[], 'imageAll', ''], 'format 2.4: articles[].tables gelesen');
+    const bad = PF.parse('{"format":"wikinachepub-project","formatVersion":"2.4","articles":[{"lang":"de","title":"A","tables":"bunt"}],"options":{"tables":"imageAll"}}');
+    const s3 = new W2E.Store(); s3.applyProject(bad.project);
+    eq([bad.warnings.length, s3.tableMode('de:A'), bad.project.options.tables, 'tables' in PF.fromStore(s3).articles[0]], [1, '', 'imageAll', false], 'format 2.4: ungültiger Artikel-Tabellenmodus → Warnung');
+    const k = st.rekeyArticle(a, 'de', 'Liste hoher Türme');
+    eq([st.tableMode(k), st.tableMode(a)], ['imageAll', ''], 'tabellenmodus je Artikel: folgt einer Weiterleitung');
+    // Kachelung: 60 Zeilen à 10 Zeichen nach einer Kopfzeile; rowspan über Zeile 25/26 verhindert dort den Schnitt
+    const cell = { first: true };
+    const grid = Array.from({ length: 61 }, () => [cell, cell]);
+    grid[26] = [{ first: false }, cell];
+    eq(TT.chunks(grid, 1, () => 10), [[1, 27], [27, 52], [52, 61]], 'tabellenbild: Kacheln an rowspan-freien Grenzen');
+    eq(TT.chunks(grid.slice(0, 5), 1, () => 1000), [[1, 4], [4, 5]], 'tabellenbild: Kacheln nach Textmenge');
+    eq(TT.chunks([[cell]], 1, () => 1), [], 'tabellenbild: nur Kopfzeile → keine Datenkachel');
+    eq([TT.scale(900, 720), TT.scale(400, 720), TT.scale(1800, 300)], [1.875, 1.5, 3], 'tabellenbild: Skalierung je Stufe');
+    const SE = W2E.SizeEstimator;
+    ok(SE.estimateRef({ kind: 'table', rows: 26, cols: 6, chars: 1500 }, 3) > SE.estimateRef({ kind: 'table', rows: 5, cols: 3, chars: 100 }, 3), 'tabellenbild: Größenschätzung wächst mit der Tabelle');
+    eq(Planner.dryResolveImage({ kind: 'table' }).href, 'images/table_0000.png', 'tabellenbild: Platzhalter für die Größenberechnung');
   }
 
   const introPage = W2E.IntroText.page({ lang: 'de', title: T.introduction, text: '## Worum es geht\nEin *kurzer* Text.' });

@@ -86,7 +86,7 @@ Ausführliche Anleitung: [docs/BENUTZERHANDBUCH.md](docs/BENUTZERHANDBUCH.md), K
 - **Mehrsprachig:** de, en und jede andere Wikipedia-Sprache, frei mischbar. Artikel werden eindeutig als `lang:Titel` geführt.
 - **Kuratierung:** filterbare Auswahl, Drag & Drop, direkte Eingabe der Positionsnummer, Mehrfachauswahl zum gemeinsamen Verschieben oder Sortieren als Block, Statusanzeige, Warnung ab 250 Artikeln, Hinweis auf Kapitel mit breiten Tabellen.
 - **Reader-Presets:** Generisch (Standard), Kindle, Kobo, Tolino/PocketBook, Xteink X3/X4, Apple Books, Desktop. Formeln wahlweise als PNG, natives MathML oder (Xteink) im Fließtext als Text, Tabellen- und CSS-Profile je Gerät.
-- **Tabellen** wahlweise wie im Original, **lesefreundlich** (breite Tabellen als Datensätze, auch mit verbundenen Zellen und mehrzeiligen Kopfzeilen) oder entfernt. Navigationsboxen wie „Teil einer Serie über …“ werden entfernt.
+- **Tabellen** wahlweise wie im Original, **lesefreundlich** (breite Tabellen als Datensätze, auch mit verbundenen Zellen und mehrzeiligen Kopfzeilen), **als Bild** (breite oder alle Tabellen; zoombar, überall gleich dargestellt, mit Alternativtext) oder entfernt – für das ganze Buch und abweichend je Kapitel in der Vorschau. Navigationsboxen wie „Teil einer Serie über …“ werden entfernt.
 - **Eigene Einleitung** mit einfacher Formatierung und optionalem Autor, der in den Metadaten und im Quellenanhang genannt wird.
 - **Eigene Texte** als zusätzliche Kapitel, frei zwischen den Artikeln positionierbar, mit derselben Formatierung und optionalem Autor.
 - **Inhalt:**
@@ -334,7 +334,7 @@ Detailed instructions: [docs/USER_GUIDE.md](docs/USER_GUIDE.md), chapter 1.
 - **Multilingual:** de, en and any other Wikipedia language, freely mixed. Articles are uniquely identified as `lang:Title`.
 - **Curation:** filterable selection, drag & drop, typing a position number, multi-selection to move or sort entries together as a block, status display, warning from 250 articles, hint on chapters with wide tables.
 - **Reader presets:** Generic (default), Kindle, Kobo, Tolino/PocketBook, Xteink X3/X4, Apple Books, Desktop. Formulas as PNG, native MathML or (Xteink) inline as text, table and CSS profiles per device.
-- **Tables** as in the original, **reader-friendly** (wide tables as records, also with merged cells and multi-row headers) or removed. Navigation boxes such as “Part of a series on …” are removed.
+- **Tables** as in the original, **reader-friendly** (wide tables as records, also with merged cells and multi-row headers), **as images** (wide or all tables; zoomable, identical on every reader, with alternative text) or removed – for the whole book and, if needed, differently per chapter in the preview. Navigation boxes such as “Part of a series on …” are removed.
 - **Your own introduction** with simple formatting and an optional author, who is named in the metadata and in the sources appendix.
 - **Custom texts** as additional chapters, placed anywhere between the articles, with the same formatting and an optional author.
 - **Content:**

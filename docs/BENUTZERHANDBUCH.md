@@ -149,7 +149,8 @@ Unter **Buch-Inhalt** steht das spätere Inhaltsverzeichnis.
 - **Eigener Text:** fügt ein selbst geschriebenes Kapitel hinzu (Abschnitt 4.2).
 - **Status:** „wartet“ und „lädt …“ zeigen den Ladefortschritt. „Fehler“ zeigt beim Überfahren mit der Maus den Grund. **Erneut laden** versucht fehlgeschlagene Artikel noch einmal.
 - Neben jedem Artikel steht seine (geschätzte) Größe im E-Book.
-- **„breite Tabelle“:** Dieser Hinweis erscheint, wenn ein Kapitel Tabellen mit 5 oder mehr Spalten enthält, die auf E-Readern schwer lesbar sein können. Ein Klick öffnet die Kapitelvorschau. Abhilfe schafft die Option **Tabellen → Lesefreundlich** (Abschnitt 5.7).
+- **„breite Tabelle“:** Dieser Hinweis erscheint, wenn ein Kapitel Tabellen mit 5 oder mehr Spalten enthält, die auf E-Readern schwer lesbar sein können. Ein Klick öffnet die Kapitelvorschau; dort lässt sich der Tabellenmodus für dieses Kapitel ändern. Abhilfe schafft z. B. **Lesefreundlich** oder **Als Bild** (Abschnitt 5.7).
+- **„Tabellen: …“:** Für dieses Kapitel gilt ein eigener Tabellenmodus (Abschnitt 5.7). Ein Klick öffnet die Vorschau.
 
 Artikel werden im Hintergrund geladen, sobald sie im Buch sind.
 
@@ -288,9 +289,21 @@ Wikipedia-Tabellen sind oft breit, z. B. Listen mit Bild-, Datums-, Orts- und Be
 | **Wie Preset** (Standard) | Das Preset entscheidet: Tolino/PocketBook wandelt breite Tabellen in Datensätze um, Apple und Desktop behalten sie wie im Original, die übrigen zeigen kompakte Tabellen. |
 | **Original** | Tabellen bleiben weitgehend wie in Wikipedia. |
 | **Lesefreundlich** | Tabellen ab 5 Spalten werden zu Datensätzen untereinander. Die erste Spalte wird zum fett gedruckten Titel, die übrigen Spalten erscheinen als „Spalte: Wert“, Bilder ohne Beschriftung. Mehrzeilige Kopfzeilen werden zusammengefasst (z. B. „COS – Ref.“), über mehrere Zeilen verbundene Zellen werden in jedem Datensatz wiederholt. **Empfohlen für E-Reader.** |
+| **Als Bild (breite Tabellen)** | Tabellen ab 5 Spalten (Xteink: ab 4) werden zu Bildern. Sie sehen auf jedem Reader gleich aus und lassen sich dort meist durch Antippen vergrößern. Schmale Tabellen bleiben Text. |
+| **Als Bild (alle Tabellen)** | Alle Datentabellen werden zu Bildern. |
 | **Entfernen** | Datentabellen werden durch einen kurzen Hinweis „[Tabelle ausgelassen]“ ersetzt. |
 
 Infoboxen sind von dieser Einstellung nie betroffen. Schmale Tabellen mit weniger als 5 Spalten bleiben auch bei „Lesefreundlich“ Tabellen.
+
+**Tabellen als Bild** im Detail:
+
+- Die Tabellenüberschrift steht weiterhin als Text über dem Bild. Lange Tabellen werden auf mehrere Bilder verteilt (je etwa 25 Zeilen), die Kopfzeile steht auf jedem Bild.
+- Bilder in den Zellen und Formeln kommen mit ins Tabellenbild. Ihre Bildnachweise stehen wie gewohnt in „Quellen und Lizenzen“.
+- Jedes Bild hat einen Alternativtext mit Überschrift, Zeilen- und Spaltenzahl und den Spaltennamen, z. B. für Vorlesefunktionen.
+- Der Text in den Bildern ist nicht durchsuchbar und nicht markierbar, Links in der Tabelle entfallen, und die Schriftgröße des Readers wirkt nicht darauf. Sehr breite Tabellen werden auf kleinen Displays klein; dann im Reader hineinzoomen oder „Lesefreundlich“ wählen.
+- Die Bildgröße richtet sich nach der Bildqualität (Abschnitt 5.5). Bei Stufe 0 (keine Bilder) oder wenn der Browser die Tabelle nicht als Bild erzeugen kann, erscheinen breite Tabellen als Datensätze; das Protokoll meldet das.
+
+**Je Kapitel abweichend:** Öffne die Kapitelvorschau (👁 oder Klick auf den Hinweis „breite Tabelle“) und wähle oben unter **Tabellen in diesem Kapitel** einen anderen Modus. „Wie im Buch“ übernimmt wieder die Einstellung unter Weitere Optionen. Die Vorschau zeigt das Ergebnis sofort, auch die Tabellenbilder. Kapitel mit eigenem Modus tragen im Buch-Inhalt den Hinweis „Tabellen: …“. Die Auswahl lässt sich rückgängig machen und wird in der Projektdatei gespeichert.
 
 ## 6. Cover
 

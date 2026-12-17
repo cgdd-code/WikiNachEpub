@@ -584,6 +584,26 @@
     r = tx({ options: { tables: 'remove' } });
     check('1.7: Entfernen ersetzt Datentabellen durch Hinweis', !r.xhtml.includes('<table') && r.stats.tablesRemoved === 3 && r.xhtml.includes('[Tabelle ausgelassen: Konkordanz]'), String(r.stats.tablesRemoved));
     check('1.7: Entfernen hält Fließtext', r.xhtml.includes('Einleitungstext des Artikels.'));
+    // --- 2.7: Tabellen als Bild
+    r = tx({ options: { tables: 'image' } });
+    d = parseX(r.xhtml);
+    const tRefs = (x) => x.refs.filter((y) => y.kind === 'table');
+    check('2.7: Als Bild (breite): XHTML wohlgeformt', !d.getElementsByTagName('parsererror').length);
+    check('2.7: Als Bild (breite): zwei breite Tabellen als Bild, schmale bleibt', r.stats.tablesImaged === 2 && tRefs(r).length === 2 && (r.xhtml.match(/<table/g) || []).length === 1
+      && (r.xhtml.match(/<img [^>]*class="table-img"/g) || []).length === 2 && r.stats.wideTables === 0, `${r.stats.tablesImaged}/${tRefs(r).length}`);
+    check('2.7: Beschriftung bleibt Text über dem Bild', r.xhtml.includes('<p class="table-img-cap">Konkordanz</p>'));
+    check('2.7: Alt-Text mit Größe und Spalten', tRefs(r)[0].alt.startsWith('Tabelle, 3 Zeilen, 6 Spalten. Spalten: Name, Image, Location') && r.xhtml.includes('alt="Konkordanz. Tabelle, 2 Zeilen, 5 Spalten. Spalten: Inscription, COS – Ref., COS – Title'), tRefs(r)[0].alt);
+    check('2.7: Tabellen-HTML bereinigt (Whitelist, Kopfzeile)', /^<table xmlns="http:\/\/www\.w3\.org\/1999\/xhtml" class="wikitable">/.test(tRefs(r)[0].html) && tRefs(r)[0].html.includes('<th>Significance</th>') && !tRefs(r)[0].html.includes('sortable'), tRefs(r)[0].html.slice(0, 200));
+    r = tx({ options: { tables: 'imageAll' } });
+    check('2.7: Als Bild (alle): auch die schmale Tabelle', r.stats.tablesImaged === 3 && !r.xhtml.includes('<table'), String(r.stats.tablesImaged));
+    r = tx({ options: { tables: 'imageAll', imageLevel: 0 } });
+    check('2.7: Bildstufe 0: breite Tabellen als Datensätze, schmale bleibt', r.stats.tablesImaged === 0 && r.stats.tablesLinearized === 2 && !tRefs(r).length && (r.xhtml.match(/<table/g) || []).length === 1);
+    r = sanitizer.process(tabular, { ...ctxBase({ options: { tables: 'image' } }), resolveImage: (ref) => (ref.kind === 'table' ? null : W.Planner.dryResolveImage(ref)) });
+    check('2.7: Rendern fehlgeschlagen → Datensätze', r.stats.tableFallback === 2 && r.stats.tablesLinearized === 2 && !tRefs(r).length && r.xhtml.includes('class="tl-row"'), `${r.stats.tableFallback}/${r.stats.tablesLinearized}`);
+    const longRows = Array.from({ length: 60 }, (_, i) => `<tr><td>Turm ${i + 1}</td><td>Ort</td><td>${1800 + i}</td><td>${100 + i} m</td><td>Stahl</td></tr>`).join('');
+    r = sanitizer.process(`<div class="mw-parser-output"><table class="wikitable"><tbody><tr><th>Name</th><th>Ort</th><th>Jahr</th><th>Höhe</th><th>Material</th></tr>${longRows}</tbody></table></div>`, ctxBase({ options: { tables: 'image' } }));
+    check('2.7: lange Tabelle in Kacheln mit wiederholter Kopfzeile', tRefs(r).length === 3 && tRefs(r).every((x) => x.html.includes('<th>Name</th>')) && tRefs(r)[2].alt.endsWith('(Teil 3 von 3)')
+      && tRefs(r)[1].html.includes('Turm 26') && !tRefs(r)[1].html.includes('Turm 25<'), tRefs(r).map((x) => x.rows).join(','));
 
     // --- Live-API
     const resolved = await api.resolveTitles('de', ['Satz_des_Pythagoras', 'Pythagoreischer Lehrsatz', 'Gibtesnichtxyz123'].map(W.Util.normalizeTitle));
@@ -808,6 +828,45 @@
       out(`EPUB-BEGIN ${entry.name}`);
       for (let i = 0; i < b64.length; i += 60000) out('EPUB-DATA ' + b64.slice(i, i + 60000));
       out(`EPUB-END ${entry.name}`);
+    }
+    // --- 2.7: Tabellen als Bild nur für ein Kapitel (über die Vorschau), Rendern, Export
+    {
+      const ik = store.book.find((k) => !W.Store.isTextKey(k) && /inscriptions/i.test(k));
+      check('2.7: Inscriptions noch im Buch', !!ik);
+      window.w2eUi.openPreview(ik);
+      check('2.7: Vorschau zeigt Auswahl „Tabellen in diesem Kapitel“', await waitFor(() => !$('previewTools').hidden && $('previewTables').options.length === 6, 5000) && $('previewTables').value === '');
+      $('previewTables').value = 'image';
+      $('previewTables').dispatchEvent(new Event('change'));
+      check('2.7: Tabellenmodus nur für dieses Kapitel gesetzt', store.tableMode(ik) === 'image' && store.options.tables === 'readable');
+      const imgsIn = () => Array.from($('previewHost').shadowRoot.querySelectorAll('img.table-img'));
+      check('2.7: Vorschau zeigt gerenderte Tabellenbilder', await waitFor(() => imgsIn().length >= 4 && imgsIn().every((im) => im.src.startsWith('blob:') && im.complete && im.naturalWidth > 0), 60000), String(imgsIn().length));
+      $('btnPreviewClose').click();
+      check('2.7: Badge „Tabellen: …“ in der Buchliste', await waitFor(() => /Tabellen: breite als Bild|tables: wide as images/.test(document.querySelector(`#bookList li[data-key="${CSS.escape(ik)}"] .hints`).textContent), 5000));
+      await estimator.run();
+      const st3 = estimator.chapterStats(ik);
+      check('2.7: Statistik: breite Tabellen als Bild', st3 && st3.tablesImaged >= 4 && st3.wideTables === 0 && st3.tablesLinearized === 0, JSON.stringify(st3));
+      const ixh = sanitizer.process(store.articles.get(ik).html, W.Planner.context(store, store.articles.get(ik), { resolveImage: W.Planner.dryResolveImage, hrefMap: new Map() })).xhtml;
+      check('2.7: Kapitel bindet die Tabellenbilder ein', (ixh.match(/<img [^>]*class="table-img"/g) || []).length >= st3.tablesImaged && !parseX(ixh).getElementsByTagName('parsererror').length, String((ixh.match(/<img [^>]*class="table-img"/g) || []).length));
+      const tref = estimator.cache.get(ik).refs.find((x) => x.kind === 'table' && x.images.length);
+      const rr = tref ? await processor.render(tref, store.options.imageLevel) : null;
+      check('2.7: Tabellenbild mit Zellbildern gerendert', rr && rr.bytes > 2000 && /^image\/(png|jpeg)$/.test(rr.mime) && /^width:\d+(\.\d)?em$/.test(rr.style) && !processor.tableUnsupported, rr ? `${rr.width}x${rr.height} ${rr.bytes} B` : 'kein Bild');
+      await exporter.prepare({ signal: undefined, progress: () => {} });
+      const before = estimator.compute();
+      const t0 = performance.now();
+      const res = await exporter.build({ signal: undefined, progress: () => {} });
+      const entry = { name: 'inscriptions-table-images', size: res.size, chapters: res.chapters, images: res.images, prepared: Math.round(before.total), preparedExact: before.exact, ms: Math.round(performance.now() - t0) };
+      result.exports.push(entry);
+      check('2.7: Größe mit Tabellenbildern nach Vorbereitung exakt (±2 %)', before.exact && Math.abs(res.size - before.total) <= before.total * 0.02, `${(before.total / 1e6).toFixed(3)} MB berechnet, tatsächlich ${(res.size / 1e6).toFixed(3)} MB`);
+      const text = new TextDecoder('latin1').decode(new Uint8Array(await res.blob.arrayBuffer()));
+      check('2.7: Tabellenbilder im Paket', /OEBPS\/images\/table_0001\.(png|jpg)/.test(text));
+      const saved = JSON.parse(W.ProjectFormat.stringify(W.ProjectFormat.fromStore(store)));
+      check('2.7: Projektdatei enthält den Tabellenmodus des Kapitels', saved.articles.some((x) => /inscriptions/i.test(x.title) && x.tables === 'image'));
+      out('EXPORT ' + JSON.stringify(entry));
+      const b64 = await toB64(res.blob);
+      out(`EPUB-BEGIN ${entry.name}`);
+      for (let i = 0; i < b64.length; i += 60000) out('EPUB-DATA ' + b64.slice(i, i + 60000));
+      out(`EPUB-END ${entry.name}`);
+      store.setTableMode(ik, '');
     }
     check('Formel-Rendering verfügbar', !processor.mathUnsupported);
     const errs = logger.entries.filter((e) => e.level === 'error').map((e) => e.message);

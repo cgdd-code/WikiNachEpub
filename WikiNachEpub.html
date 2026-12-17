@@ -373,6 +373,8 @@ dialog.preview-dialog { width: min(920px, calc(100vw - 24px)); max-width: none; 
 dialog.preview-dialog[open] { display: flex; flex-direction: column; }
 .preview-note { margin: 0; padding: 6px 16px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--border); }
 .preview-host { flex: 1; min-height: 0; overflow: auto; background: #e6e8ec; }
+.preview-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.preview-tools select { max-width: 100%; }
 #previewTitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 dialog.intro-dialog { width: min(760px, calc(100vw - 24px)); max-width: none; max-height: min(92vh, 1000px); padding: 0; }
 dialog.intro-dialog[open] { display: flex; flex-direction: column; }
@@ -685,6 +687,8 @@ dialog.help-dialog[open] { display: flex; flex-direction: column; }
               <option value="preset" data-i18n="tables.preset">Wie Preset</option>
               <option value="keep" data-i18n="tables.keep">Original</option>
               <option value="readable" data-i18n="tables.readable">Lesefreundlich (breite Tabellen als Datensätze)</option>
+              <option value="image" data-i18n="tables.image">Als Bild (breite Tabellen)</option>
+              <option value="imageAll" data-i18n="tables.imageAll">Als Bild (alle Tabellen)</option>
               <option value="remove" data-i18n="tables.remove">Entfernen</option>
             </select>
           </label>
@@ -888,6 +892,11 @@ dialog.help-dialog[open] { display: flex; flex-direction: column; }
     <button type="button" class="btn small icon-only" id="btnPreviewClose" data-i18n-aria="common.close" aria-label="Schließen"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
   </div>
   <p class="preview-note" data-i18n="preview.note">Vorschau mit den aktuellen Einstellungen.</p>
+  <div class="preview-tools" id="previewTools" hidden>
+    <label for="previewTables" data-i18n="preview.tables">Tabellen in diesem Kapitel</label>
+    <select id="previewTables"></select>
+    <span class="muted small" id="previewTablesHint"></span>
+  </div>
   <div class="preview-host" id="previewHost"></div>
 </dialog>
 
@@ -1510,7 +1519,7 @@ Apache License
 <p>Unter <strong>Buch-Inhalt</strong> steht das spätere Inhaltsverzeichnis.</p>
 <ul><li><strong>Reihenfolge ändern:</strong> per Drag &amp; Drop am Griff ⋮⋮, mit den Pfeil-Buttons oder über die <strong>Positionsnummer</strong>: Klicke auf die Nummer vor dem Eintrag, tippe die gewünschte Position ein (z. B. <code>12</code>) und drücke Enter. Der Eintrag springt direkt an diese Stelle; Escape bricht ab.</li><li><strong>Mehrere Einträge gemeinsam bearbeiten:</strong> Mit dem Kästchen am Zeilenanfang wählst du Einträge aus, mit Umschalt-Klick einen ganzen Bereich, mit <strong>Alle</strong> über der Liste alles. Sobald etwas ausgewählt ist, erscheint über der Liste eine Leiste mit:<ul><li><strong>▲ / ▼:</strong> die Auswahl als Block um einen Platz verschieben,</li><li><strong>an Position … Verschieben:</strong> die Auswahl als zusammenhängenden Block ab der angegebenen Position einfügen,</li><li><strong>A–Z:</strong> die Auswahl alphabetisch sortieren und als Block ab der Position ihres ersten Eintrags zusammenfassen (Beispiel: Ausgewählt sind die Plätze 3, 7 und 12 – danach stehen die drei sortiert auf den Plätzen 3 bis 5),</li><li><strong>Entfernen</strong> und <strong>Auswahl aufheben</strong>.</li></ul></li></ul>
 <p>Auch die Positionsnummer und Drag &amp; Drop wirken auf die ganze Auswahl, wenn der bewegte Eintrag ausgewählt ist. Die Auswahl selbst wird nicht gespeichert.</p>
-<ul><li><strong>Entfernen:</strong> mit ✕. <strong>A–Z</strong> in der Kopfzeile sortiert das ganze Buch alphabetisch, <strong>Leeren</strong> entfernt alle Einträge.</li><li><strong>Eigener Text:</strong> fügt ein selbst geschriebenes Kapitel hinzu (Abschnitt 4.2).</li><li><strong>Status:</strong> „wartet“ und „lädt …“ zeigen den Ladefortschritt. „Fehler“ zeigt beim Überfahren mit der Maus den Grund. <strong>Erneut laden</strong> versucht fehlgeschlagene Artikel noch einmal.</li><li>Neben jedem Artikel steht seine (geschätzte) Größe im E-Book.</li><li><strong>„breite Tabelle“:</strong> Dieser Hinweis erscheint, wenn ein Kapitel Tabellen mit 5 oder mehr Spalten enthält, die auf E-Readern schwer lesbar sein können. Ein Klick öffnet die Kapitelvorschau. Abhilfe schafft die Option <strong>Tabellen → Lesefreundlich</strong> (Abschnitt 5.7).</li></ul>
+<ul><li><strong>Entfernen:</strong> mit ✕. <strong>A–Z</strong> in der Kopfzeile sortiert das ganze Buch alphabetisch, <strong>Leeren</strong> entfernt alle Einträge.</li><li><strong>Eigener Text:</strong> fügt ein selbst geschriebenes Kapitel hinzu (Abschnitt 4.2).</li><li><strong>Status:</strong> „wartet“ und „lädt …“ zeigen den Ladefortschritt. „Fehler“ zeigt beim Überfahren mit der Maus den Grund. <strong>Erneut laden</strong> versucht fehlgeschlagene Artikel noch einmal.</li><li>Neben jedem Artikel steht seine (geschätzte) Größe im E-Book.</li><li><strong>„breite Tabelle“:</strong> Dieser Hinweis erscheint, wenn ein Kapitel Tabellen mit 5 oder mehr Spalten enthält, die auf E-Readern schwer lesbar sein können. Ein Klick öffnet die Kapitelvorschau; dort lässt sich der Tabellenmodus für dieses Kapitel ändern. Abhilfe schafft z. B. <strong>Lesefreundlich</strong> oder <strong>Als Bild</strong> (Abschnitt 5.7).</li><li><strong>„Tabellen: …“:</strong> Für dieses Kapitel gilt ein eigener Tabellenmodus (Abschnitt 5.7). Ein Klick öffnet die Vorschau.</li></ul>
 <p>Artikel werden im Hintergrund geladen, sobald sie im Buch sind.</p>
 <p><strong>Kapitelvorschau:</strong> Das Auge 👁 neben einem Artikel öffnet eine Vorschau des Kapitels, so wie es mit den aktuellen Einstellungen und dem CSS des gewählten Presets ins E-Book kommt. Mit den Pfeilen (oder ← →) blätterst du durch alle Kapitel. Bilder stammen in der Vorschau direkt von Wikipedia, und Formeln werden als MathML angezeigt; im E-Book sind sie je nach Preset skaliert bzw. Bilder.</p>
 <p><strong>Projekt speichern und öffnen:</strong> Mit <strong>Speichern</strong> und <strong>Öffnen</strong> sicherst du die Zusammenstellung als Projektdatei bzw. lädst sie wieder (siehe Kapitel 12).</p>
@@ -1556,8 +1565,11 @@ Apache License
 <p>Am Ende jedes E-Books steht der Hinweis <strong>„Erstellt mit WikiNachEpub“</strong>. Er enthält das App-Icon, die genaue Programmversion, das Erstellungsdatum und die Projektseite https://github.com/cgdd-code/WikiNachEpub. Normalerweise ist er der letzte Abschnitt von „Quellen und Lizenzen“. Im Modus „Privat“ bildet er eine eigene kurze Schlussseite. Bei Bildqualität 0 entfällt das Icon, der Text bleibt.</p>
 <h3 id="help-sec-5-7">5.7 Tabellen</h3>
 <p>Wikipedia-Tabellen sind oft breit, z. B. Listen mit Bild-, Datums-, Orts- und Beschreibungsspalten. Auf einem 6-Zoll-Reader werden solche Tabellen sehr schmal und schwer lesbar. Unter <strong>Weitere Optionen → Tabellen</strong> wählst du die Darstellung:</p>
-<table><thead><tr><th>Einstellung</th><th>Wirkung</th></tr></thead><tbody><tr><td><strong>Wie Preset</strong> (Standard)</td><td>Das Preset entscheidet: Tolino/PocketBook wandelt breite Tabellen in Datensätze um, Apple und Desktop behalten sie wie im Original, die übrigen zeigen kompakte Tabellen.</td></tr><tr><td><strong>Original</strong></td><td>Tabellen bleiben weitgehend wie in Wikipedia.</td></tr><tr><td><strong>Lesefreundlich</strong></td><td>Tabellen ab 5 Spalten werden zu Datensätzen untereinander. Die erste Spalte wird zum fett gedruckten Titel, die übrigen Spalten erscheinen als „Spalte: Wert“, Bilder ohne Beschriftung. Mehrzeilige Kopfzeilen werden zusammengefasst (z. B. „COS – Ref.“), über mehrere Zeilen verbundene Zellen werden in jedem Datensatz wiederholt. <strong>Empfohlen für E-Reader.</strong></td></tr><tr><td><strong>Entfernen</strong></td><td>Datentabellen werden durch einen kurzen Hinweis „[Tabelle ausgelassen]“ ersetzt.</td></tr></tbody></table>
+<table><thead><tr><th>Einstellung</th><th>Wirkung</th></tr></thead><tbody><tr><td><strong>Wie Preset</strong> (Standard)</td><td>Das Preset entscheidet: Tolino/PocketBook wandelt breite Tabellen in Datensätze um, Apple und Desktop behalten sie wie im Original, die übrigen zeigen kompakte Tabellen.</td></tr><tr><td><strong>Original</strong></td><td>Tabellen bleiben weitgehend wie in Wikipedia.</td></tr><tr><td><strong>Lesefreundlich</strong></td><td>Tabellen ab 5 Spalten werden zu Datensätzen untereinander. Die erste Spalte wird zum fett gedruckten Titel, die übrigen Spalten erscheinen als „Spalte: Wert“, Bilder ohne Beschriftung. Mehrzeilige Kopfzeilen werden zusammengefasst (z. B. „COS – Ref.“), über mehrere Zeilen verbundene Zellen werden in jedem Datensatz wiederholt. <strong>Empfohlen für E-Reader.</strong></td></tr><tr><td><strong>Als Bild (breite Tabellen)</strong></td><td>Tabellen ab 5 Spalten (Xteink: ab 4) werden zu Bildern. Sie sehen auf jedem Reader gleich aus und lassen sich dort meist durch Antippen vergrößern. Schmale Tabellen bleiben Text.</td></tr><tr><td><strong>Als Bild (alle Tabellen)</strong></td><td>Alle Datentabellen werden zu Bildern.</td></tr><tr><td><strong>Entfernen</strong></td><td>Datentabellen werden durch einen kurzen Hinweis „[Tabelle ausgelassen]“ ersetzt.</td></tr></tbody></table>
 <p>Infoboxen sind von dieser Einstellung nie betroffen. Schmale Tabellen mit weniger als 5 Spalten bleiben auch bei „Lesefreundlich“ Tabellen.</p>
+<p><strong>Tabellen als Bild</strong> im Detail:</p>
+<ul><li>Die Tabellenüberschrift steht weiterhin als Text über dem Bild. Lange Tabellen werden auf mehrere Bilder verteilt (je etwa 25 Zeilen), die Kopfzeile steht auf jedem Bild.</li><li>Bilder in den Zellen und Formeln kommen mit ins Tabellenbild. Ihre Bildnachweise stehen wie gewohnt in „Quellen und Lizenzen“.</li><li>Jedes Bild hat einen Alternativtext mit Überschrift, Zeilen- und Spaltenzahl und den Spaltennamen, z. B. für Vorlesefunktionen.</li><li>Der Text in den Bildern ist nicht durchsuchbar und nicht markierbar, Links in der Tabelle entfallen, und die Schriftgröße des Readers wirkt nicht darauf. Sehr breite Tabellen werden auf kleinen Displays klein; dann im Reader hineinzoomen oder „Lesefreundlich“ wählen.</li><li>Die Bildgröße richtet sich nach der Bildqualität (Abschnitt 5.5). Bei Stufe 0 (keine Bilder) oder wenn der Browser die Tabelle nicht als Bild erzeugen kann, erscheinen breite Tabellen als Datensätze; das Protokoll meldet das.</li></ul>
+<p><strong>Je Kapitel abweichend:</strong> Öffne die Kapitelvorschau (👁 oder Klick auf den Hinweis „breite Tabelle“) und wähle oben unter <strong>Tabellen in diesem Kapitel</strong> einen anderen Modus. „Wie im Buch“ übernimmt wieder die Einstellung unter Weitere Optionen. Die Vorschau zeigt das Ergebnis sofort, auch die Tabellenbilder. Kapitel mit eigenem Modus tragen im Buch-Inhalt den Hinweis „Tabellen: …“. Die Auswahl lässt sich rückgängig machen und wird in der Projektdatei gespeichert.</p>
 <h2 id="help-sec-6">6. Cover</h2>
 <p>Wähle oben im Bereich <strong>Cover</strong> zuerst die Art des Covers:</p>
 <table><thead><tr><th>Art</th><th>Grundlage</th></tr></thead><tbody><tr><td><strong>Artikelbilder</strong></td><td>Bilder eines Artikels aus deinem Buch (6.1)</td></tr><tr><td><strong>Grafik</strong></td><td>kein Bild: Farben, Verläufe, Muster und Formen mit den Texten aus den Metadaten (6.2)</td></tr><tr><td><strong>Eigene Bilder</strong></td><td>bis zu vier Bilder von deinem Rechner (6.3)</td></tr></tbody></table>
@@ -1674,7 +1686,7 @@ Apache License
 <p><strong>Book contents</strong> is the future table of contents.</p>
 <ul><li><strong>Reorder:</strong> drag the ⋮⋮ handle, use the arrow buttons or type a <strong>position number</strong>: click the number in front of the entry, type the desired position (e.g. <code>12</code>) and press Enter. The entry jumps straight to that place; Escape cancels.</li><li><strong>Working on several entries at once:</strong> the check box at the start of a row selects an entry, shift-click selects a whole range, <strong>All</strong> above the list selects everything. As soon as something is selected, a bar above the list offers:<ul><li><strong>▲ / ▼:</strong> move the selection one place as a block,</li><li><strong>to position … Move:</strong> insert the selection as a contiguous block at the given position,</li><li><strong>A–Z:</strong> sort the selection alphabetically and group it as a block at the position of its first entry (example: positions 3, 7 and 12 are selected – afterwards the three are sorted on positions 3 to 5),</li><li><strong>Remove</strong> and <strong>Clear selection</strong>.</li></ul></li></ul>
 <p>The position number and drag &amp; drop also move the whole selection when the entry you move is selected. The selection itself is not saved.</p>
-<ul><li><strong>Remove:</strong> click ✕. <strong>A–Z</strong> in the header sorts the whole book alphabetically, <strong>Clear</strong> removes all entries.</li><li><strong>Custom text:</strong> adds a chapter you write yourself (section 4.2).</li><li><strong>Status:</strong> "waiting" and "loading …" show progress. Hover "Error" to see the reason. <strong>Reload</strong> retries failed articles.</li><li>Each article shows its (estimated) size in the e-book.</li><li><strong>“wide table”:</strong> this badge appears when a chapter contains tables with 5 or more columns that may be hard to read on e-readers. Click it to open the chapter preview. The option <strong>Tables → Reader-friendly</strong> helps (section 5.7).</li></ul>
+<ul><li><strong>Remove:</strong> click ✕. <strong>A–Z</strong> in the header sorts the whole book alphabetically, <strong>Clear</strong> removes all entries.</li><li><strong>Custom text:</strong> adds a chapter you write yourself (section 4.2).</li><li><strong>Status:</strong> "waiting" and "loading …" show progress. Hover "Error" to see the reason. <strong>Reload</strong> retries failed articles.</li><li>Each article shows its (estimated) size in the e-book.</li><li><strong>“wide table”:</strong> this badge appears when a chapter contains tables with 5 or more columns that may be hard to read on e-readers. Click it to open the chapter preview, where you can change the table mode for this chapter, e.g. to <strong>Reader-friendly</strong> or <strong>As image</strong> (section 5.7).</li><li><strong>“tables: …”:</strong> this chapter has its own table mode (section 5.7). Click it to open the preview.</li></ul>
 <p>Articles load in the background as soon as they are in the book.</p>
 <p><strong>Chapter preview:</strong> the eye 👁 next to an article opens a preview of the chapter as it will appear in the e-book with the current settings and the selected preset's CSS. Use the arrows (or ← →) to page through all chapters. In the preview, images come directly from Wikipedia and formulas are shown as MathML; in the e-book they are scaled or turned into images depending on the preset.</p>
 <p><strong>Saving and opening projects:</strong> <strong>Save</strong> and <strong>Open</strong> store the compilation as a project file or load it again (see chapter 12).</p>
@@ -1720,8 +1732,11 @@ Apache License
 <p>Every e-book ends with a <strong>“Made with WikiNachEpub”</strong> note. It contains the app icon, the exact program version, the creation date and the project page https://github.com/cgdd-code/WikiNachEpub. Normally it is the last section of “Sources and Licenses”. In “Private” mode it forms a short closing page of its own. At image quality 0 the icon is left out; the text remains.</p>
 <h3 id="help-sec-5-7">5.7 Tables</h3>
 <p>Wikipedia tables are often wide, e.g. lists with image, date, location and description columns. On a 6-inch reader such tables become very narrow and hard to read. Choose how they appear under <strong>More options → Tables</strong>:</p>
-<table><thead><tr><th>Setting</th><th>Effect</th></tr></thead><tbody><tr><td><strong>As preset</strong> (default)</td><td>The preset decides: Tolino/PocketBook turns wide tables into records, Apple and Desktop keep them close to the original, the others show compact tables.</td></tr><tr><td><strong>Original</strong></td><td>Tables stay close to Wikipedia.</td></tr><tr><td><strong>Reader-friendly</strong></td><td>Tables with 5 or more columns become records listed one below the other. The first column becomes a bold title, the other columns appear as “Column: value”, images without a label. Multi-row headers are combined (e.g. “COS – Ref.”), cells spanning several rows are repeated in each record. <strong>Recommended for e-readers.</strong></td></tr><tr><td><strong>Remove</strong></td><td>Data tables are replaced by a short note “[Table omitted]”.</td></tr></tbody></table>
+<table><thead><tr><th>Setting</th><th>Effect</th></tr></thead><tbody><tr><td><strong>As preset</strong> (default)</td><td>The preset decides: Tolino/PocketBook turns wide tables into records, Apple and Desktop keep them close to the original, the others show compact tables.</td></tr><tr><td><strong>Original</strong></td><td>Tables stay close to Wikipedia.</td></tr><tr><td><strong>Reader-friendly</strong></td><td>Tables with 5 or more columns become records listed one below the other. The first column becomes a bold title, the other columns appear as “Column: value”, images without a label. Multi-row headers are combined (e.g. “COS – Ref.”), cells spanning several rows are repeated in each record. <strong>Recommended for e-readers.</strong></td></tr><tr><td><strong>As image (wide tables)</strong></td><td>Tables with 5 or more columns (Xteink: 4 or more) become images. They look the same on every reader, and most readers let you tap them to zoom in. Narrow tables stay text.</td></tr><tr><td><strong>As image (all tables)</strong></td><td>All data tables become images.</td></tr><tr><td><strong>Remove</strong></td><td>Data tables are replaced by a short note “[Table omitted]”.</td></tr></tbody></table>
 <p>Infoboxes are never affected by this setting. Narrow tables with fewer than 5 columns stay tables even with “Reader-friendly”.</p>
+<p><strong>Tables as images</strong> in detail:</p>
+<ul><li>The table caption stays text above the image. Long tables are split into several images (about 25 rows each), with the header row on every image.</li><li>Images and formulas in the cells become part of the table image. Their image credits appear in “Sources and Licenses” as usual.</li><li>Each image has an alternative text with the caption, the number of rows and columns and the column names, e.g. for read-aloud features.</li><li>The text in the images cannot be searched or selected, links in the table are dropped, and the reader's font size does not affect it. Very wide tables become small on small screens; zoom in on the reader or choose “Reader-friendly”.</li><li>The image size follows the image quality (section 5.5). At level 0 (no images), or if the browser cannot turn the table into an image, wide tables appear as records instead; the log reports this.</li></ul>
+<p><strong>Different per chapter:</strong> Open the chapter preview (👁 or click the “wide table” badge) and choose another mode under <strong>Tables in this chapter</strong> at the top. “As in the book” goes back to the setting under More options. The preview shows the result straight away, including the table images. Chapters with their own mode show the badge “tables: …” in the book contents. The choice can be undone and is saved in the project file.</p>
 <h2 id="help-sec-6">6. Cover</h2>
 <p>At the top of the <strong>Cover</strong> section, first choose the type of cover:</p>
 <table><thead><tr><th>Type</th><th>Based on</th></tr></thead><tbody><tr><td><strong>Article images</strong></td><td>images from an article in your book (6.1)</td></tr><tr><td><strong>Graphic</strong></td><td>no image: colours, gradients, patterns and shapes with the texts from the metadata (6.2)</td></tr><tr><td><strong>Own images</strong></td><td>up to four images from your computer (6.3)</td></tr></tbody></table>
@@ -1861,8 +1876,10 @@ const COVER_EST_BYTES = 260000;
  *            'linearize' (breite Tabellen ≥ 5 Spalten werden zu Datensätzen)
  *            'keep' (Tabellen weitgehend wie im Original)
  *            'remove' (Datentabellen werden durch einen Hinweis ersetzt; nur über die Option „Tabellen“)
- *            Die Option options.tables ('preset' | 'keep' | 'readable' | 'remove') überschreibt den
- *            Wert des Presets, siehe Planner.effectivePreset.
+ *            'image' / 'image-all' (breite bzw. alle Datentabellen als PNG-Bild; nur über die Option)
+ *            Die Option options.tables ('preset' | 'keep' | 'readable' | 'image' | 'imageAll' | 'remove')
+ *            überschreibt den Wert des Presets, Store.tableModes je Artikel wiederum die Option,
+ *            siehe Planner.effectivePreset/Planner.context.
  *  wideTable optional: ab dieser Spaltenzahl gilt eine Tabelle als breit (Standard ContentSanitizer.WIDE_TABLE)
  *  level     empfohlene Bild-Qualitätsstufe
  */
@@ -1906,11 +1923,11 @@ const DEFAULT_OPTIONS = Object.freeze({
   imageLevel: 3,
   attribution: 'full',   // 'full' | 'end' | 'private'
   coverTitle: true,
-  tables: 'preset',      // 'preset' | 'keep' | 'readable' | 'remove'
+  tables: 'preset',      // 'preset' | 'keep' | 'readable' | 'image' | 'imageAll' | 'remove'
 });
 
 /** Option „Tabellen“ → Tabellenmodus der Pipeline ('preset' übernimmt den Wert des Presets). */
-const TABLE_MODES = Object.freeze({ keep: 'keep', readable: 'linearize', remove: 'remove' });
+const TABLE_MODES = Object.freeze({ keep: 'keep', readable: 'linearize', image: 'image', imageAll: 'image-all', remove: 'remove' });
 
 /** Texte, die ins E-Book geschrieben werden (Sprache = Hauptsprache des Buches). */
 const BOOK_TEXTS = Object.freeze({
@@ -1942,6 +1959,7 @@ const BOOK_TEXTS = Object.freeze({
     customTextsNote: 'Die folgenden Kapitel wurden von der Herausgeberin bzw. dem Herausgeber dieser Zusammenstellung oder den genannten Personen verfasst. Sie sind nicht Teil der Wikipedia-Inhalte und stehen nicht automatisch unter der Lizenz CC BY-SA.',
     rightsTexts: (a) => `Eigene Texte: ${a}.`,
     tableOmitted: 'Tabelle ausgelassen',
+    table: 'Tabelle', tableSize: (r, c) => `${r} Zeilen, ${c} Spalten`, tableColumns: 'Spalten', tablePart: (i, n) => `Teil ${i} von ${n}`,
   },
   en: {
     toc: 'Table of Contents', landmarks: 'Landmarks', cover: 'Cover', start: 'Start',
@@ -1971,6 +1989,7 @@ const BOOK_TEXTS = Object.freeze({
     customTextsNote: 'The following chapters were written by the editor of this compilation or by the persons named. They are not part of the Wikipedia content and are not automatically licensed under CC BY-SA.',
     rightsTexts: (a) => `Custom texts: ${a}.`,
     tableOmitted: 'Table omitted',
+    table: 'Table', tableSize: (r, c) => `${r} rows, ${c} columns`, tableColumns: 'Columns', tablePart: (i, n) => `part ${i} of ${n}`,
   },
 });
 const bookTexts = (lang) => BOOK_TEXTS[lang] || BOOK_TEXTS.en;
@@ -2089,12 +2108,20 @@ const UI_TEXTS = {
     'intro.add': 'Einleitung hinzufügen', 'intro.edit': 'Einleitung bearbeiten', 'intro.dialogTitle': 'Einleitung bearbeiten', 'intro.done': 'Fertig',
     'intro.rowTitle': 'Eigener Text vor dem ersten Kapitel – erscheint im E-Book als Seite „Einleitung“',
     'tables.label': 'Tabellen', 'tables.preset': 'Wie Preset', 'tables.keep': 'Original', 'tables.readable': 'Lesefreundlich (breite Tabellen als Datensätze)', 'tables.remove': 'Entfernen',
+    'tables.image': 'Als Bild (breite Tabellen)', 'tables.imageAll': 'Als Bild (alle Tabellen)',
+    'tables.hint.image': 'Tabellen ab 5 Spalten werden zu Bildern: überall gleiche Darstellung, im Reader zoombar, aber nicht durchsuchbar und ohne Links.',
+    'tables.hint.imageAll': 'Alle Datentabellen werden zu Bildern: überall gleiche Darstellung, im Reader zoombar, aber nicht durchsuchbar und ohne Links.',
+    'tables.mode.image': 'breite Tabellen als Bild', 'tables.mode.image-all': 'alle Tabellen als Bild', 'tables.mode.remove': 'Tabellen entfernt',
+    'tables.image.short': 'breite als Bild', 'tables.imageAll.short': 'alle als Bild',
+    'preview.tables': 'Tabellen in diesem Kapitel', 'preview.tables.book': 'Wie im Buch ({mode})',
+    'preview.tables.hint': 'Gilt nur für dieses Kapitel und wird in der Projektdatei gespeichert.',
+    'book.tableMode': 'Tabellen: {mode}', 'book.tableModeTitle': 'Für dieses Kapitel gilt ein eigener Tabellenmodus. Klicken öffnet die Vorschau, dort lässt er sich ändern.',
     'tables.hint.preset': 'Das Preset verwendet: {mode}.', 'tables.hint.keep': 'Tabellen bleiben weitgehend wie in Wikipedia – auf kleinen Bildschirmen oft schwer lesbar.',
     'tables.hint.readable': 'Tabellen ab 5 Spalten werden zu untereinander stehenden Datensätzen (empfohlen für E-Reader).', 'tables.hint.remove': 'Datentabellen werden durch einen kurzen Hinweis ersetzt. Infoboxen bleiben erhalten.',
     'tables.mode.compact': 'kompakte Tabellen', 'tables.mode.linearize': 'breite Tabellen als Datensätze', 'tables.mode.keep': 'Tabellen wie im Original',
     'tables.short': 'Tabellen: {mode}', 'tables.keep.short': 'Original', 'tables.readable.short': 'lesefreundlich', 'tables.remove.short': 'entfernt',
     'book.wideTables': (p) => (Number(p.n) === 1 ? 'breite Tabelle' : `${p.n} breite Tabellen`),
-    'book.wideTablesTitle': 'Dieses Kapitel enthält Tabellen mit 5 oder mehr Spalten, die auf E-Readern schwer lesbar sein können. Klicken öffnet die Vorschau. Abhilfe: Weitere Optionen → Tabellen → Lesefreundlich.',
+    'book.wideTablesTitle': 'Dieses Kapitel enthält Tabellen mit 5 oder mehr Spalten, die auf E-Readern schwer lesbar sein können. Klicken öffnet die Vorschau; dort lässt sich der Tabellenmodus für dieses Kapitel ändern (z. B. Lesefreundlich oder Als Bild).',
     'meta.bookTitle': 'Buchtitel', 'meta.creator': 'Autor / Urheber', 'meta.publisher': 'Herausgeber',
     'meta.languages': 'Sprache(n)', 'meta.languagesHint': 'ISO-Codes, kommagetrennt', 'meta.date': 'Datum', 'meta.datePh': 'JJJJ-MM-TT',
     'meta.description': 'Beschreibung', 'meta.identifier': 'Identifier (UUID)', 'meta.uuidTitle': 'Neue UUID erzeugen',
@@ -2178,6 +2205,8 @@ const UI_TEXTS = {
     'log.coverFailed': 'Cover konnte nicht erzeugt werden.', 'log.coverFailedExport': 'Cover konnte nicht erzeugt werden – das E-Book wird ohne Cover erstellt.',
     'log.licensesFailed': 'Bildlizenzen konnten nicht vollständig abgerufen werden.',
     'log.mathFallback': '{n} Formel(n) wurden als vereinfachter Text statt als Bild eingefügt.',
+    'log.table': 'Tabelle „{alt}“', 'log.tableUnsupported': 'Tabellen können in diesem Browser nicht als Bild gerendert werden – sie werden als Datensätze ausgegeben.',
+    'log.tableFallback': '{n} Tabelle(n) konnten nicht als Bild erzeugt werden und stehen als Datensätze im E-Book.',
 
     'err.aborted': 'Vorgang abgebrochen', 'err.network': 'Netzwerkfehler', 'err.badJson': 'Ungültige Antwort der Wikipedia-API',
     'err.noCategory': 'Die Kategorie „{title}“ existiert in {lang}.wikipedia.org nicht.', 'err.badParse': 'Artikel „{title}“ konnte nicht geladen werden.',
@@ -2449,12 +2478,20 @@ const UI_TEXTS = {
     'intro.add': 'Add introduction', 'intro.edit': 'Edit introduction', 'intro.dialogTitle': 'Edit introduction', 'intro.done': 'Done',
     'intro.rowTitle': 'Your own text before the first chapter – appears in the e-book as the “Introduction” page',
     'tables.label': 'Tables', 'tables.preset': 'As preset', 'tables.keep': 'Original', 'tables.readable': 'Reader-friendly (wide tables as records)', 'tables.remove': 'Remove',
+    'tables.image': 'As image (wide tables)', 'tables.imageAll': 'As image (all tables)',
+    'tables.hint.image': 'Tables with 5 or more columns become images: they look the same everywhere and can be zoomed in the reader, but are not searchable and have no links.',
+    'tables.hint.imageAll': 'All data tables become images: they look the same everywhere and can be zoomed in the reader, but are not searchable and have no links.',
+    'tables.mode.image': 'wide tables as images', 'tables.mode.image-all': 'all tables as images', 'tables.mode.remove': 'tables removed',
+    'tables.image.short': 'wide as images', 'tables.imageAll.short': 'all as images',
+    'preview.tables': 'Tables in this chapter', 'preview.tables.book': 'As in the book ({mode})',
+    'preview.tables.hint': 'Applies to this chapter only and is saved in the project file.',
+    'book.tableMode': 'tables: {mode}', 'book.tableModeTitle': 'This chapter has its own table mode. Click to open the preview, where you can change it.',
     'tables.hint.preset': 'The preset uses: {mode}.', 'tables.hint.keep': 'Tables stay close to Wikipedia – often hard to read on small screens.',
     'tables.hint.readable': 'Tables with 5 or more columns become records listed one below the other (recommended for e-readers).', 'tables.hint.remove': 'Data tables are replaced by a short note. Infoboxes are kept.',
     'tables.mode.compact': 'compact tables', 'tables.mode.linearize': 'wide tables as records', 'tables.mode.keep': 'tables as in the original',
     'tables.short': 'tables: {mode}', 'tables.keep.short': 'original', 'tables.readable.short': 'reader-friendly', 'tables.remove.short': 'removed',
     'book.wideTables': (p) => (Number(p.n) === 1 ? 'wide table' : `${p.n} wide tables`),
-    'book.wideTablesTitle': 'This chapter contains tables with 5 or more columns that may be hard to read on e-readers. Click to open the preview. Remedy: More options → Tables → Reader-friendly.',
+    'book.wideTablesTitle': 'This chapter contains tables with 5 or more columns that may be hard to read on e-readers. Click to open the preview, where you can change the table mode for this chapter (e.g. Reader-friendly or As image).',
     'meta.bookTitle': 'Title', 'meta.creator': 'Author / creator', 'meta.publisher': 'Publisher',
     'meta.languages': 'Language(s)', 'meta.languagesHint': 'ISO codes, comma-separated', 'meta.date': 'Date', 'meta.datePh': 'YYYY-MM-DD',
     'meta.description': 'Description', 'meta.identifier': 'Identifier (UUID)', 'meta.uuidTitle': 'Generate new UUID',
@@ -2538,6 +2575,8 @@ const UI_TEXTS = {
     'log.coverFailed': 'The cover could not be created.', 'log.coverFailedExport': 'The cover could not be created – the e-book is created without a cover.',
     'log.licensesFailed': 'Image licences could not be retrieved completely.',
     'log.mathFallback': '{n} formula(s) were inserted as simplified text instead of an image.',
+    'log.table': 'table “{alt}”', 'log.tableUnsupported': 'This browser cannot render tables as images – they are written as records instead.',
+    'log.tableFallback': '{n} table(s) could not be turned into an image and appear as records in the e-book.',
 
     'err.aborted': 'Operation cancelled', 'err.network': 'Network error', 'err.badJson': 'Invalid response from the Wikipedia API',
     'err.noCategory': 'The category “{title}” does not exist on {lang}.wikipedia.org.', 'err.badParse': 'Article “{title}” could not be loaded.',
@@ -3037,6 +3076,8 @@ class Store extends Emitter {
     /** Eigene Texte (Mini-Markdown wie die Einleitung), frei in `book` positionierbar: key → {key, title, text, author}. */
     this.texts = new Map();
     this.textSeq = 0;
+    /** Tabellenmodus je Artikel (Schlüssel aus TABLE_MODES außer 'preset'), überschreibt options.tables: key → mode. */
+    this.tableModes = {};
     /** Unbekannte Felder geladener Projektdateien (Round-Trip, siehe ProjectFormat). */
     this.projectExtras = ProjectFormat.emptyExtras();
   }
@@ -3108,6 +3149,7 @@ class Store extends Emitter {
     this.metaDirty = new Set(snap.metaDirty);
     this.sources = snap.sources.map((x) => ({ ...x }));
     this.intro = { ...Store.emptyIntro(), ...(snap.intro || {}) };
+    this.tableModes = { ...(snap.tableModes || {}) };
     this.emit('book');
     this.emit('options', '*');
     this.emit('cover');
@@ -3119,9 +3161,11 @@ class Store extends Emitter {
   /** Übernimmt ein geprüftes Projekt (ProjectFormat.parse) als neues Buch. */
   applyProject(p) {
     const keys = [];
+    this.tableModes = {};
     for (const a of p.articles) {
       const rec = this.ensureArticle(a.lang, a.title, a.displayTitle ? { displayTitle: a.displayTitle } : {});
       if (!keys.includes(rec.key)) keys.push(rec.key);
+      if (a.tables && Store.isTableMode(a.tables)) this.tableModes[rec.key] = a.tables;
     }
     // Eigene Texte an ihre Positionen in der Gesamtreihenfolge einsortieren (aufsteigend, damit Positionen stimmen)
     this.texts = new Map();
@@ -3183,6 +3227,10 @@ class Store extends Emitter {
       return newKey;
     }
     this.articles.delete(oldKey);
+    if (this.tableModes[oldKey]) {
+      this.tableModes = { ...this.tableModes, [newKey]: this.tableModes[oldKey] };
+      delete this.tableModes[oldKey];
+    }
     a.key = newKey;
     a.title = Util.normalizeTitle(newTitle);
     this.articles.set(newKey, a);
@@ -3315,6 +3363,20 @@ class Store extends Emitter {
     if (this.options[name] === value) return;
     this.options[name] = value;
     this.emit('options', name);
+  }
+  /** Erlaubte Tabellenmodi je Artikel (wie options.tables, ohne 'preset'). */
+  static isTableMode(mode) { return Object.prototype.hasOwnProperty.call(TABLE_MODES, mode); }
+  /** Tabellenmodus eines Artikels ('' = wie Buch). */
+  tableMode(key) { return this.tableModes[key] || ''; }
+  /** Setzt den Tabellenmodus eines Artikels; '' (oder ungültig) = wie Buch. */
+  setTableMode(key, mode) {
+    const next = Store.isTableMode(mode) ? mode : '';
+    if (this.tableMode(key) === next) return;
+    const modes = { ...this.tableModes };
+    if (next) modes[key] = next;
+    else delete modes[key];
+    this.tableModes = modes;
+    this.emit('options', 'tableModes');
   }
   /**
    * cover: { mode ('article' | 'graphic' | 'upload'),
@@ -3475,7 +3537,7 @@ const ProjectFormat = {
   /** Frühere Kennung (Formatversion 1.x, als das Programm „wiki2epub“ hieß) – wird weiterhin gelesen. */
   LEGACY_FORMATS: ['wiki2epub-project'],
   MAJOR: 2,
-  MINOR: 3,
+  MINOR: 4,
   FILE_SUFFIX: '.wikinachepub.json',
   MIME: 'application/json',
   SOURCE_TYPES: ['category', 'base', 'manual'],
@@ -3520,6 +3582,9 @@ const ProjectFormat = {
         const o = { ...(ex.articles.get(a.key) || {}), lang: a.lang, title: a.title };
         if (a.displayTitle && a.displayTitle !== a.title) o.displayTitle = a.displayTitle;
         if (a.revid) o.revid = a.revid;
+        const tm = store.tableMode(a.key);
+        if (tm) o.tables = tm;
+        else delete o.tables;
         return o;
       }),
       sources: store.sources.map((s) => {
@@ -3605,8 +3670,13 @@ const ProjectFormat = {
       const key = Util.articleKey(lang, title);
       if (seen.has(key)) continue;
       seen.add(key);
-      articles.push({ key, lang, title, displayTitle: typeof a.displayTitle === 'string' ? a.displayTitle : '' });
-      const extra = ProjectFormat.unknown(a, ['lang', 'title', 'displayTitle', 'revid']);
+      let tables = '';
+      if (a.tables != null) {
+        if (Store.isTableMode(a.tables)) tables = a.tables;
+        else warnings.push(t('proj.warn.badOption', { name: `articles[${title}].tables`, value: String(a.tables) }));
+      }
+      articles.push({ key, lang, title, displayTitle: typeof a.displayTitle === 'string' ? a.displayTitle : '', ...(tables ? { tables } : {}) });
+      const extra = ProjectFormat.unknown(a, ['lang', 'title', 'displayTitle', 'revid', 'tables']);
       if (Object.keys(extra).length) ex.articles.set(key, extra);
     }
 
@@ -4294,6 +4364,7 @@ class History extends Emitter {
       book: [...s.book], options: { ...s.options }, cover: s.cover, metadata: { ...s.metadata },
       metaDirty: [...s.metaDirty], sources: s.sources.map((x) => ({ ...x })), intro: { ...s.intro },
       texts: [...s.texts.values()].map((x) => ({ ...x })),
+      tableModes: { ...s.tableModes },
     };
   }
   sig(snap) {
@@ -4361,7 +4432,7 @@ class History extends Emitter {
       return [added ? t('hist.added', { n: added }) : '', removed ? t('hist.removed', { n: removed }) : ''].filter(Boolean).join(', ');
     }
     if (a.book.join('\n') !== b.book.join('\n')) return t('hist.order');
-    if (JSON.stringify(a.options) !== JSON.stringify(b.options)) return t('hist.options');
+    if (JSON.stringify(a.options) !== JSON.stringify(b.options) || JSON.stringify(a.tableModes || {}) !== JSON.stringify(b.tableModes || {})) return t('hist.options');
     if (a.cover !== b.cover) return t('hist.cover');
     if (JSON.stringify(a.metadata) !== JSON.stringify(b.metadata) || a.metaDirty.join() !== b.metaDirty.join()) return t('hist.meta');
     if (JSON.stringify(a.intro || {}) !== JSON.stringify(b.intro || {})) return t('hist.intro');
@@ -4835,6 +4906,48 @@ const MathTools = {
   },
 };
 
+/**
+ * Tabellen als Bild (Option „Tabellen: Als Bild“, Ref-Art 'table'): Maße, Kachelung langer
+ * Tabellen und Platzhalter für Zellbilder. Gerendert wird in ImageProcessor.renderTable.
+ */
+const TableTools = {
+  /** Layoutbreite in CSS-px, auf die eine Tabelle beim Rendern höchstens umbricht. */
+  MAX_WIDTH: 720,
+  /** Schriftgröße beim Rendern (CSS-px); daraus folgt die Anzeigebreite im E-Book in em. */
+  FONT_PX: 15,
+  /** Höchste Bildhöhe in Pixeln (lange Tabellen werden vorher in Kacheln geteilt). */
+  MAX_HEIGHT: 6000,
+  /** Kachelgröße: höchstens so viele Datenzeilen bzw. Zeichen Text je Bild. */
+  CHUNK_ROWS: 25,
+  CHUNK_CHARS: 2500,
+  PLACEHOLDER: 'w2e-img:',
+  /** Leeres GIF für Zellbilder, die nicht geladen werden konnten. */
+  BLANK: 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==',
+  /** Skalierung CSS-px → Bildpixel: etwa das 1,5-Fache der Bildbreite der Stufe, mindestens 1,5, höchstens 3. */
+  scale(levelWidth, cssW) { return Math.max(1.5, Math.min(3, (levelWidth * 1.5) / Math.max(1, cssW))); },
+  /**
+   * Zeilenbereiche [start, end) der Kacheln für die Datenzeilen ab head. Geschnitten wird nur
+   * vor Zeilen, in die kein rowspan von oben hineinragt (grid wie ContentSanitizer.tableGrid).
+   * textLen(r): Textlänge der Zeile r.
+   */
+  chunks(grid, head, textLen) {
+    const out = [];
+    let start = head;
+    let chars = 0;
+    for (let r = head; r < grid.length; r++) {
+      const clean = grid[r].every((g) => !g || g.first);
+      if (r > start && clean && (r - start >= TableTools.CHUNK_ROWS || chars >= TableTools.CHUNK_CHARS)) {
+        out.push([start, r]);
+        start = r;
+        chars = 0;
+      }
+      chars += textLen(r);
+    }
+    if (grid.length > start) out.push([start, grid.length]);
+    return out;
+  },
+};
+
 /** Annähernde Textdarstellung von MathML (Fallback, wenn kein Bild möglich ist). */
 const MathFallback = {
   RELOPS: /^[=+<>≤≥≠≈≡∼≅−×·÷→←↔⇒⇐⇔∈∉⊂⊃⊆⊇∪∩±∓∧∨]$/,
@@ -5000,7 +5113,7 @@ class ContentSanitizer {
   process(html, ctx) {
     const { options, preset } = ctx;
     const { doc, root } = this.parse(html);
-    const stats = { images: 0, imagesSkipped: 0, icons: 0, media: 0, math: 0, mathFallback: 0, mathText: 0, boxesRemoved: 0, wideTables: 0, tablesLinearized: 0, tablesRemoved: 0 };
+    const stats = { images: 0, imagesSkipped: 0, icons: 0, media: 0, math: 0, mathFallback: 0, mathText: 0, boxesRemoved: 0, wideTables: 0, tablesLinearized: 0, tablesRemoved: 0, tablesImaged: 0, tableFallback: 0 };
     const refs = [];
     const refIds = new Set();
     const addRef = (r) => { if (!refIds.has(r.id)) { refIds.add(r.id); refs.push(r); } };
@@ -5011,11 +5124,15 @@ class ContentSanitizer {
     this.filterSections(root, options);
     if (options.scope === 'article') this.removeReferences(root);
     this.normalizeFigures(doc, root);
+    const wide = ContentSanitizer.wideTable(preset);
+    // Tabellen als Bild vor der Bild-/Formelverarbeitung: Zellbilder und MathML gehen ins Tabellenbild ein
+    const imageMode = preset.tables === 'image' || preset.tables === 'image-all';
+    const fallback = imageMode ? this.tableImages(doc, root, ctx, addRef, stats, wide) : null;
     this.processImages(doc, root, ctx, addRef, stats);
     this.processMath(doc, root, ctx, addRef, stats);
-    const wide = ContentSanitizer.wideTable(preset);
     if (preset.tables === 'linearize') this.linearizeTables(doc, root, stats, wide);
     else if (preset.tables === 'remove') this.removeTables(doc, root, ctx.lang, stats);
+    else if (fallback && fallback.size) this.linearizeTables(doc, root, stats, wide, fallback);
     stats.wideTables = this.dataTables(root).filter((tb) => this.tableGrid(tb).width >= wide).length;
     this.removeEmpty(root);
     const ids = this.buildIdMap(root);
@@ -5190,7 +5307,8 @@ class ContentSanitizer {
   processImages(doc, root, ctx, addRef, stats) {
     const level = ctx.options.imageLevel;
     for (const img of Array.from(root.querySelectorAll('img'))) {
-      if (!img.isConnected) continue;
+      // Tabellenbilder (tableImages) sind bereits aufgelöst
+      if (!img.isConnected || img.classList.contains('table-img')) continue;
       const ref = ImageRefs.fromImg(img, ctx.lang);
       if (!ref || ref.skip) {
         if (ref && ref.skip === 'icon') stats.icons++;
@@ -5305,26 +5423,15 @@ class ContentSanitizer {
    * mehrzeilige Kopfzeilen zu Spaltennamen „Gruppe – Spalte“ kombiniert. Die erste Spalte wird zum
    * Titel des Datensatzes, reine Bildzellen erscheinen ohne Beschriftung.
    */
-  linearizeTables(doc, root, stats, wide = ContentSanitizer.WIDE_TABLE) {
-    const label = (cell) => cell.textContent.replace(/\s+/g, ' ').trim();
+  linearizeTables(doc, root, stats, wide = ContentSanitizer.WIDE_TABLE, only = null) {
     const hasContent = (n) => !!(n.textContent.trim() || n.querySelector('img,math'));
     for (const t of this.dataTables(root)) {
-      if (t.closest('table.infobox')) continue;
+      if (t.closest('table.infobox') || (only && !only.has(t))) continue;
       const { rows, grid, width } = this.tableGrid(t);
       if (rows.length < 2 || width < wide) continue;
-      let h = 0;
-      while (h < rows.length - 1 && grid[h].length && grid[h].every((g) => g && g.cell.tagName === 'TH')) h++;
+      const h = this.headRows(grid);
       if (!h) continue;
-      const headers = [];
-      for (let c = 0; c < width; c++) {
-        const parts = [];
-        for (let r = 0; r < h; r++) {
-          const g = grid[r][c];
-          const l = g ? label(g.cell) : '';
-          if (l && parts[parts.length - 1] !== l) parts.push(l);
-        }
-        headers.push(parts.join(' – '));
-      }
+      const headers = this.tableHeaders(grid, h, width);
       const wrap = doc.createElement('div');
       wrap.className = 'table-linear';
       if (t.caption && t.caption.textContent.trim()) {
@@ -5375,6 +5482,106 @@ class ContentSanitizer {
       if (stats) stats.tablesLinearized++;
     }
   }
+  /** Zahl der führenden Kopfzeilen (nur th-Zellen; mindestens eine Datenzeile bleibt). */
+  headRows(grid) {
+    let h = 0;
+    while (h < grid.length - 1 && grid[h].length && grid[h].every((g) => g && g.cell.tagName === 'TH')) h++;
+    return h;
+  }
+  /** Spaltennamen aus den Kopfzeilen; mehrzeilige Köpfe werden zu „Gruppe – Spalte“ kombiniert. */
+  tableHeaders(grid, h, width) {
+    const label = (cell) => cell.textContent.replace(/\s+/g, ' ').trim();
+    const headers = [];
+    for (let c = 0; c < width; c++) {
+      const parts = [];
+      for (let r = 0; r < h; r++) {
+        const g = grid[r][c];
+        const l = g ? label(g.cell) : '';
+        if (l && parts[parts.length - 1] !== l) parts.push(l);
+      }
+      headers.push(parts.join(' – '));
+    }
+    return headers;
+  }
+
+  /**
+   * Option „Tabellen als Bild“: Datentabellen (Modus 'image' nur breite, 'image-all' alle, Infoboxen nie)
+   * werden zu Bildreferenzen (kind 'table'). Lange Tabellen werden in Kacheln mit wiederholter Kopfzeile
+   * geteilt; die Beschriftung bleibt als Text über dem Bild. Liefert die Tabellen, für die kein Bild
+   * möglich ist (Bildstufe 0, Rendern fehlgeschlagen) – sie werden danach als Datensätze ausgegeben.
+   */
+  tableImages(doc, root, ctx, addRef, stats, wide) {
+    const all = ctx.preset.tables === 'image-all';
+    const T = bookTexts(ctx.lang);
+    const fallback = new Set();
+    const text = (n) => n.textContent.replace(/\s+/g, ' ').trim();
+    for (const t of this.dataTables(root)) {
+      if (t.closest('table.infobox')) continue;
+      const { rows, grid, width } = this.tableGrid(t);
+      if (!rows.length || !width || (!all && width < wide)) continue;
+      if (!(ctx.options.imageLevel > 0)) { fallback.add(t); continue; }
+      const h = this.headRows(grid);
+      const rowText = (r) => [...new Set(grid[r].filter((g) => g && g.first).map((g) => g.cell))].reduce((n, c) => n + c.textContent.length, 0);
+      let pieces = TableTools.chunks(grid, h, rowText);
+      if (!pieces.length) pieces = [[h, h]];
+      const headers = this.tableHeaders(grid, h, width).filter(Boolean);
+      const cap = t.caption ? text(t.caption) : '';
+      const dataRows = rows.length - h;
+      const baseAlt = `${cap ? cap + '. ' : ''}${T.table}, ${T.tableSize(dataRows, width)}.${headers.length ? ` ${T.tableColumns}: ${headers.join(', ')}` : ''}`;
+      const refs = [];
+      pieces.forEach(([a, b], i) => {
+        const clone = doc.createElement('table');
+        clone.className = 'wikitable';
+        const body = doc.createElement('tbody');
+        for (let r = 0; r < h; r++) body.appendChild(rows[r].cloneNode(true));
+        for (let r = a; r < b; r++) body.appendChild(rows[r].cloneNode(true));
+        clone.appendChild(body);
+        const images = [];
+        for (const img of Array.from(clone.querySelectorAll('img'))) {
+          const ref = ImageRefs.fromImg(img, ctx.lang);
+          if (!ref || ref.skip) { this.removeImage(img); continue; }
+          img.setAttribute('src', TableTools.PLACEHOLDER + images.length);
+          const dw = ref.displayW || 0;
+          if (dw) img.setAttribute('data-w2e-style', `width:${dw}px;height:auto`);
+          images.push(ref);
+        }
+        const html = new XhtmlWriter({ semantic: false }).writeFragment(clone);
+        const part = pieces.length > 1 ? ` (${T.tablePart(i + 1, pieces.length)})` : '';
+        refs.push({
+          kind: 'table', id: 'table:' + Util.hash(html + '|' + images.map((x) => x.id).join('|')), html, images,
+          alt: Util.cleanXmlText(baseAlt.slice(0, 300 - part.length) + part), rows: h + b - a, cols: width,
+          chars: text(clone).length,
+        });
+      });
+      const resolved = refs.map((ref) => ctx.resolveImage(ref));
+      if (resolved.some((res) => !res)) {
+        fallback.add(t);
+        stats.tableFallback++;
+        continue;
+      }
+      const wrap = doc.createElement('div');
+      wrap.className = 'table-img';
+      if (cap) {
+        const p = doc.createElement('p');
+        p.className = 'table-img-cap';
+        while (t.caption.firstChild) p.appendChild(t.caption.firstChild);
+        wrap.appendChild(p);
+      }
+      refs.forEach((ref, i) => {
+        addRef(ref);
+        const img = doc.createElement('img');
+        img.setAttribute('src', resolved[i].href);
+        img.setAttribute('alt', ref.alt);
+        img.setAttribute('class', 'table-img');
+        if (resolved[i].style) img.setAttribute('data-w2e-style', resolved[i].style);
+        wrap.appendChild(img);
+      });
+      t.replaceWith(wrap);
+      stats.tablesImaged++;
+    }
+    return fallback;
+  }
+
   /** Inhalt einer Tabellenzelle als Fragment (Kopie; bei rowspan-Wiederholungen ohne Bilder). */
   cellContent(cell, repeat) {
     const frag = cell.ownerDocument.createDocumentFragment();
@@ -5514,7 +5721,7 @@ class XhtmlWriter {
   static get KEEP_CLASSES() {
     return new Set(['wikitable', 'infobox', 'gallery', 'gallery-item', 'gallery-caption', 'reference', 'references',
       'reflist', 'mw-cite-backlink', 'reference-text', 'math-display', 'math-img', 'math-text', 'figure-img', 'img-s',
-      'img-m', 'img-l', 'table-linear', 'tl-row', 'tl-caption', 'tl-title', 'tl-field', 'tl-img', 'tl-group', 'table-omitted', 'sidebar', 'poem', 'quote', 'cquote', 'templatequote', 'legend',
+      'img-m', 'img-l', 'table-img', 'table-img-cap', 'table-linear', 'tl-row', 'tl-caption', 'tl-title', 'tl-field', 'tl-img', 'tl-group', 'table-omitted', 'sidebar', 'poem', 'quote', 'cquote', 'templatequote', 'legend',
       'hatnote', 'navbox', 'sistersitebox', 'mw-editsection', 'ambox', 'metadata', 'sortable', 'plainlist', 'hlist',
       'nowrap', 'toccolours', 'float-right', 'float-left', 'tright', 'tleft', 'citation', 'cite']);
   }
@@ -5549,6 +5756,19 @@ class XhtmlWriter {
     for (const c of Array.from(root.childNodes)) this.copyNode(c, body, { phrasing: false, inLink: false });
     const xhtml = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE html>\n' + new XMLSerializer().serializeToString(d);
     return { xhtml, headings: this.headings, hasMathML: this.hasMathML };
+  }
+
+  /**
+   * Bereinigte XHTML-Kopie eines einzelnen Elements (gleiche Whitelist wie write), z. B. eine
+   * Tabelle für ImageProcessor.renderTable. Liefert das serialisierte Element.
+   */
+  writeFragment(node) {
+    const d = document.implementation.createDocument(NS.xhtml, 'html', null);
+    this.d = d;
+    const holder = this.el('div');
+    d.documentElement.appendChild(holder);
+    this.copyNode(node, holder, { phrasing: false, inLink: false });
+    return Array.from(holder.childNodes).map((c) => new XMLSerializer().serializeToString(c)).join('');
   }
 
   mapTag(src) {
@@ -5765,6 +5985,7 @@ class ImageProcessor {
     this.renderPromises = new Map();
     this.failed = new Map();
     this.mathUnsupported = false;
+    this.tableUnsupported = false;
   }
   renderKey(ref, level) { return ref.kind === 'math' ? ref.id : `${ref.id}|${level}`; }
   hasRender(ref, level) { return this.renders.has(this.renderKey(ref, level)); }
@@ -5778,7 +5999,9 @@ class ImageProcessor {
     if (this.renderPromises.has(key)) return this.renderPromises.get(key);
     const p = (async () => {
       try {
-        const r = ref.kind === 'math' ? await this.renderMath(ref) : await this.renderImage(ref, level, signal);
+        const r = ref.kind === 'math' ? await this.renderMath(ref)
+          : ref.kind === 'table' ? await this.renderTable(ref, level, signal)
+            : await this.renderImage(ref, level, signal);
         this.renders.set(key, r);
         this.failed.delete(key);
         return r;
@@ -6014,6 +6237,117 @@ class ImageProcessor {
     const em = (px) => String(Math.round((px / 16) * 1000) / 1000);
     const style = `width:${em(W)}em;vertical-align:${depth > 0.5 ? '-' + em(depth) : '0'}em`;
     return { data, mime: 'image/png', ext: 'png', width: canvas.width, height: canvas.height, bytes: data.length, style };
+  }
+
+  /** Stylesheet für Tabellenbilder (nur Klassenselektoren unter .w2e-tr, kein „>“ – steht in XML). */
+  static get TABLE_CSS() {
+    const f = TableTools.FONT_PX;
+    return `.w2e-tr{display:inline-block;max-width:${TableTools.MAX_WIDTH}px;background:#ffffff;color:#000000;font-family:Georgia,'Times New Roman',serif;font-size:${f}px;line-height:1.3}`
+      + '.w2e-tr table{border-collapse:collapse;margin:0;background:#ffffff}'
+      + '.w2e-tr th,.w2e-tr td{border:1px solid #808080;padding:3px 6px;vertical-align:top;text-align:left}'
+      + '.w2e-tr th{background:#e8e8e8;font-weight:bold}'
+      + '.w2e-tr a{color:inherit;text-decoration:none}'
+      + '.w2e-tr img{vertical-align:middle;max-width:100%;height:auto}'
+      + '.w2e-tr sup,.w2e-tr sub{font-size:0.75em;line-height:0}'
+      + '.w2e-tr p,.w2e-tr ul,.w2e-tr ol,.w2e-tr dl{margin:0 0 0.3em 0}.w2e-tr ul,.w2e-tr ol{padding-left:1.2em}'
+      + '.w2e-tr .figure{margin:0}.w2e-tr .caption{font-size:0.85em}';
+  }
+
+  /** Zellbild als Data-URL in etwa doppelter Anzeigegröße (für das Tabellenbild). */
+  async cellImageUrl(ref, signal) {
+    const src = await this.fetchSource(ref, signal);
+    Util.throwIfAborted(signal);
+    const target = Math.max(32, Math.min(TableTools.MAX_WIDTH, ref.displayW || 120) * 2);
+    const pic = src.isSvg ? await this.loadSvg(await src.blob.text(), target, target * 4) : await this.decodeRaster(src.blob);
+    try {
+      const scale = Math.min(1, target / pic.width);
+      const w = Math.max(1, Math.round(pic.width * scale));
+      const h = Math.max(1, Math.round(pic.height * scale));
+      const c = this.canvas(w, h);
+      const x = c.getContext('2d');
+      x.imageSmoothingEnabled = true;
+      x.imageSmoothingQuality = 'high';
+      if (src.isJpeg) { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); }
+      x.drawImage(scale < 0.5 ? this.drawScaled(pic.source, pic.width, pic.height, w, h) : pic.source, 0, 0, w, h);
+      return src.isJpeg ? c.toDataURL('image/jpeg', 0.85) : c.toDataURL('image/png');
+    } finally {
+      pic.close();
+    }
+  }
+
+  /**
+   * Tabelle → PNG (Option „Tabellen als Bild“): Zellbilder werden als Data-URL eingebettet, die
+   * Tabelle in einem Shadow-DOM gemessen (ohne Einfluss der App-Styles) und per SVG-foreignObject
+   * gerastert. Liefert null, wenn der Browser das nicht kann – der Sanitizer gibt die Tabelle
+   * dann als Datensätze aus.
+   */
+  async renderTable(ref, level, signal) {
+    const L = QUALITY_LEVELS[level];
+    if (!L || !L.maxWidth) throw new Error(t('err.noImagesLevel'));
+    if (this.tableUnsupported || typeof document === 'undefined') return null;
+    const urls = await Promise.all((ref.images || []).map((img) => this.cellImageUrl(img, signal).catch((e) => {
+      if (Util.isAbort(e)) throw e;
+      return TableTools.BLANK;
+    })));
+    Util.throwIfAborted(signal);
+    const html = ref.html.replace(new RegExp(`src="${TableTools.PLACEHOLDER}(\\d+)"`, 'g'), (m, i) => `src="${urls[Number(i)] || TableTools.BLANK}"`);
+    const css = ImageProcessor.TABLE_CSS;
+    const inner = `<div xmlns="${NS.xhtml}" class="w2e-tr"><style>${css}</style>${html}</div>`;
+    const tdoc = new DOMParser().parseFromString(inner, 'application/xhtml+xml');
+    if (tdoc.getElementsByTagName('parsererror').length) return null;
+    // Messen
+    let host = document.getElementById('tableHost');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'tableHost';
+      host.style.cssText = `position:absolute;left:-100000px;top:0;visibility:hidden;width:${TableTools.MAX_WIDTH + 400}px`;
+      document.body.appendChild(host);
+      if (host.attachShadow) host.attachShadow({ mode: 'open' });
+    }
+    const root = host.shadowRoot || host;
+    root.textContent = '';
+    const wrap = document.importNode(tdoc.documentElement, true);
+    root.appendChild(wrap);
+    const imgs = Array.from(wrap.getElementsByTagName('img'));
+    await Promise.all(imgs.map((im) => (im.decode ? im.decode().catch(() => {}) : null)));
+    const table = wrap.getElementsByTagName('table')[0];
+    const r = wrap.getBoundingClientRect();
+    const W = Math.ceil(Math.max(r.width, wrap.scrollWidth, table ? table.getBoundingClientRect().width : 0));
+    const H = Math.ceil(Math.max(r.height, wrap.scrollHeight));
+    root.textContent = '';
+    if (!W || !H) return null;
+    let scale = TableTools.scale(L.maxWidth, W);
+    if (H * scale > TableTools.MAX_HEIGHT) scale = Math.max(1, TableTools.MAX_HEIGHT / H);
+    if (H * scale > TableTools.MAX_HEIGHT * 2 || W * scale > 8000) return null;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(W * scale)}" height="${Math.round(H * scale)}" viewBox="0 0 ${W} ${H}">`
+      + `<foreignObject x="0" y="0" width="${W}" height="${H}">${new XMLSerializer().serializeToString(tdoc.documentElement)}</foreignObject></svg>`;
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    try { await img.decode(); } catch (e) { return null; }
+    const canvas = this.canvas(W * scale, H * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    let blob;
+    try {
+      blob = await this.toBlob(canvas, 'image/png');
+    } catch (e) {
+      this.tableUnsupported = true;
+      this.logger.warn(t('log.tableUnsupported'), e.message);
+      return null;
+    }
+    let out = { blob, mime: 'image/png', ext: 'png' };
+    // Viele Fotos in den Zellen: JPEG, falls deutlich kleiner
+    if (ref.images && ref.images.length) {
+      try {
+        const jpeg = await this.toBlob(canvas, 'image/jpeg', 0.9);
+        if (jpeg.size * 2 < blob.size) out = { blob: jpeg, mime: 'image/jpeg', ext: 'jpg' };
+      } catch (e) { /* PNG behalten */ }
+    }
+    const data = new Uint8Array(await out.blob.arrayBuffer());
+    const em = Math.round((W / TableTools.FONT_PX) * 10) / 10;
+    return { data, mime: out.mime, ext: out.ext, width: canvas.width, height: canvas.height, bytes: data.length, style: `width:${em}em` };
   }
 }
 
@@ -7066,6 +7400,9 @@ table.infobox td, table.infobox th { text-align: left; }
 .tl-img img { max-width: 60%; height: auto; }
 .tl-group { font-family: sans-serif; font-weight: bold; margin: 1em 0 0.3em 0; page-break-after: avoid; }
 .table-omitted { font-style: italic; font-size: 0.9em; color: #555555; }
+div.table-img { margin: 0.8em 0; text-align: center; }
+img.table-img { display: block; margin: 0 auto 0.4em auto; max-width: 100%; height: auto; page-break-inside: avoid; }
+.table-img-cap { font-weight: bold; text-align: left; margin: 0 0 0.3em 0; }
 .introduction h2, .custom-text h2 { font-size: 1.15em; }
 .text-author { font-style: italic; margin-top: -0.4em; margin-bottom: 1.2em; }
 .references, .reflist { font-size: 0.82em; }
@@ -7510,6 +7847,7 @@ const Planner = {
   /** Platzhalter gleicher Länge wie die echten Dateinamen (exakte Größenberechnung). */
   dryResolveImage(ref) {
     if (ref.kind === 'math') return { href: 'images/math_0000.png', style: 'width:0.000em;vertical-align:-0.000em' };
+    if (ref.kind === 'table') return { href: 'images/table_0000.png', style: 'width:00.0em' };
     return { href: 'images/img_0000.jpg' };
   },
   /** Kapitelfolge: Buch-Einträge (Artikel und eigene Texte) in Reihenfolge; Texte ohne Inhalt entfallen. */
@@ -7529,8 +7867,15 @@ const Planner = {
     const mode = options && TABLE_MODES[options.tables];
     return mode ? { ...base, tables: mode } : base;
   },
-  context(store, article, { resolveImage, hrefMap }) {
+  /** Optionen für einen Artikel: der Tabellenmodus des Artikels (Store.tableModes) überschreibt options.tables. */
+  articleOptions(store, article) {
     const options = { ...store.options };
+    const mode = article && store.tableMode ? store.tableMode(article.key) : '';
+    if (mode) options.tables = mode;
+    return options;
+  },
+  context(store, article, { resolveImage, hrefMap }) {
+    const options = Planner.articleOptions(store, article);
     return {
       lang: article.lang,
       displayTitle: article.displayTitle || article.title,
@@ -7559,13 +7904,18 @@ class SizeEstimator extends Emitter {
     this.last = null;
     this.schedule = Util.debounce(() => { this.run().catch((e) => console.warn(e)); }, 300);
   }
-  optionsSig() {
-    const o = this.store.options;
+  /**
+   * Options-Signatur des Cache; mit key inklusive des Tabellenmodus dieses Artikels.
+   * bookSig: vorab berechneter Hash der Buchliste (spart die Neuberechnung je Artikel).
+   */
+  optionsSig(key, bookSig = null) {
+    const o = key ? Planner.articleOptions(this.store, { key }) : this.store.options;
     const p = Planner.effectivePreset(o);
     let sig = [o.scope, o.scope === 'sources' && o.dropWeblinks ? 1 : 0, o.keepUi, o.linkMode, o.imageLevel > 0 ? 1 : 0, p.math, p.semantic, p.tables].join('|');
-    if (o.linkMode === 'smart') sig += '|' + Util.hash([...this.store.book].sort().join('\n'));
+    if (o.linkMode === 'smart') sig += '|' + (bookSig || this.bookSig());
     return sig;
   }
+  bookSig() { return Util.hash([...this.store.book].sort().join('\n')); }
   static countImages(html) {
     let n = 0;
     const re = /<img\b[^>]*>/g;
@@ -7585,6 +7935,13 @@ class SizeEstimator extends Emitter {
   static estimateRef(ref, level) {
     if (ref.kind === 'math') return MATH_EST_BYTES;
     const L = QUALITY_LEVELS[level];
+    if (ref.kind === 'table') {
+      // Tabellenbild (PNG, überwiegend weiß): Layoutbreite aus Spaltenzahl, Höhe aus Zeilen und Textmenge
+      const cssW = Math.min(TableTools.MAX_WIDTH, Math.max(240, (ref.cols || 5) * 110));
+      const cssH = 30 + (ref.rows || 10) * 26 + (ref.chars || 0) * 0.35;
+      const sc = TableTools.scale(L.maxWidth, cssW);
+      return Math.max(4000, cssW * sc * Math.min(cssH * sc, TableTools.MAX_HEIGHT) * 0.1);
+    }
     const graphic = ref.isSvg || ref.ext === 'png' || ref.ext === 'gif';
     const bpp = graphic ? 0.05 : ({ 1: 0.087, 2: 0.1, 3: 0.13, 4: 0.19, 5: 0.29 }[level] || 0.13);
     const w = ref.isSvg ? L.maxWidth : Math.min(L.maxWidth, ref.fileW || (ref.displayW ? ref.displayW * 3 : L.maxWidth));
@@ -7601,13 +7958,14 @@ class SizeEstimator extends Emitter {
   async run() {
     const gen = ++this.gen;
     this.emitResult();
-    const sig = this.optionsSig();
+    const bookSig = this.bookSig();
     const hrefMap = Planner.bookHrefMap(this.store);
     const canDeflate = ZipPackager.supportsDeflate();
     for (const key of [...this.store.book]) {
       if (gen !== this.gen) return;
       const a = this.store.articles.get(key);
       if (!a || a.status !== 'ready') continue;
+      const sig = this.optionsSig(key, bookSig);
       const c = this.cache.get(key);
       if (c && c.sig === sig && c.html === a.html) continue;
       try {
@@ -7636,7 +7994,7 @@ class SizeEstimator extends Emitter {
     const level = o.imageLevel;
     const L = QUALITY_LEVELS[level];
     const preset = Planner.effectivePreset(o);
-    const sig = this.optionsSig();
+    const bookSig = this.bookSig();
     const n = store.book.length;
     const chapterOverhead = ZipPackager.entryOverhead('OEBPS/' + Planner.chapterHref(0, n));
     // Kalibrierung an bereits berechneten Kapiteln (komprimierte Größe je Byte HTML bzw. Wikitext)
@@ -7644,7 +8002,7 @@ class SizeEstimator extends Emitter {
     for (const key of store.book) {
       const a = store.articles.get(key);
       const c = this.cache.get(key);
-      if (!a || !c || c.sig !== sig || c.html !== a.html) continue;
+      if (!a || !c || c.sig !== this.optionsSig(key, bookSig) || c.html !== a.html) continue;
       if (a.html) { calHtml += c.compressed; calHtmlBase += a.html.length; }
       if (a.length) { calLen += c.compressed; calLenBase += a.length; }
     }
@@ -7672,7 +8030,7 @@ class SizeEstimator extends Emitter {
       if (!a) continue;
       const c = this.cache.get(key);
       let comp;
-      const exact = !!(c && c.sig === sig && c.html === a.html && a.status === 'ready');
+      const exact = !!(c && c.sig === this.optionsSig(key, bookSig) && c.html === a.html && a.status === 'ready');
       if (exact) {
         comp = c.compressed;
         chaptersExact++;
@@ -7699,7 +8057,7 @@ class SizeEstimator extends Emitter {
       // Kalibrierung der Bildschätzung an bereits skalierten Bildern
       let actual = 0; let predicted = 0; let samples = 0;
       for (const r of refs.values()) {
-        if (r.kind === 'math') continue;
+        if (r.kind !== 'image') continue;
         // bevorzugt dieselbe Stufe, sonst die nächstgelegene bereits skalierte Stufe
         const lv = [1, 2, 3, 4, 5].sort((x, y) => Math.abs(x - level) - Math.abs(y - level)).find((x) => this.processor.hasRender(r, x));
         const rr = lv ? this.processor.getRender(r, lv) : null;
@@ -7716,7 +8074,7 @@ class SizeEstimator extends Emitter {
         } else if (this.processor.hasFailed(r, level)) {
           imagesExact++;
         } else {
-          const e = SizeEstimator.estimateRef(r, level) * (r.kind === 'math' ? 1 : imgRatio);
+          const e = SizeEstimator.estimateRef(r, level) * (r.kind === 'image' ? imgRatio : 1);
           images += e + imgOverhead;
           imagesEst += e;
         }
@@ -7762,7 +8120,7 @@ class SizeEstimator extends Emitter {
   chapterStats(key) {
     const a = this.store.articles.get(key);
     const c = this.cache.get(key);
-    return a && c && c.html === a.html && c.sig === this.optionsSig() ? c.stats || null : null;
+    return a && c && c.html === a.html && c.sig === this.optionsSig(key) ? c.stats || null : null;
   }
 }
 
@@ -7842,13 +8200,13 @@ class ExportService {
   /** Sammelt alle Bild-/Formelreferenzen in Buchreihenfolge (nutzt den Schätzungs-Cache). */
   async collectRefs(articles, hrefMap, signal, progress) {
     const all = new Map();
-    const sig = this.estimator ? this.estimator.optionsSig() : null;
+    const bookSig = this.estimator ? this.estimator.bookSig() : null;
     for (let i = 0; i < articles.length; i++) {
       Util.throwIfAborted(signal);
       const a = articles[i];
       let refs;
       const c = this.estimator && this.estimator.cache.get(a.key);
-      if (c && c.sig === sig && c.html === a.html) refs = c.refs;
+      if (c && c.sig === this.estimator.optionsSig(a.key, bookSig) && c.html === a.html) refs = c.refs;
       else {
         progress(t('prog.analyzing', { i: i + 1, n: articles.length }), (i + 1) / articles.length);
         refs = this.sanitizer.process(a.html, Planner.context(this.store, a, { resolveImage: Planner.dryResolveImage, hrefMap })).refs;
@@ -7873,7 +8231,9 @@ class ExportService {
         if (r) results.set(ref.id, r);
       } catch (e) {
         if (Util.isAbort(e)) throw e;
-        this.logger.warn(t('log.imageSkipped', { name: ref.kind === 'math' ? t('log.formula', { alt: ref.alt.slice(0, 60) }) : ref.name }), e.message);
+        const name = ref.kind === 'math' ? t('log.formula', { alt: ref.alt.slice(0, 60) })
+          : ref.kind === 'table' ? t('log.table', { alt: ref.alt.slice(0, 60) }) : ref.name;
+        this.logger.warn(t('log.imageSkipped', { name }), e.message);
       } finally {
         done++;
         progress(t('prog.scaling', { d: done, t: list.length }), done / list.length);
@@ -7921,15 +8281,14 @@ class ExportService {
 
     const images = [];
     const hrefByRef = new Map();
-    let imgNo = 0;
-    let mathNo = 0;
+    const counters = { img: 0, math: 0, table: 0 };
     for (const { ref } of list) {
       const r = results.get(ref.id);
       if (!r) continue;
-      const isMath = ref.kind === 'math';
-      const num = Util.pad(isMath ? ++mathNo : ++imgNo, 4);
-      const href = `images/${isMath ? 'math' : 'img'}_${num}.${r.ext}`;
-      images.push({ id: `${isMath ? 'math' : 'img'}${num}`, href, mime: r.mime, data: r.data });
+      const kind = ref.kind === 'math' || ref.kind === 'table' ? ref.kind : 'img';
+      const num = Util.pad(++counters[kind], 4);
+      const href = `images/${kind}_${num}.${r.ext}`;
+      images.push({ id: `${kind}${num}`, href, mime: r.mime, data: r.data });
       hrefByRef.set(ref.id, { href, style: r.style || '' });
     }
 
@@ -7942,6 +8301,18 @@ class ExportService {
 
     let infos = new Map();
     const imageEntries = list.filter((x) => x.ref.kind === 'image' && results.has(x.ref.id));
+    // Bilder in Tabellenbildern brauchen ebenfalls einen Bildnachweis
+    const byImageId = new Map(imageEntries.map((x) => [x.ref.id, x]));
+    for (const x of list) {
+      if (x.ref.kind !== 'table' || !results.has(x.ref.id)) continue;
+      for (const r of x.ref.images || []) {
+        const e = byImageId.get(r.id);
+        if (e) { for (const u of x.usedIn) e.usedIn.add(u); continue; }
+        const n = { ref: r, usedIn: new Set(x.usedIn) };
+        byImageId.set(r.id, n);
+        imageEntries.push(n);
+      }
+    }
     const coverRefs = CoverDesign.ready(store.cover) ? CoverDesign.imageRefs(store.cover).slice(0, CoverDesign.layout(store.cover.design.layout).images) : [];
     if (o.attribution === 'full') {
       const byLang = new Map();
@@ -7977,6 +8348,7 @@ class ExportService {
 
     const chapters = [];
     let mathFallback = 0;
+    let tableFallback = 0;
     const textChapters = [];
     for (let i = 0; i < entries.length; i++) {
       Util.throwIfAborted(signal);
@@ -7994,6 +8366,7 @@ class ExportService {
       const ctx = Planner.context(store, a, { resolveImage: (ref) => hrefByRef.get(ref.id) || null, hrefMap });
       const res = this.sanitizer.process(a.html, ctx);
       mathFallback += res.stats.mathFallback;
+      tableFallback += res.stats.tableFallback;
       chapters.push({
         id: Planner.chapterId(i, n), href: Planner.chapterHref(i, n), title: a.displayTitle || a.title,
         lang: a.lang, xhtml: res.xhtml, hasMathML: res.hasMathML, headings: res.headings,
@@ -8003,6 +8376,7 @@ class ExportService {
     if (mathFallback && preset.math !== 'mathml' && level > 0) {
       this.logger.warn(t('log.mathFallback', { n: mathFallback }));
     }
+    if (tableFallback) this.logger.warn(t('log.tableFallback', { n: tableFallback }));
 
     const introState = store.hasIntro() ? store.intro : null;
     const introAuthor = introState ? String(introState.author || '').trim() : '';
@@ -8317,6 +8691,7 @@ class UIController {
       this.renderOptions();
       this.app.estimator.schedule();
       if (name === 'coverTitle') this.renderCoverPreview();
+      if (name === 'tableModes' || name === '*') this.renderBook();
     });
     s.on('cover', () => { this.renderCoverState(); this.renderCoverPreview(); this.app.estimator.schedule(); });
     s.on('metadata', () => { this.renderMeta(); this.renderIntro(); this.renderCoverTexts(); this.scheduleCoverPreview(); });
@@ -8380,6 +8755,7 @@ class UIController {
     this.renderHistory();
     if (this.$('helpDialog').open) this.renderHelp(I18n.lang);
     if (this.$('aiDialog').open) this.renderAi();
+    if (this.$('previewDialog').open && this.previewKey) this.renderPreviewTables(this.previewKey);
   }
 
   /* ---------------------------------------------------------------- Hilfe */
@@ -9046,12 +9422,16 @@ class UIController {
     if (!el) return;
     const st = this.app.estimator.chapterStats(key);
     const n = st ? st.wideTables : 0;
-    const sig = String(n);
+    const mode = this.store.tableMode(key);
+    const sig = `${n}|${mode}|${I18n.lang}`;
     if (el.dataset.sig === sig) return;
     el.dataset.sig = sig;
-    el.innerHTML = n
-      ? `<button type="button" class="badge warn badge-btn" data-act="preview" title="${this.esc(t('book.wideTablesTitle'))}">${this.esc(t('book.wideTables', { n }))}</button>`
-      : '';
+    el.innerHTML = (mode
+      ? `<button type="button" class="badge badge-btn" data-act="preview" title="${this.esc(t('book.tableModeTitle'))}">${this.esc(t('book.tableMode', { mode: t(`tables.${mode}.short`) }))}</button>`
+      : '')
+      + (n
+        ? `<button type="button" class="badge warn badge-btn" data-act="preview" title="${this.esc(t('book.wideTablesTitle'))}">${this.esc(t('book.wideTables', { n }))}</button>`
+        : '');
   }
   updateBookItem(key) {
     const li = this.bookItems.get(key);
@@ -10060,6 +10440,14 @@ class UIController {
     this.$('btnPreviewClose').addEventListener('click', () => dlg.close());
     this.$('btnPreviewPrev').addEventListener('click', () => this.stepPreview(-1));
     this.$('btnPreviewNext').addEventListener('click', () => this.stepPreview(1));
+    this.previewUrls = [];
+    this.$('previewTables').addEventListener('change', (e) => {
+      const key = this.previewKey;
+      if (!key || !this.store.articles.has(key)) return;
+      this.store.setTableMode(key, e.target.value);
+      this.openPreview(key);
+    });
+    dlg.addEventListener('close', () => this.revokePreviewUrls());
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
     dlg.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft' && !e.target.closest('input')) this.stepPreview(-1);
@@ -10077,6 +10465,24 @@ class UIController {
       if (href.startsWith('#')) { const el = root.getElementById(href.slice(1)); if (el) el.scrollIntoView(); return; }
       if (/^https?:/.test(href)) Platform.openUrl(href).catch(() => {});
     });
+  }
+  revokePreviewUrls() {
+    for (const u of this.previewUrls || []) URL.revokeObjectURL(u);
+    this.previewUrls = [];
+  }
+  /** Auswahl „Tabellen in diesem Kapitel“ (nur für Artikel). */
+  renderPreviewTables(key) {
+    const tools = this.$('previewTools');
+    const isArticle = !!key && this.store.articles.has(key);
+    tools.hidden = !isArticle;
+    if (!isArticle) return;
+    const sel = this.$('previewTables');
+    const o = this.store.options;
+    const bookMode = o.tables && o.tables !== 'preset' ? t(`tables.${o.tables}.short`) : t(`tables.mode.${Planner.effectivePreset(o).tables}`);
+    const opts = [['', t('preview.tables.book', { mode: bookMode })], ...Object.keys(TABLE_MODES).map((m) => [m, t(`tables.${m}`)])];
+    sel.replaceChildren(...opts.map(([v, label]) => { const op = document.createElement('option'); op.value = v; op.textContent = label; return op; }));
+    sel.value = this.store.tableMode(key);
+    this.$('previewTablesHint').textContent = t('preview.tables.hint');
   }
   /** Reihenfolge der Vorschau: Einleitung (falls vorhanden), dann die Kapitel. */
   previewOrder() {
@@ -10136,6 +10542,7 @@ class UIController {
       : t('preview.counter', { i: bi + 1, n: this.store.book.length });
     this.$('btnPreviewPrev').disabled = i <= 0;
     this.$('btnPreviewNext').disabled = i >= n - 1;
+    this.renderPreviewTables(a ? key : null);
     const host = this.$('previewHost');
     const root = host.shadowRoot;
     const msg = (text) => { const p = document.createElement('p'); p.className = 'w2e-msg'; p.textContent = text; this.renderPreviewContent(root, [p]); };
@@ -10156,12 +10563,37 @@ class UIController {
       if (seq !== this.previewSeq) return;
       const art = this.store.articles.get(this.store.book[bi] || key) || a;
       if (art.status !== 'ready') throw new Error(art.error || t('err.notLoaded'));
-      const ctx = Planner.context(this.store, art, {
-        resolveImage: (ref) => (ref.kind === 'math' ? null : { href: ref.thumbUrl }),
-        hrefMap: Planner.bookHrefMap(this.store),
-      });
-      ctx.preset = { ...ctx.preset, math: 'mathml' };
-      const res = this.app.sanitizer.process(art.html, ctx);
+      // Tabellenbilder werden für die Vorschau wirklich gerendert (erster Lauf sammelt die Referenzen)
+      const tableUrls = new Map();
+      const hrefMap = Planner.bookHrefMap(this.store);
+      const ctxOf = () => {
+        const c = Planner.context(this.store, art, {
+          resolveImage: (ref) => (ref.kind === 'math' ? null
+            : ref.kind === 'table' ? (tableUrls.has(ref.id) ? tableUrls.get(ref.id) : Planner.dryResolveImage(ref))
+              : { href: ref.thumbUrl }),
+          hrefMap,
+        });
+        c.preset = { ...c.preset, math: 'mathml' };
+        return c;
+      };
+      let res = this.app.sanitizer.process(art.html, ctxOf());
+      const tables = res.refs.filter((r) => r.kind === 'table');
+      if (tables.length) {
+        const urls = [];
+        for (const r of tables) {
+          let out = null;
+          try { out = await this.app.processor.render(r, this.store.options.imageLevel); } catch (e) { out = null; }
+          if (seq !== this.previewSeq) { for (const u of urls) URL.revokeObjectURL(u); return; }
+          if (out) {
+            const url = URL.createObjectURL(new Blob([out.data], { type: out.mime }));
+            urls.push(url);
+            tableUrls.set(r.id, { href: url, style: out.style });
+          } else tableUrls.set(r.id, null);
+        }
+        this.revokePreviewUrls();
+        this.previewUrls = urls;
+        res = this.app.sanitizer.process(art.html, ctxOf());
+      }
       this.renderPreviewXhtml(root, res.xhtml, 'chapter');
       host.scrollTop = 0;
     } catch (e) {
@@ -10425,7 +10857,7 @@ function createApp({ fetchImpl } = {}) {
 
 return {
   APP, NS, QUALITY_LEVELS, READER_PRESETS, DEFAULT_OPTIONS, BOOK_TEXTS, UI_TEXTS, I18n, t, Util, ApiError, HttpError,
-  Emitter, Logger, LruCache, Store, ProjectFormat, ProjectError, AiAssist, History, RequestQueue, WikiUrl, WikiApiClient, ImageRefs, MathTools, MathFallback,
+  Emitter, Logger, LruCache, Store, ProjectFormat, ProjectError, AiAssist, History, RequestQueue, WikiUrl, WikiApiClient, ImageRefs, MathTools, TableTools, MathFallback,
   WikiLinks, ContentSanitizer, XhtmlWriter, ImageProcessor, CoverDesign, CoverFonts, CoverComposer, Colophon, AppAssets, IntroText, TABLE_MODES, crc32, ZipPackager, EpubCss,
   Attribution, EpubBuilder, ContentLoader, Planner, SizeEstimator, ExportService, Platform, Dialogs,
   TaskManager, UIController, createApp,

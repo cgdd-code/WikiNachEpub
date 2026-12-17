@@ -149,7 +149,8 @@ The **Found articles** list shows the results of a category or base-article impo
 - **Custom text:** adds a chapter you write yourself (section 4.2).
 - **Status:** "waiting" and "loading …" show progress. Hover "Error" to see the reason. **Reload** retries failed articles.
 - Each article shows its (estimated) size in the e-book.
-- **“wide table”:** this badge appears when a chapter contains tables with 5 or more columns that may be hard to read on e-readers. Click it to open the chapter preview. The option **Tables → Reader-friendly** helps (section 5.7).
+- **“wide table”:** this badge appears when a chapter contains tables with 5 or more columns that may be hard to read on e-readers. Click it to open the chapter preview, where you can change the table mode for this chapter, e.g. to **Reader-friendly** or **As image** (section 5.7).
+- **“tables: …”:** this chapter has its own table mode (section 5.7). Click it to open the preview.
 
 Articles load in the background as soon as they are in the book.
 
@@ -288,9 +289,21 @@ Wikipedia tables are often wide, e.g. lists with image, date, location and descr
 | **As preset** (default) | The preset decides: Tolino/PocketBook turns wide tables into records, Apple and Desktop keep them close to the original, the others show compact tables. |
 | **Original** | Tables stay close to Wikipedia. |
 | **Reader-friendly** | Tables with 5 or more columns become records listed one below the other. The first column becomes a bold title, the other columns appear as “Column: value”, images without a label. Multi-row headers are combined (e.g. “COS – Ref.”), cells spanning several rows are repeated in each record. **Recommended for e-readers.** |
+| **As image (wide tables)** | Tables with 5 or more columns (Xteink: 4 or more) become images. They look the same on every reader, and most readers let you tap them to zoom in. Narrow tables stay text. |
+| **As image (all tables)** | All data tables become images. |
 | **Remove** | Data tables are replaced by a short note “[Table omitted]”. |
 
 Infoboxes are never affected by this setting. Narrow tables with fewer than 5 columns stay tables even with “Reader-friendly”.
+
+**Tables as images** in detail:
+
+- The table caption stays text above the image. Long tables are split into several images (about 25 rows each), with the header row on every image.
+- Images and formulas in the cells become part of the table image. Their image credits appear in “Sources and Licenses” as usual.
+- Each image has an alternative text with the caption, the number of rows and columns and the column names, e.g. for read-aloud features.
+- The text in the images cannot be searched or selected, links in the table are dropped, and the reader's font size does not affect it. Very wide tables become small on small screens; zoom in on the reader or choose “Reader-friendly”.
+- The image size follows the image quality (section 5.5). At level 0 (no images), or if the browser cannot turn the table into an image, wide tables appear as records instead; the log reports this.
+
+**Different per chapter:** Open the chapter preview (👁 or click the “wide table” badge) and choose another mode under **Tables in this chapter** at the top. “As in the book” goes back to the setting under More options. The preview shows the result straight away, including the table images. Chapters with their own mode show the badge “tables: …” in the book contents. The choice can be undone and is saved in the project file.
 
 ## 6. Cover
 

@@ -32,7 +32,7 @@
   "image": "https://cgdd-code.github.io/WikiNachEpub/images/og-de.jpg",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Web browser, Windows, macOS",
-  "softwareVersion": "2.6.0",
+  "softwareVersion": "2.7.0",
   "inLanguage": ["de", "en"],
   "isAccessibleForFree": true,
   "license": "https://opensource.org/licenses/MIT",
@@ -219,7 +219,7 @@ dialog.zoom img { display: block; max-width: 96vw; max-height: 94vh; border-radi
         <h1 data-lang="de">Dein eigenes E-Book aus Wikipedia.</h1>
         <h1 data-lang="en">Your own e-book, made from Wikipedia.</h1>
         <!-- Plakette: Version = oberster Eintrag in #neu (geprüft von tests/check_site.py) -->
-        <a class="new-badge" href="#neu" data-version="2.6" aria-label="Neu in Version 2.6 – zu den Neuigkeiten"><span data-lang="de">Neu in</span><span data-lang="en">New in</span><strong>2.6</strong></a>
+        <a class="new-badge" href="#neu" data-version="2.7" aria-label="Neu in Version 2.7 – zu den Neuigkeiten"><span data-lang="de">Neu in</span><span data-lang="en">New in</span><strong>2.7</strong></a>
       </div>
       <p class="lead" data-lang="de">Stell dir Artikel zu einem Thema zusammen, schreib ein Vorwort dazu, gestalte ein Cover – und lies alles bequem auf deinem E-Reader, Tablet oder Handy. Auch dort, wo es kein Netz gibt.</p>
       <p class="lead" data-lang="en">Pick the articles you care about, add a foreword of your own, design a cover – and read it all comfortably on your e-reader, tablet or phone. Even where there's no signal.</p>
@@ -531,6 +531,21 @@ dialog.zoom img { display: block; max-width: 96vw; max-height: 94vh; border-radi
     <p class="lead" data-lang="de">Die wichtigsten Neuerungen der letzten Versionen, die neueste zuerst. Alle Änderungen im Detail stehen im <a href="https://github.com/cgdd-code/WikiNachEpub/blob/main/CHANGELOG.md">Changelog</a>.</p>
     <p class="lead" data-lang="en">The most important additions of recent versions, newest first. Every change in detail is in the <a href="https://github.com/cgdd-code/WikiNachEpub/blob/main/CHANGELOG.md">changelog</a>.</p>
     <ol class="news">
+      <li class="news-item" id="neu-2-7" data-version="2.7">
+        <div class="news-ver" aria-hidden="true">2.7</div>
+        <h3><span data-lang="de">Tabellen als Bild – für das ganze Buch oder je Kapitel</span><span data-lang="en">Tables as images – for the whole book or per chapter</span></h3>
+        <p class="when"><span data-lang="de">Version 2.7 · Dezember 2026</span><span data-lang="en">Version 2.7 · December 2026</span></p>
+        <div>
+          <div data-lang="de">
+            <p>Breite oder alle Wikipedia-Tabellen lassen sich jetzt als Bild ins E-Book übernehmen. Lange Tabellen werden auf mehrere Bilder mit wiederholter Kopfzeile verteilt, die Beschriftung bleibt Text, jedes Bild bekommt einen beschreibenden Alternativtext. In der Kapitelvorschau wählst du für einzelne Kapitel einen eigenen Tabellenmodus und siehst das Ergebnis sofort.</p>
+            <p class="benefit">So sehen Tabellen auf jedem Reader gleich aus und lassen sich zoomen – und jedes Kapitel bekommt die Darstellung, die zu seinen Tabellen passt.</p>
+          </div>
+          <div data-lang="en">
+            <p>Wide or all Wikipedia tables can now go into the e-book as images. Long tables are split into several images with a repeated header row, the caption stays text, and each image gets a descriptive alternative text. In the chapter preview you can choose a table mode of its own for single chapters and see the result straight away.</p>
+            <p class="benefit">Tables look the same on every reader and can be zoomed – and every chapter gets the presentation that suits its tables.</p>
+          </div>
+        </div>
+      </li>
       <li class="news-item" id="neu-2-6" data-version="2.6">
         <div class="news-ver" aria-hidden="true">2.6</div>
         <h3><span data-lang="de">Cover ohne Artikelbild: Grafik oder eigene Fotos</span><span data-lang="en">Covers without article images: graphic or your own photos</span></h3>

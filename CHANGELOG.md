@@ -5,6 +5,11 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 
 ## [Unreleased]
 
+### Hinzugefügt
+- **Tabellen als Bild:** Unter **Weitere Optionen → Tabellen** gibt es **Als Bild (breite Tabellen)** und **Als Bild (alle Tabellen)**. Die Tabellen werden als PNG gerendert, sehen damit auf jedem Reader gleich aus und lassen sich dort meist zoomen. Die Beschriftung bleibt Text, lange Tabellen werden auf mehrere Bilder mit wiederholter Kopfzeile verteilt, Zellbilder und Formeln kommen mit ins Bild (Bildnachweise wie gewohnt). Jedes Bild hat einen Alternativtext mit Größe und Spaltennamen. Bei Bildstufe 0 oder wenn der Browser das nicht kann, erscheinen breite Tabellen als Datensätze.
+- **Tabellenmodus je Kapitel:** In der Kapitelvorschau lässt sich unter **Tabellen in diesem Kapitel** ein abweichender Modus wählen; die Vorschau zeigt das Ergebnis sofort. Kapitel mit eigenem Modus tragen im Buch-Inhalt den Hinweis „Tabellen: …“. Rückgängig/Wiederholen und automatische Sicherung berücksichtigen die Auswahl.
+- Projektformat 2.4: neue Werte `image` und `imageAll` für `options.tables`, neues optionales Feld `articles[].tables`.
+
 ## [2.6.0] – 2026-12-16
 
 ### Hinzugefügt

@@ -28,7 +28,8 @@
           "lang": { "type": "string", "pattern": "^[a-z][a-z0-9]{1,8}(-[a-z0-9]{1,10})*$" },
           "title": { "type": "string", "minLength": 1 },
           "displayTitle": { "type": "string" },
-          "revid": { "type": "integer", "minimum": 0 }
+          "revid": { "type": "integer", "minimum": 0 },
+          "tables": { "type": "string", "examples": ["keep", "readable", "image", "imageAll", "remove"] }
         }
       }
     },
@@ -55,7 +56,7 @@
         "imageLevel": { "type": "integer", "minimum": 0, "maximum": 5 },
         "attribution": { "type": "string", "examples": ["full", "end", "private"] },
         "coverTitle": { "type": "boolean" },
-        "tables": { "type": "string", "examples": ["preset", "keep", "readable", "remove"] }
+        "tables": { "type": "string", "examples": ["preset", "keep", "readable", "image", "imageAll", "remove"] }
       }
     },
     "introduction": {

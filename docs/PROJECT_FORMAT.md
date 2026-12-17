@@ -1,6 +1,6 @@
 # WikiNachEpub-Projektformat (Austauschformat) – Spezifikation
 
-**Formatversion 2.3** · eingeführt mit WikiNachEpub 2.6.0 (Format 2.2 seit 2.5.0, 2.1 seit 2.2.0, 2.0 seit 2.0.0; zuvor als „wiki2epub“, Format 1.0/1.1) · JSON-Schema: [`wikinachepub-project.schema.json`](wikinachepub-project.schema.json)
+**Formatversion 2.4** · eingeführt mit WikiNachEpub 2.7.0 (Format 2.3 seit 2.6.0, 2.2 seit 2.5.0, 2.1 seit 2.2.0, 2.0 seit 2.0.0; zuvor als „wiki2epub“, Format 1.0/1.1) · JSON-Schema: [`wikinachepub-project.schema.json`](wikinachepub-project.schema.json)
 
 *English summary: a `*.wikinachepub.json` file is a small UTF-8 JSON document that describes an e-book compilation – which Wikipedia articles in which order, the export settings, cover design, metadata, an optional introduction text and optional custom text chapters – without any article content (only the user's own cover images, if any, are embedded as scaled-down data URLs). Readers accept every file with the same major `formatVersion`, ignore unknown fields but write them back unchanged, and treat invalid values as defaults with a warning. Third-party data goes into the namespaced `extensions` object.*
 
@@ -56,12 +56,12 @@ Die Datei enthält **keine Artikeltexte und keine Bilder**, nur Verweise (Sprach
 ```text
 {
   format          "wikinachepub-project"                    Pflicht
-  formatVersion   "2.3"                                  Pflicht
+  formatVersion   "2.4"                                  Pflicht
   generator       { name, version, url }                 optional, informativ
   createdAt       "2026-11-20T21:00:00Z"                 optional
   modifiedAt      "2026-11-20T21:30:00Z"                 optional
   title           "Zwergplaneten"                        optional, informativ
-  articles        [ { lang, title, displayTitle?, revid? } ]   Pflicht (darf leer sein)
+  articles        [ { lang, title, displayTitle?, revid?, tables? } ]   Pflicht (darf leer sein)
   sources         [ { type, lang, label, depth? } ]      optional
   options         { preset, scope, dropWeblinks, keepUi, linkMode, imageLevel, attribution, coverTitle, tables }   optional
   metadata        { fields: {…}, manualFields: [...] }   optional
@@ -95,6 +95,7 @@ Bis Version 1.7.1 hieß das Programm „wiki2epub“; seine Projektdateien trage
 | `title` | String, **Pflicht** | Artikeltitel wie in der URL, mit Leerzeichen oder Unterstrichen; der erste Buchstabe wird normalisiert |
 | `displayTitle` | String, optional | Anzeigetitel, falls abweichend; informativ |
 | `revid` | Ganzzahl, optional | Revisions-ID zum Zeitpunkt des Speicherns. **Informativ in 1.0**: WikiNachEpub lädt immer die aktuelle Version. Künftige Versionen können damit Revisionen festhalten. |
+| `tables` | String, optional (ab 2.4) | Tabellenmodus nur für diesen Artikel, überschreibt `options.tables`: `keep`, `readable`, `image`, `imageAll`, `remove` (Bedeutung wie in 5.5). Fehlt das Feld, gilt die Buch-Option. Ungültige Werte werden mit Warnung ignoriert. |
 
 Ein Artikel ist eindeutig über `lang` + normalisierten `title`. Doppelte Einträge werden beim Lesen zusammengefasst, ungültige übersprungen (mit Warnung). Weiterleitungen werden beim Laden aufgelöst.
 
@@ -120,7 +121,7 @@ Herkunft der Zusammenstellung, genutzt für automatische Titel und Beschreibung.
 | `imageLevel` | Ganzzahl 0–5 | `3` |
 | `attribution` | `full`, `end`, `private` | `full` |
 | `coverTitle` | Boolean: Buchtitel auf dem Cover | `true` |
-| `tables` | ab 1.1: `preset` (wie Preset), `keep` (Original), `readable` (breite Tabellen als Datensätze), `remove` (Datentabellen entfernen) | `preset` |
+| `tables` | ab 1.1: `preset` (wie Preset), `keep` (Original), `readable` (breite Tabellen als Datensätze), `remove` (Datentabellen entfernen); ab 2.4 zusätzlich `image` (breite Tabellen als Bild) und `imageAll` (alle Datentabellen als Bild) | `preset` |
 
 Unbekannte Werte führen zum Standardwert und einer Warnung; unbekannte Felder werden aufbewahrt (Round-Trip).
 
@@ -211,14 +212,14 @@ Namensraum für **Zusatzdaten anderer Programme oder künftiger Funktionen**, di
 ```json
 {
   "format": "wikinachepub-project",
-  "formatVersion": "2.2",
-  "generator": { "name": "WikiNachEpub", "version": "2.2.0", "url": "https://github.com/cgdd-code/WikiNachEpub" },
+  "formatVersion": "2.4",
+  "generator": { "name": "WikiNachEpub", "version": "2.7.0", "url": "https://github.com/cgdd-code/WikiNachEpub" },
   "createdAt": "2026-11-20T20:10:00Z",
   "modifiedAt": "2026-11-20T21:30:00Z",
   "title": "Zwergplaneten",
   "articles": [
     { "lang": "de", "title": "Zwergplanet", "revid": 251234567 },
-    { "lang": "de", "title": "(1) Ceres", "displayTitle": "Ceres" },
+    { "lang": "de", "title": "(1) Ceres", "displayTitle": "Ceres", "tables": "imageAll" },
     { "lang": "en", "title": "Pluto", "revid": 1260000000 }
   ],
   "sources": [ { "type": "category", "lang": "de", "label": "Zwergplanet" } ],
@@ -283,3 +284,4 @@ Namensraum für **Zusatzdaten anderer Programme oder künftiger Funktionen**, di
 | 2.1 | 2.2.0 | neues optionales Feld `texts` (eigene Kapitel mit Position); neue Option `dropWeblinks` |
 | 2.2 | 2.5.0 | neuer erlaubter Wert `xteink` für `options.preset` (ältere Versionen verwenden stattdessen `generic` mit Warnung) |
 | 2.3 | 2.6.0 | Cover-Arten: neue optionale Felder `cover.mode`, `cover.graphic`, `cover.texts`, `cover.uploads`; `cover.article` darf `null` und `cover.images` leer sein, wenn `mode` nicht `article` ist |
+| 2.4 | 2.7.0 | neue erlaubte Werte `image` und `imageAll` für `options.tables` (ältere Versionen verwenden stattdessen `preset` mit Warnung); neues optionales Feld `articles[].tables` (Tabellenmodus je Artikel; ältere Versionen ignorieren es und behalten es beim Speichern) |

@@ -5,6 +5,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 
 ## [Unreleased]
 
+## [2.7.0] – 2026-12-17
+
 ### Hinzugefügt
 - **Tabellen als Bild:** Unter **Weitere Optionen → Tabellen** gibt es **Als Bild (breite Tabellen)** und **Als Bild (alle Tabellen)**. Die Tabellen werden als PNG gerendert, sehen damit auf jedem Reader gleich aus und lassen sich dort meist zoomen. Die Beschriftung bleibt Text, lange Tabellen werden auf mehrere Bilder mit wiederholter Kopfzeile verteilt, Zellbilder und Formeln kommen mit ins Bild (Bildnachweise wie gewohnt). Jedes Bild hat einen Alternativtext mit Größe und Spaltennamen. Bei Bildstufe 0 oder wenn der Browser das nicht kann, erscheinen breite Tabellen als Datensätze.
 - **Tabellenmodus je Kapitel:** In der Kapitelvorschau lässt sich unter **Tabellen in diesem Kapitel** ein abweichender Modus wählen; die Vorschau zeigt das Ergebnis sofort. Kapitel mit eigenem Modus tragen im Buch-Inhalt den Hinweis „Tabellen: …“. Rückgängig/Wiederholen und automatische Sicherung berücksichtigen die Auswahl.
@@ -296,7 +298,8 @@ Erste vollständige Version (Release Candidate).
 
 Versionen bis 1.7.1 erschienen unter dem Namen **wiki2epub**; ihre Einträge oben sind unverändert übernommen.
 
-[Unreleased]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.6.0...HEAD
+[Unreleased]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.7.0...HEAD
+[2.7.0]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/cgdd-code/WikiNachEpub/compare/v2.3.0...v2.4.0

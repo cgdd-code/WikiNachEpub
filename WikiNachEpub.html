@@ -1827,7 +1827,7 @@ const W2E = (() => {
    ============================================================================= */
 const APP = Object.freeze({
   name: 'WikiNachEpub',
-  version: '2.7.0',
+  version: '2.7.1',
   userAgent: 'WikiNachEpubClient/2.0 (Client-Side E-Book Generator)',
   repoUrl: 'https://github.com/cgdd-code/WikiNachEpub',
   /** Breite der einen Bildquelle pro Bild (Wikimedia-Standard-Thumbnailgröße). */
@@ -2897,9 +2897,13 @@ const Util = {
   isValidLang(code) { return /^[a-z][a-z0-9]{1,8}(-[a-z0-9]{1,10})*$/.test(code || ''); },
   isRtl(lang) { return RTL_LANGS.has(String(lang).split('-')[0]); },
 
-  /** HTML → Text (DOM-frei; reicht für displaytitle, Artist-Felder etc.). */
+  /** HTML → Text (DOM-frei; reicht für displaytitle, Artist-Felder etc.). TemplateStyles (<style>) samt Inhalt entfallen. */
   stripHtml(html) {
-    return Util.decodeEntities(String(html || '').replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
+    const text = String(html || '')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+      .replace(/<[^>]*>/g, '');
+    return Util.decodeEntities(text).replace(/\s+/g, ' ').trim();
   },
   decodeEntities(s) {
     const named = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', hellip: '…', laquo: '«', raquo: '»', bdquo: '„', ldquo: '“', rdquo: '”', lsquo: '‘', rsquo: '’', copy: '©', reg: '®', shy: '' };

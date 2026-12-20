@@ -28,6 +28,10 @@
   eq(Util.isValidLang('zh-yue'), true, 'lang zh-yue');
   eq(Util.isValidLang('DE'), false, 'lang uppercase invalid');
   eq(Util.stripHtml('<span class="mw-page-title-main">Satz &amp; Co</span>'), 'Satz & Co', 'stripHtml');
+  eq(Util.stripHtml('<p><style data-mw-deduplicate="TemplateStyles:r1">.mw-parser-output .citation q{quotes:"\\""}\n@media screen{.a>b{color:red}}</style><cite class="citation">Atari Inc. (1981). <a href="#">"Asteroids Deluxe"</a>.</cite></p>'),
+    'Atari Inc. (1981). "Asteroids Deluxe".', 'stripHtml: TemplateStyles ohne CSS-Text');
+  eq(Util.stripHtml('A<!-- <b>x</b> -->B<STYLE>p{}</STYLE>C<style>q{}</style>D'), 'ABCD', 'stripHtml: Kommentar und mehrere style-Elemente');
+  eq(Util.stripHtml('&lt;style&gt; (HTML)'), '<style> (HTML)', 'stripHtml: maskiertes Tag bleibt Text');
   eq(Util.chunkTitles(Array.from({ length: 120 }, (_, i) => 'T' + i)).map((c) => c.length), [50, 50, 20], 'chunkTitles count');
   ok(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(Util.uuid()), 'uuid v4');
 
